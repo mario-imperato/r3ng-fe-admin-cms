@@ -87,4 +87,71 @@
     -webkit-text-fill-color: var(--mat-sys-on-surface);
     caret-color: var(--mat-sys-on-surface);
   }
+
+  /*
+   * Radio groups rendered as selectable "tiles".
+   *
+   * `.field-radio-group` is the schematics-generated wrapper around a
+   * <mat-radio-group> of <mat-radio-button>s. Each option is drawn as a bordered
+   * card and the selected one is highlighted with the primary colour. This lives
+   * in the global stylesheet (not a component `.scss`) on purpose: making the
+   * whole tile clickable means styling Material's rendered radio internals
+   * (`.mat-internal-form-field`, the <label> that wraps the circle + text in
+   * Angular Material v20+), which a view-encapsulated component stylesheet cannot
+   * reach without `::ng-deep`. Here no `::ng-deep` is needed, and every form's
+   * radio group picks up the same look.
+   */
+  .field-radio-group {
+    display: flex;
+    flex-direction: column;
+    row-gap: 10px;
+    // A touch of space above detaches the group from the field above, while the
+    // tighter row-gap below keeps the label visually bound to its own tiles.
+    margin: 4px 0 12px;
+
+    .field-radio-group-label {
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--mat-sys-on-surface);
+    }
+
+    // Options laid out as a responsive row of tiles that wrap on narrow screens.
+    mat-radio-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    // Each radio becomes a bordered card.
+    mat-radio-button {
+      border: 1px solid var(--mat-sys-outline-variant);
+      border-radius: var(--mat-sys-corner-medium, 8px);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+
+      // Make the label fill the card so the WHOLE tile is the click target
+      // (not just the circle + text).
+      .mat-internal-form-field {
+        width: 100%;
+        align-items: center;
+        padding: 8px 14px 8px 2px;
+        box-sizing: border-box;
+      }
+
+      .mat-internal-form-field-label {
+        line-height: 1.3;
+      }
+    }
+
+    mat-radio-button:hover {
+      border-color: var(--mat-sys-outline);
+    }
+
+    // Selected tile: primary border + subtle primary tint.
+    mat-radio-button.mat-mdc-radio-checked {
+      border-color: var(--mat-sys-primary);
+      background: color-mix(in srgb, var(--mat-sys-primary) 7%, var(--mat-sys-surface));
+    }
+  }
 }

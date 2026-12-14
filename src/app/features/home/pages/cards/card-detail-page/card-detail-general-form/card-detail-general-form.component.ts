@@ -35,11 +35,9 @@ import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
   selector: 'app-card-detail-general-form',
   standalone: true,
   imports: [
-    CommonModule,
-    ApiMessageComponent,
-    MatButton,
+       CommonModule, ApiMessageComponent, MatButton,
 
-    // @tpm-schematics:start-region("component-import-section-region")
+       // @tpm-schematics:start-region("component-import-section-region")
     // TODO: Uncomment and add
     FormField,
     MatFormField,
@@ -51,34 +49,26 @@ import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
     UpperCaseDirective,
     MatRadioGroup,
     MatRadioButton,
-    // @tpm-schematics:end-region("component-import-section-region")
+       // @tpm-schematics:end-region("component-import-section-region")
+
   ],
   templateUrl: './card-detail-general-form.component.html',
   styleUrls: ['./card-detail-general-form.component.scss'],
 })
 export class CardDetailGeneralFormComponent implements OnInit {
-  public componentAppStatus: {
-    status: 'success' | 'error' | 'none' | 'warn';
-    description: string;
-  } = { status: 'none', description: '' };
+  public componentAppStatus : {status: 'success' | 'error' | 'none' | 'warn', description: string} = { status: 'none', description: '' };
 
   // @tpm-schematics:start-region("class-body-head-section-region")
   // @tpm-schematics:end-region("class-body-head-section-region")
 
-  baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
-  #location = inject(Location);
+  baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage)
+  #location= inject(Location)
   // kvCache = inject(CacheKVPService)
   private destroyRef = inject(DestroyRef);
 
-  protected readonly cardDetailGeneralFormModel =
-    signal<form_definition.CardDetailGeneralFormFormData>(
-      form_definition.CardDetailGeneralFormFormDataInitialState,
-    );
-  protected readonly cardDetailGeneralForm = form(
-    this.cardDetailGeneralFormModel,
-    form_definition.CardDetailGeneralFormFormSchema,
-  );
-  entity = input.required<Card>();
+  protected readonly cardDetailGeneralFormModel = signal<form_definition.CardDetailGeneralFormFormData>(form_definition.CardDetailGeneralFormFormDataInitialState);
+  protected readonly cardDetailGeneralForm = form(this.cardDetailGeneralFormModel, form_definition.CardDetailGeneralFormFormSchema);
+  entity = input.required<Card>()
   @Output() entityModified = new EventEmitter<boolean>();
 
   // pwdCrossValidationMatcher = new FormValidatorsHelpers.CrossFieldErrorStateMatcher('passwordMismatch')
@@ -97,6 +87,8 @@ export class CardDetailGeneralFormComponent implements OnInit {
     this.cardDetailGeneralForm._bid().value.set(bean._bid || '');
     this.cardDetailGeneralForm.profile().value.set(bean.profile || '');
     this.cardDetailGeneralForm.sys_title().value.set(bean.sys_title || '');
+    this.cardDetailGeneralForm.validity().value.set(bean.sys_info.status || '');
+
   }
   // @tpm-schematics:end-region("init-form-region")
 
@@ -109,18 +101,23 @@ export class CardDetailGeneralFormComponent implements OnInit {
   // @tpm-schematics:start-region("form-field--bid-region")
   // @tpm-schematics:end-region("form-field--bid-region")
 
+
   // @tpm-schematics:start-region("form-field-profile-region")
   // @tpm-schematics:end-region("form-field-profile-region")
+
 
   // @tpm-schematics:start-region("form-field-sys-title-region")
   // @tpm-schematics:end-region("form-field-sys-title-region")
 
-  // @tpm-schematics:start-region("form-field-contact-method-region")
-  onContactMethodChange(evt: any) {
-    console.log('on change', JSON.stringify(evt.value));
-    // TODO: onContactMethodChange
-  }
-  // @tpm-schematics:end-region("form-field-contact-method-region")
+
+  // @tpm-schematics:start-region("form-field-validity-region")
+   onValidityChange(evt: any ) {
+     console.log("on change", JSON.stringify(evt.value));
+     // TODO: onValidityChange
+   }
+  // @tpm-schematics:end-region("form-field-validity-region")
+
+
 
   /*
    * form methods ----------------------------------------------------------
@@ -132,19 +129,19 @@ export class CardDetailGeneralFormComponent implements OnInit {
   }
 
   onClearAction(): void {
-    this.onResetAction();
+    this.onResetAction()
   }
 
   onResetAction(): void {
-    this.cardDetailGeneralFormModel.set(form_definition.CardDetailGeneralFormFormDataInitialState);
-    this.cardDetailGeneralForm().reset(form_definition.CardDetailGeneralFormFormDataInitialState);
+    this.cardDetailGeneralFormModel.set(form_definition.CardDetailGeneralFormFormDataInitialState)
+    this.cardDetailGeneralForm().reset(form_definition.CardDetailGeneralFormFormDataInitialState)
   }
 
-  private http = inject(HttpClient);
+  private http= inject(HttpClient)
 
   doSubmit(): void {
-    const semLogContext = 'card-detail-general-form::do-submit';
-    const jf = JSON.stringify(this.cardDetailGeneralForm().value());
+    const semLogContext = "card-detail-general-form::do-submit"
+    const jf = JSON.stringify(this.cardDetailGeneralForm().value())
     console.log(semLogContext, jf);
 
     // @tpm-schematics:start-region("form-section-do-submit-region")
@@ -201,7 +198,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
       }
     }
 
-    return [];
+      return []
   }
 
   /*
@@ -215,12 +212,12 @@ export class CardDetailGeneralFormComponent implements OnInit {
   }
   */
 
-  protected formError(fieldState: FieldState<string, string>): string[] {
-    return form_helpers.formError(fieldState);
+  protected formError(fieldState: FieldState<string, string>) : string[] {
+    return form_helpers.formError(fieldState)
   }
 
-  protected formDateError(fieldState: FieldState<Date, string>): string[] {
-    return form_helpers.formDateError(fieldState);
+  protected formDateError(fieldState: FieldState<Date, string>) : string[] {
+    return form_helpers.formDateError(fieldState)
   }
 
   // @tpm-schematics:start-region("class-body-tail-section-region")

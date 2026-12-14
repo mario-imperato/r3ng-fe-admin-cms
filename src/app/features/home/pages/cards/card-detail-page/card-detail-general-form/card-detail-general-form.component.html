@@ -60,22 +60,22 @@
     </mat-form-field>
 
     <div class="field-radio-group ">
-        <label class="field-radio-group-label" id="contactMethod-radio-label">Metodo di contatto</label>
-        <mat-radio-group [formField]="cardDetailGeneralForm.contactMethod" aria-labelledby="contactMethod-radio-label"
-                (change)="onContactMethodChange($event)"
+        <label class="field-radio-group-label" id="validity-radio-label">Stato Abilitata/Disabilitata</label>
+        <mat-radio-group [formField]="cardDetailGeneralForm.validity" aria-labelledby="validity-radio-label"
+                (change)="onValidityChange($event)"
         >
-           <!-- @tpm-schematics:start-region("form-field-contactMethod-options-region") -->
-           @for (lutItem of selectStaticLUT("contactMethod"); track lutItem) {
+           <!-- @tpm-schematics:start-region("form-field-validity-options-region") -->
+           @for (lutItem of selectStaticLUT("validity"); track lutItem) {
               <mat-radio-button [value]="lutItem.value">{{lutItem.text}}</mat-radio-button>
            }
-           <!-- @tpm-schematics:end-region("form-field-contactMethod-options-region") -->
+           <!-- @tpm-schematics:end-region("form-field-validity-options-region") -->
 
         </mat-radio-group>
-        @for (error of formError(cardDetailGeneralForm.contactMethod()); track $index) {
+        @for (error of formError(cardDetailGeneralForm.validity()); track $index) {
              <mat-error><span>{{ error }}</span></mat-error>
         }
-        <!-- @tpm-schematics:start-region("form-field-contactMethod-region") -->
-        <!-- @tpm-schematics:end-region("form-field-contactMethod-region") -->
+        <!-- @tpm-schematics:start-region("form-field-validity-region") -->
+        <!-- @tpm-schematics:end-region("form-field-validity-region") -->
 
     </div>
 

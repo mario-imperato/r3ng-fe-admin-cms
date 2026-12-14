@@ -47,16 +47,16 @@ forms:
             param: 40
       - type: field
         field-type: radio
-        name: contactMethod
-        label: Metodo di contatto
+        name: validity
+        label: Stato Abilitata/Disabilitata
         col-span: 2
         events:
           - change               # => (change)="onContactMethodChange($event)"
         select-options:
-          - value: email
-            text: Email
-          - value: phone
-            text: Telefono
+          - value: enabled
+            text: Abilitata
+          - value: disabled
+            text: Disabilitata
         validators:
           - id: required
 

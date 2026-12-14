@@ -28,14 +28,14 @@ export interface CardDetailGeneralFormFormData {
     _bid: string
     profile: string
     sys_title: string
-    contactMethod: string
+    validity: string
 }
 
 export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFormData = {
     _bid: "",
     profile: "",
     sys_title: "",
-    contactMethod: "",
+    validity: "",
 }
 
 /*  Custom Validator example [see also](https://angular.dev/guide/forms/signals/validation#custom-validation-rules)
@@ -67,10 +67,10 @@ required(schemaPath.sys_title, { message: "il sys_title e' obbligatorio" })
 maxLength(schemaPath.sys_title, 40, { message: "la lunghezza del sys_title supera i limiti consentiti" })
 // @tpm-schematics:end-region("model-schema-section-sys-title-region")
 
-// @tpm-schematics:start-region("model-schema-section-contact-method-region")
+// @tpm-schematics:start-region("model-schema-section-validity-region")
 
-required(schemaPath.contactMethod, { message: "il contactMethod e' obbligatorio" })
-// @tpm-schematics:end-region("model-schema-section-contact-method-region")
+required(schemaPath.validity, { message: "il validity e' obbligatorio" })
+// @tpm-schematics:end-region("model-schema-section-validity-region")
 
 });
 
@@ -130,7 +130,7 @@ export const CardDetailGeneralFormFieldOptions : CardDetailGeneralFormFieldDefin
   x_former_args: []
 },
 {
-  field: 'contactMethod',
+  field: 'validity',
   placeHolder : '',
   cssClass: '<%=o.cssClass%>',
   hidden: false,
@@ -138,8 +138,8 @@ export const CardDetailGeneralFormFieldOptions : CardDetailGeneralFormFieldDefin
   readOnly: false,
   disabled: false,
   selectOptions: [
-         { value: "email", text: "Email"},
-         { value: "phone", text: "Telefono"},
+         { value: "enabled", text: "Abilitata"},
+         { value: "disabled", text: "Disabilitata"},
   ],
   x_former: undefined,
   x_former_args: []
@@ -180,9 +180,9 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
         })
       }
 
-      if (error.field == "contactMethod") {
+      if (error.field == "validity") {
         errors.push({
-          fieldTree: f.contactMethod,
+          fieldTree: f.validity,
           kind: 'server',
           message: error.message,
         })
