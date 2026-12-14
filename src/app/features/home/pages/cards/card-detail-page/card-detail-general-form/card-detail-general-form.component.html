@@ -79,6 +79,23 @@
 
     </div>
 
+    <mat-form-field appearance="outline" >
+        <mat-label>Data di nascita</mat-label>
+        <input  matInput
+                [matDatepicker]="birthDate_picker"
+                placeholder="gg/mm/aaaa"
+                [formField]="cardDetailGeneralForm.ref_date"
+        /><mat-hint>Formato gg/mm/aaaa</mat-hint>
+        <mat-datepicker-toggle matIconSuffix [for]="birthDate_picker"></mat-datepicker-toggle>
+        <mat-datepicker #birthDate_picker  ></mat-datepicker>
+        @for (error of formDateError(cardDetailGeneralForm.ref_date()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+        <!-- @tpm-schematics:start-region("form-field-birthDate-region") -->
+        <!-- @tpm-schematics:end-region("form-field-birthDate-region") -->
+
+    </mat-form-field>
+
 
 <!-- @tpm-schematics:start-region("form-action-bar-region") -->
 <div class="action-bar " >

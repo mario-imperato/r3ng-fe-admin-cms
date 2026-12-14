@@ -29,6 +29,7 @@ export interface CardDetailGeneralFormFormData {
     profile: string
     sys_title: string
     sys_info_status: string
+    ref_date: Date
 }
 
 export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFormData = {
@@ -36,6 +37,7 @@ export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFor
     profile: "",
     sys_title: "",
     sys_info_status: "",
+    ref_date: new Date(),
 }
 
 /*  Custom Validator example [see also](https://angular.dev/guide/forms/signals/validation#custom-validation-rules)
@@ -71,6 +73,11 @@ maxLength(schemaPath.sys_title, 40, { message: "la lunghezza del sys_title super
 
 required(schemaPath.sys_info_status, { message: "il sys_info_status e' obbligatorio" })
 // @tpm-schematics:end-region("model-schema-section-sys-info-status-region")
+
+// @tpm-schematics:start-region("model-schema-section-birth-date-region")
+
+required(schemaPath.ref_date, { message: "il ref_date e' obbligatorio" })
+// @tpm-schematics:end-region("model-schema-section-birth-date-region")
 
 });
 
@@ -144,6 +151,19 @@ export const CardDetailGeneralFormFieldOptions : CardDetailGeneralFormFieldDefin
   x_former: undefined,
   x_former_args: []
 },
+{
+  field: 'birthDate',
+  placeHolder : 'gg/mm/aaaa',
+  cssClass: '<%=o.cssClass%>',
+  hidden: false,
+  required: true,
+  readOnly: false,
+  disabled: false,
+  selectOptions: [
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
 ]
 
 export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?: FieldTree<CardDetailGeneralFormFormData>): WithFieldTree<ValidationError>[] {
@@ -183,6 +203,14 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
       if (error.field == "sys_info_status") {
         errors.push({
           fieldTree: f.sys_info_status,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "birthDate") {
+        errors.push({
+          fieldTree: f.ref_date,
           kind: 'server',
           message: error.message,
         })

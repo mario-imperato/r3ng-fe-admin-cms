@@ -60,6 +60,17 @@ forms:
         validators:
           - id: required
 
+      - type: field
+        field-type: date
+        name: ref_date
+        label: Data di riferimento
+        place-holder: gg/mm/aaaa
+        appearance: outline
+        hint: Formato gg/mm/aaaa      # <mat-hint> — only this field-type uses it
+        col-span: 1
+        validators:
+          - id: required
+
 # supported types: text, password, recaptcha
 #      - type: field
 #        field-type: form

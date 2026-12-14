@@ -23,7 +23,7 @@ import {FieldTree, FormField, FieldState, form, WithFieldTree, ValidationError} 
 import {CacheKVPService} from "../../../../../../store/system/key-value-cache";
 import * as key_value_store from "../../../../../../store/system/key-value";
 */
-import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
+import {MatError, MatFormField, MatHint, MatInput, MatLabel, MatSuffix} from "@angular/material/input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
@@ -35,9 +35,11 @@ import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
   selector: 'app-card-detail-general-form',
   standalone: true,
   imports: [
-       CommonModule, ApiMessageComponent, MatButton,
+    CommonModule,
+    ApiMessageComponent,
+    MatButton,
 
-       // @tpm-schematics:start-region("component-import-section-region")
+    // @tpm-schematics:start-region("component-import-section-region")
     // TODO: Uncomment and add
     FormField,
     MatFormField,
@@ -49,26 +51,39 @@ import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
     UpperCaseDirective,
     MatRadioGroup,
     MatRadioButton,
-       // @tpm-schematics:end-region("component-import-section-region")
-
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatDatepicker,
+    MatHint,
+    MatSuffix,
+    // @tpm-schematics:end-region("component-import-section-region")
   ],
   templateUrl: './card-detail-general-form.component.html',
   styleUrls: ['./card-detail-general-form.component.scss'],
 })
 export class CardDetailGeneralFormComponent implements OnInit {
-  public componentAppStatus : {status: 'success' | 'error' | 'none' | 'warn', description: string} = { status: 'none', description: '' };
+  public componentAppStatus: {
+    status: 'success' | 'error' | 'none' | 'warn';
+    description: string;
+  } = { status: 'none', description: '' };
 
   // @tpm-schematics:start-region("class-body-head-section-region")
   // @tpm-schematics:end-region("class-body-head-section-region")
 
-  baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage)
-  #location= inject(Location)
+  baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
+  #location = inject(Location);
   // kvCache = inject(CacheKVPService)
   private destroyRef = inject(DestroyRef);
 
-  protected readonly cardDetailGeneralFormModel = signal<form_definition.CardDetailGeneralFormFormData>(form_definition.CardDetailGeneralFormFormDataInitialState);
-  protected readonly cardDetailGeneralForm = form(this.cardDetailGeneralFormModel, form_definition.CardDetailGeneralFormFormSchema);
-  entity = input.required<Card>()
+  protected readonly cardDetailGeneralFormModel =
+    signal<form_definition.CardDetailGeneralFormFormData>(
+      form_definition.CardDetailGeneralFormFormDataInitialState,
+    );
+  protected readonly cardDetailGeneralForm = form(
+    this.cardDetailGeneralFormModel,
+    form_definition.CardDetailGeneralFormFormSchema,
+  );
+  entity = input.required<Card>();
   @Output() entityModified = new EventEmitter<boolean>();
 
   // pwdCrossValidationMatcher = new FormValidatorsHelpers.CrossFieldErrorStateMatcher('passwordMismatch')
@@ -88,7 +103,6 @@ export class CardDetailGeneralFormComponent implements OnInit {
     this.cardDetailGeneralForm.profile().value.set(bean.profile || '');
     this.cardDetailGeneralForm.sys_title().value.set(bean.sys_title || '');
     this.cardDetailGeneralForm.sys_info_status().value.set(bean.sys_info.status || '');
-
   }
   // @tpm-schematics:end-region("init-form-region")
 
@@ -101,23 +115,21 @@ export class CardDetailGeneralFormComponent implements OnInit {
   // @tpm-schematics:start-region("form-field--bid-region")
   // @tpm-schematics:end-region("form-field--bid-region")
 
-
   // @tpm-schematics:start-region("form-field-profile-region")
   // @tpm-schematics:end-region("form-field-profile-region")
-
 
   // @tpm-schematics:start-region("form-field-sys-title-region")
   // @tpm-schematics:end-region("form-field-sys-title-region")
 
-
   // @tpm-schematics:start-region("form-field-sys-info-status-region")
-   onSysInfoStatusChange(evt: any ) {
-     console.log("on change", JSON.stringify(evt.value));
-     // TODO: onSysInfoStatusChange
-   }
+  onSysInfoStatusChange(evt: any) {
+    console.log('on change', JSON.stringify(evt.value));
+    // TODO: onSysInfoStatusChange
+  }
   // @tpm-schematics:end-region("form-field-sys-info-status-region")
 
-
+  // @tpm-schematics:start-region("form-field-birth-date-region")
+  // @tpm-schematics:end-region("form-field-birth-date-region")
 
   /*
    * form methods ----------------------------------------------------------
@@ -129,53 +141,60 @@ export class CardDetailGeneralFormComponent implements OnInit {
   }
 
   onClearAction(): void {
-    this.onResetAction()
+    this.onResetAction();
   }
 
   onResetAction(): void {
-    this.cardDetailGeneralFormModel.set(form_definition.CardDetailGeneralFormFormDataInitialState)
-    this.cardDetailGeneralForm().reset(form_definition.CardDetailGeneralFormFormDataInitialState)
+    this.cardDetailGeneralFormModel.set(form_definition.CardDetailGeneralFormFormDataInitialState);
+    this.cardDetailGeneralForm().reset(form_definition.CardDetailGeneralFormFormDataInitialState);
   }
 
-  private http= inject(HttpClient)
+  private http = inject(HttpClient);
 
   doSubmit(): void {
-    const semLogContext = "card-detail-general-form::do-submit"
-    const jf = JSON.stringify(this.cardDetailGeneralForm().value())
+    const semLogContext = 'card-detail-general-form::do-submit';
+    const jf = JSON.stringify(this.cardDetailGeneralForm().value());
     console.log(semLogContext, jf);
 
     // @tpm-schematics:start-region("form-section-do-submit-region")
 
     const u = string_helpers.format(
-            CardEndpointConfig.putCard,
-            this.baseHrefInfo.domain, this.baseHrefInfo.site, this.baseHrefInfo.siteScope, this.baseHrefInfo.language, this.entity()._bid
+      CardEndpointConfig.putCard,
+      this.baseHrefInfo.domain,
+      this.baseHrefInfo.site,
+      this.baseHrefInfo.siteScope,
+      this.baseHrefInfo.language,
+      this.entity()._bid,
     );
 
     form_helpers.submitForm(
-        this.http,
-        "PUT",
-        u,
-        this.cardDetailGeneralForm,
-        {
-          onResponse: (response: form_helpers.FormResponse, f?:FieldTree<form_definition.CardDetailGeneralFormFormData>) : WithFieldTree<ValidationError>[] | undefined => {
-            if (response.status == 200) {
-              this.componentAppStatus.status = 'success';
-              this.componentAppStatus.description = dictionary.GetMessageFor(200)
-              this.entityModified.emit(true)
-            } else {
-              this.componentAppStatus.status = 'none';
-              return form_definition.mapFieldErrors2FieldTree(response,f)
-            }
+      this.http,
+      'PUT',
+      u,
+      this.cardDetailGeneralForm,
+      {
+        onResponse: (
+          response: form_helpers.FormResponse,
+          f?: FieldTree<form_definition.CardDetailGeneralFormFormData>,
+        ): WithFieldTree<ValidationError>[] | undefined => {
+          if (response.status == 200) {
+            this.componentAppStatus.status = 'success';
+            this.componentAppStatus.description = dictionary.GetMessageFor(200);
+            this.entityModified.emit(true);
+          } else {
+            this.componentAppStatus.status = 'none';
+            return form_definition.mapFieldErrors2FieldTree(response, f);
+          }
 
-            return undefined
-          },
-          onHttpError: (error: HttpErrorResponse) : void => {
-            this.componentAppStatus.status = 'error';
-            this.componentAppStatus.description = dictionary.GetMessageFor(error.status)
-          },
-
+          return undefined;
         },
-        this.destroyRef)
+        onHttpError: (error: HttpErrorResponse): void => {
+          this.componentAppStatus.status = 'error';
+          this.componentAppStatus.description = dictionary.GetMessageFor(error.status);
+        },
+      },
+      this.destroyRef,
+    );
 
     // @tpm-schematics:end-region("form-section-do-submit-region")
   }
@@ -196,7 +215,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
       }
     }
 
-      return []
+    return [];
   }
 
   /*
@@ -210,12 +229,12 @@ export class CardDetailGeneralFormComponent implements OnInit {
   }
   */
 
-  protected formError(fieldState: FieldState<string, string>) : string[] {
-    return form_helpers.formError(fieldState)
+  protected formError(fieldState: FieldState<string, string>): string[] {
+    return form_helpers.formError(fieldState);
   }
 
-  protected formDateError(fieldState: FieldState<Date, string>) : string[] {
-    return form_helpers.formDateError(fieldState)
+  protected formDateError(fieldState: FieldState<Date, string>): string[] {
+    return form_helpers.formDateError(fieldState);
   }
 
   // @tpm-schematics:start-region("class-body-tail-section-region")
