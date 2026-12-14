@@ -28,14 +28,14 @@ export interface CardDetailGeneralFormFormData {
     _bid: string
     profile: string
     sys_title: string
-    sys_info_mode: string
+    sys_info_status: string
 }
 
 export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFormData = {
     _bid: "",
     profile: "",
     sys_title: "",
-    sys_info_mode: "",
+    sys_info_status: "",
 }
 
 /*  Custom Validator example [see also](https://angular.dev/guide/forms/signals/validation#custom-validation-rules)
@@ -67,10 +67,10 @@ required(schemaPath.sys_title, { message: "il sys_title e' obbligatorio" })
 maxLength(schemaPath.sys_title, 40, { message: "la lunghezza del sys_title supera i limiti consentiti" })
 // @tpm-schematics:end-region("model-schema-section-sys-title-region")
 
-// @tpm-schematics:start-region("model-schema-section-sys-info-mode-region")
+// @tpm-schematics:start-region("model-schema-section-sys-info-status-region")
 
-required(schemaPath.sys_info_mode, { message: "il sys_info_mode e' obbligatorio" })
-// @tpm-schematics:end-region("model-schema-section-sys-info-mode-region")
+required(schemaPath.sys_info_status, { message: "il sys_info_status e' obbligatorio" })
+// @tpm-schematics:end-region("model-schema-section-sys-info-status-region")
 
 });
 
@@ -130,7 +130,7 @@ export const CardDetailGeneralFormFieldOptions : CardDetailGeneralFormFieldDefin
   x_former_args: []
 },
 {
-  field: 'sys_info_mode',
+  field: 'sys_info_status',
   placeHolder : '',
   cssClass: '<%=o.cssClass%>',
   hidden: false,
@@ -180,9 +180,9 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
         })
       }
 
-      if (error.field == "sys_info_mode") {
+      if (error.field == "sys_info_status") {
         errors.push({
-          fieldTree: f.sys_info_mode,
+          fieldTree: f.sys_info_status,
           kind: 'server',
           message: error.message,
         })

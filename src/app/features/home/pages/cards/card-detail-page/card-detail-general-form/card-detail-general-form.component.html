@@ -60,22 +60,22 @@
     </mat-form-field>
 
     <div class="field-radio-group ">
-        <label class="field-radio-group-label" id="sys_info_mode-radio-label">Visibilita'</label>
-        <mat-radio-group [formField]="cardDetailGeneralForm.sys_info_mode" aria-labelledby="sys_info_mode-radio-label"
-                (change)="onSysInfoModeChange($event)"
+        <label class="field-radio-group-label" id="sys_info_status-radio-label">Visibilita'</label>
+        <mat-radio-group [formField]="cardDetailGeneralForm.sys_info_status" aria-labelledby="sys_info_status-radio-label"
+                (change)="onSysInfoStatusChange($event)"
         >
-           <!-- @tpm-schematics:start-region("form-field-sys_info_mode-options-region") -->
-           @for (lutItem of selectStaticLUT("sys_info_mode"); track lutItem) {
+           <!-- @tpm-schematics:start-region("form-field-sys_info_status-options-region") -->
+           @for (lutItem of selectStaticLUT("sys_info_status"); track lutItem) {
               <mat-radio-button [value]="lutItem.value">{{lutItem.text}}</mat-radio-button>
            }
-           <!-- @tpm-schematics:end-region("form-field-sys_info_mode-options-region") -->
+           <!-- @tpm-schematics:end-region("form-field-sys_info_status-options-region") -->
 
         </mat-radio-group>
-        @for (error of formError(cardDetailGeneralForm.sys_info_mode()); track $index) {
+        @for (error of formError(cardDetailGeneralForm.sys_info_status()); track $index) {
              <mat-error><span>{{ error }}</span></mat-error>
         }
-        <!-- @tpm-schematics:start-region("form-field-sys_info_mode-region") -->
-        <!-- @tpm-schematics:end-region("form-field-sys_info_mode-region") -->
+        <!-- @tpm-schematics:start-region("form-field-sys_info_status-region") -->
+        <!-- @tpm-schematics:end-region("form-field-sys_info_status-region") -->
 
     </div>
 

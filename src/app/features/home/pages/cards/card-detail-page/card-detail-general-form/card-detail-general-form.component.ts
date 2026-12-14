@@ -87,7 +87,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
     this.cardDetailGeneralForm._bid().value.set(bean._bid || '');
     this.cardDetailGeneralForm.profile().value.set(bean.profile || '');
     this.cardDetailGeneralForm.sys_title().value.set(bean.sys_title || '');
-    this.cardDetailGeneralForm.sys_info_mode().value.set(bean.sys_info.status || '');
+    this.cardDetailGeneralForm.sys_info_status().value.set(bean.sys_info.status || '');
 
   }
   // @tpm-schematics:end-region("init-form-region")
@@ -110,12 +110,12 @@ export class CardDetailGeneralFormComponent implements OnInit {
   // @tpm-schematics:end-region("form-field-sys-title-region")
 
 
-  // @tpm-schematics:start-region("form-field-sys-info-mode-region")
-   onSysInfoModeChange(evt: any ) {
+  // @tpm-schematics:start-region("form-field-sys-info-status-region")
+   onSysInfoStatusChange(evt: any ) {
      console.log("on change", JSON.stringify(evt.value));
-     // TODO: onSysInfoModeChange
+     // TODO: onSysInfoStatusChange
    }
-  // @tpm-schematics:end-region("form-field-sys-info-mode-region")
+  // @tpm-schematics:end-region("form-field-sys-info-status-region")
 
 
 
@@ -145,15 +145,15 @@ export class CardDetailGeneralFormComponent implements OnInit {
     console.log(semLogContext, jf);
 
     // @tpm-schematics:start-region("form-section-do-submit-region")
-    /* Sample Snippet
+
     const u = string_helpers.format(
-            CardEndpointConfig.post,
-            this.baseHrefInfo.domain, this.baseHrefInfo.site, this.baseHrefInfo.siteScope, this.baseHrefInfo.language, // this.entity()._id, ...
+            CardEndpointConfig.putCard,
+            this.baseHrefInfo.domain, this.baseHrefInfo.site, this.baseHrefInfo.siteScope, this.baseHrefInfo.language, this.entity()._bid
     );
 
     form_helpers.submitForm(
         this.http,
-        "POST",
+        "PUT",
         u,
         this.cardDetailGeneralForm,
         {
@@ -161,7 +161,6 @@ export class CardDetailGeneralFormComponent implements OnInit {
             if (response.status == 200) {
               this.componentAppStatus.status = 'success';
               this.componentAppStatus.description = dictionary.GetMessageFor(200)
-              this.onResetAction()
               this.entityModified.emit(true)
             } else {
               this.componentAppStatus.status = 'none';
@@ -178,7 +177,6 @@ export class CardDetailGeneralFormComponent implements OnInit {
         },
         this.destroyRef)
 
-    */
     // @tpm-schematics:end-region("form-section-do-submit-region")
   }
 

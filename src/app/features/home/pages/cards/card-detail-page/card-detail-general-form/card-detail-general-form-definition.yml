@@ -47,7 +47,7 @@ forms:
             param: 40
       - type: field
         field-type: radio
-        name: sys_info_mode
+        name: sys_info_status
         label: Visibilita'
         col-span: 2
         events:
