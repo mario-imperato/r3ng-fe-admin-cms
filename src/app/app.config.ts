@@ -37,6 +37,7 @@ const IT_DATE_FORMAT = {
 
 const MaterialFieldDefaultOptions: MatFormFieldDefaultOptions = {
   appearance: "outline",
+  subscriptSizing: "dynamic",
 }
 
 /*

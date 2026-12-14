@@ -1,0 +1,46 @@
+forms:
+  - name: new-card-form
+    main: true
+    layout: grid
+    columns: 1
+    objs:
+      - type: field
+        appearance: outline
+        field-type: text
+        name: _bid
+        place-holder: Id.
+        col-span: 1
+        html-attributes:
+          - appInputToUpperCase
+        validators:
+          - id: max-length
+            param: 15
+          - id: pattern
+            param: '/[A-Za-z0-9_]{1,15}/i'
+            msg: L'identificativo ammette solo caratteri numerici, alfabetici e l'underscore
+      - type: field
+        appearance: outline
+        field-type: select
+        name: profile
+        place-holder: Profilo
+        col-span: 1
+        # css-class: field-status
+        # Le select options non sono attive in quanto sosituite con un accesso a LUT.
+        select-options:
+          - value: "general"
+            text: "Generale"
+          - value: "carousel"
+            text: "Carousel"
+        validators:
+          - id: required
+      - type: field
+        appearance: outline
+        field-type: text
+        name: sys_title
+        place-holder: Titolo
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 40
+

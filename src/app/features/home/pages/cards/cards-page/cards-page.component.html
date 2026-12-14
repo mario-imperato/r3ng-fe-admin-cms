@@ -1,0 +1,26 @@
+<div class="app-std-page app-cards-page">
+
+    <app-data-table [dataSource]="dataSource" [query]="query()" [tableDefinition]="tableDefinition"
+                    (pageChanged)="onPageChanged($event)" (onCommand)="onCommand($event)"
+    >
+
+        <!-- @tpm-schematics:start-region("header") -->
+        <ng-container app-data-table-header>
+            <div class="header">
+                <div>
+                    <div class="title">Ricerca Entit&agrave;</div>
+                    <div class="sub-title">filtro applicato {{ queryTerm }}</div>
+                </div>
+            </div>
+        </ng-container>
+        <!-- @tpm-schematics:end-region("header") -->
+
+        <!-- @tpm-schematics:start-region("app-crud-datatable-query-forms") -->
+        <app-cards-page-query-by-term  app-data-table-query-term  [hidden]="queryPanelOpenState" [queryTerm]="queryTerm"  (queryTermSelected)="onQueryTermSelected($event)" (openedAdvancedSearch)="toggleQueryPanelState()"></app-cards-page-query-by-term>
+        <!-- @tpm-schematics:end-region("app-crud-datatable-query-forms") -->
+    </app-data-table>
+
+</div>
+
+<!-- @tpm-schematics:start-region("app-crud-datatable-query-bottom") -->
+<!-- @tpm-schematics:end-region("app-crud-datatable-query-bottom") -->

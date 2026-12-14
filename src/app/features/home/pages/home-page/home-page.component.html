@@ -12,23 +12,24 @@
                 </span>
             </a>
 
-            <!--
-            <a [routerLink]="['./warehouses']" [queryParams]="{withCount: true, limit: 10, sortBy: 'focal_point', sortDirection: 'asc'}" mat-list-item>
+          <a [routerLink]="['./new-card']" mat-list-item>
+              <span class="entry"><mat-icon  class="material-symbols-outlined">add_box</mat-icon>
+                @if (!sideNavCollapsed) {
+                  <span>Nuova Scheda</span>
+                }
+              </span>
+          </a>
+
+            <a [routerLink]="['./cards']" [queryParams]="{withCount: true, limit: 10, sortBy: 'ref_date', sortDirection: 'desc'}" mat-list-item>
                 <span class="entry"><mat-icon class="material-symbols-outlined">list_alt</mat-icon>
                     @if (!sideNavCollapsed) {
-                        <span>Title of function</span>
+                        <span>Cards</span>
                     }
                 </span>
             </a>
 
-            <a [routerLink]="['./new-warehouse']" mat-list-item>
-                <span class="entry"><mat-icon  class="material-symbols-outlined">add_box</mat-icon>
-                @if (!sideNavCollapsed) {
-                    <span>Title of function</span>
-                }
-                </span>
-            </a>
-            -->
+
+
 
         </mat-nav-list>
     </mat-sidenav>

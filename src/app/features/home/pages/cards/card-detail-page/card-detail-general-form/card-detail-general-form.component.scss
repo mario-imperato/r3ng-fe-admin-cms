@@ -1,0 +1,100 @@
+
+
+/* @tpm-schematics:start-region("top-file-region") */
+/* @tpm-schematics:end-region("top-file-region") */
+
+.app-card-detail-general-form {
+/* @tpm-schematics:start-region("form-region") */
+/* @tpm-schematics:end-region("form-region") */
+.app-card-detail-general-form-layout {
+section {
+   mat-divider {
+     margin-bottom: 10px;
+   }
+}
+
+.field-radio-group {
+    display: flex;
+    flex-direction: column;
+    row-gap: 4px;
+    margin-bottom: 12px;
+
+    .field-radio-group-label {
+        font-size: 12px;
+        color: var(--mat-sys-on-surface-variant);
+    }
+
+    mat-radio-group {
+        display: flex;
+        flex-direction: column;
+        /* switch to `row` + column-gap for an inline radio group */
+    }
+}
+
+
+
+
+        display: flex;
+        flex-direction: column;
+        row-gap: 12px;
+        /* @tpm-schematics:start-region("card-detail-general-form-column-class-name-region") */
+        /* @tpm-schematics:end-region("card-detail-general-form-column-class-name-region") */
+
+      .field-re-captcha {
+          margin-bottom: 20px
+      }
+
+      .action-bar {
+          width: 100%;
+          display: flex;
+          flex-direction: row;
+          column-gap: 10px;
+          justify-content: flex-end;
+          padding: 20px 0 20px 10px;
+
+          border-top: 1px solid #e0e0e0;
+          border-bottom: 1px solid #e0e0e0;
+          margin: 10px 0 10px 0;
+      }
+
+
+
+
+}
+}
+
+/*
+.card-detail-general-form-checkbox-group {
+  display: flex;
+  // flex-direction: row;
+  align-items: flex-start;
+  flex-flow: row wrap;
+
+  margin-bottom: 22px;
+  border-bottom: 1px solid black;
+  background-color: #f5f5f5;
+}
+
+.card-detail-general-form-checkbox-group-checkbox {
+  padding: 8px 10px 8px 0;
+}
+*/
+
+
+/* @tpm-schematics:start-region("bottom-file-region") */
+
+/*
+:host ::ng-deep .mdc-text-field--outlined .mdc-notched-outline__leading {
+     border-color: var(--mat-sys-surface) !important;
+}
+
+:host ::ng-deep .mdc-text-field--outlined  .mdc-notched-outline__notch {
+  border-color: var(--mat-sys-surface) !important;
+}
+
+:host ::ng-deep .mdc-text-field--outlined    .mdc-notched-outline__trailing {
+  border-color: var(--mat-sys-surface) !important;
+}
+*/
+
+/* @tpm-schematics:end-region("bottom-file-region") */

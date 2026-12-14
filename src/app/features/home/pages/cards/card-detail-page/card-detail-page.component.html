@@ -1,0 +1,28 @@
+<!-- Item Detail -->
+<div class="app-std-page">
+    <!-- @tpm-schematics:start-region("header") -->
+    <div class="header">
+
+ @if (formDisplayed() == "general-detail") {
+        <div>
+        <div class="title">Info Generali</div>
+        <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
+        </div>
+ }
+        <!--
+        <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
+        -->
+
+    </div>
+    <!-- @tpm-schematics:end-region("header") -->
+
+<!-- @tpm-schematics:start-region("canvas") -->
+<div class="canvas">
+
+    @if (formDisplayed() == "general-detail" && entity.hasValue()) {
+        <app-card-detail-general-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-general-form>
+    }
+
+</div>
+<!-- @tpm-schematics:end-region("canvas") -->
+</div>
