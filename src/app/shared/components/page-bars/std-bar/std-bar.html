@@ -1,0 +1,15 @@
+<div class="app-std-bar">
+    @for (act of actions(); track act.command) {
+      @if (act.status == 'active') {
+        <div class="action {{act.status}}" (click)="exec(act.command)">
+            <mat-icon  matTooltip="{{act.label}}" class="material-icons-outlined" fontIcon="{{act.icon}}" ></mat-icon>
+            <div class="label">{{act.label}}</div>
+        </div>
+      } @else {
+        <div class="action {{act.status}}" >
+          <mat-icon  matTooltip="{{act.label}}" class="material-icons-outlined" fontIcon="{{act.icon}}" ></mat-icon>
+          <div class="label">{{act.label}}</div>
+        </div>
+      }
+    }
+</div>

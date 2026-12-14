@@ -29,7 +29,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.scss"],
+            "styles": ["src/styles/styles.scss"],
             "polyfills": ["@angular/localize/init"]
           },
           "configurations": {
@@ -72,7 +72,8 @@
               "buildTarget": "r3ng-fe-admin-cms:build:production"
             },
             "development": {
-              "buildTarget": "r3ng-fe-admin-cms:build:development"
+              "buildTarget": "r3ng-fe-admin-cms:build:development",
+              "proxyConfig": "src/proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

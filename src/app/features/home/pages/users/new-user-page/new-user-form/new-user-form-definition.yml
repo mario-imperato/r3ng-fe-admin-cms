@@ -1,0 +1,31 @@
+forms:
+  - name: new-user-form
+    main: true
+    layout: grid
+    columns: 1
+    objs:
+      - type: field
+        appearance: outline
+        field-type: select
+        name: file_type
+        place-holder: Tipo file
+        col-span: 1
+        # css-class: field-status
+        # Le select options non sono attive in quanto sosituite con un accesso a LUT.
+        select-options:
+          - value: ""
+            text: ""
+        validators:
+          - id: required
+      - type: field
+        appearance: outline
+        field-type: text
+        name: file_name
+        place-holder: File
+        col-span: 1
+        validators:
+          - id: required
+          - id: pattern
+            param: '/(POSTE[a-zA-Z0-9\\-_\\.]*)|(card_assegnate_[0-9]+.xml)|RIC03\.D[0-9]{8}\.T[0-9]{6}\.xml/i'
+            msg: I file che possono essere caricati includono file di testo e XML
+        # css-class: field-status

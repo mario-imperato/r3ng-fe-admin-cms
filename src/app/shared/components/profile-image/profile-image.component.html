@@ -1,0 +1,9 @@
+@if (!isGuest) {
+  <a [routerLink]="['/my-r3ng']" matTooltip="My R3NG">
+    <div class="app-profile-image"  [ngStyle]="avatarStyle()">
+    </div>
+  </a>
+} @else {
+  <div class="app-profile-image"  [ngStyle]="avatarStyle()">
+  </div>
+}

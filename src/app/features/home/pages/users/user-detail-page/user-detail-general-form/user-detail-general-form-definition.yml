@@ -1,0 +1,189 @@
+forms:
+  - name: user-detail-general-form
+    main: true
+    # supported values: grid, column, row
+    layout: column
+    objs:
+      # supported types: text, password, recaptcha
+      - type: field
+        field-type: form
+        name: tipo_richiesta
+        form-name: tipo_richiesta
+      - type: field
+        field-type: form
+        name: carta_titolare
+        form-name: titolare
+      - type: field
+        field-type: form
+        name: residenza
+        form-name: residenza
+  - name: tipo_richiesta
+    # supported values: grid, column, row
+    layout: grid
+    columns: 2
+    objs:
+      # supported types: text, password, recaptcha
+      - type: field
+        field-type: text
+        name: funzione
+        place-holder: Funzione
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 2
+      - type: field
+        field-type: text
+        place-holder: Azione
+        name: azione
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 1
+  - name: residenza
+    # supported values: grid, column, row
+    layout: grid
+    columns: 2
+    objs:
+      # supported types: text, password, recaptcha
+      - type: field
+        field-type: checkbox
+        place-holder: Abilitato
+        name: with_address
+        col-span: 2
+      - type: field
+        field-type: text
+        place-holder: Luogo
+        name: luogo_res
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 50
+      - type: field
+        field-type: text
+        name: cod_cat_res
+        place-holder: Codice Catastale
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 4
+          - id: pattern
+            msg: Il campo e' formato da una lettera e tre digits (es. H501)
+            param:  '/^[a-zA-Z]\d{3}$/'
+      - type: field
+        field-type: text
+        name: ind_res
+        place-holder: Indirizzo
+        col-span: 2
+        validators:
+          - id: required
+          - id: max-length
+            param: 100
+  - name: titolare
+    # supported values: grid, column, row
+    layout: grid
+    columns: 2
+    objs:
+      # supported types: text, password, recaptcha
+      - type: field
+        field-type: text
+        place-holder: Prodotto
+        name: cod_prod
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 6
+          - id: min-length
+            param: 6
+          - id: pattern
+            msg: Il codice prodotto e' costituito da 6 caratteri alfanumerici
+            param:  '/^[a-zA-Z0-9]{6}$/'
+      - type: field
+        field-type: text
+        name: id_rif_carta
+        place-holder: Numero carta
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 8
+          - id: pattern
+            msg: Il numero carta e' costituito da un massimo di 8 caratteri numerici
+            param:  '/^\d{1,8}$/'
+      - type: field
+        field-type: text
+        name: cod_fisc
+        place-holder: Codice fiscale
+        col-span: 2
+        validators:
+          - id: required
+          - id: max-length
+            param: 16
+      - type: field
+        field-type: text
+        name: nome
+        place-holder: nome
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 100
+      - type: field
+        field-type: text
+        name: cognome
+        place-holder: Cognome
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 100
+      - type: field
+        field-type: text
+        name: sesso
+        place-holder: Sesso
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 1
+          - id: pattern
+            msg: Il sesso ammette i valori 'F' e 'M'
+            param:  '/^F|M$/'
+      - type: field
+        field-type: text
+        place-holder: Luogo
+        name: luogo_nascita
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 50
+      - type: field
+        field-type: text
+        name: cod_cat_nascita
+        place-holder: Codice Catastale di nascita
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 4
+          - id: pattern
+            msg: Il campo e' formato da una lettera e tre digits (es. H501)
+            param:  '/^[a-zA-Z]\d{3}$/'
+      - type: field
+        field-type: text
+        name: data_nascita
+        place-holder: Data di nascita
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 8
+          - id: pattern
+            msg: Il campo e' rappresentato nella forma ddMMyyyy
+            param:  '/^\d{8}$/'
+

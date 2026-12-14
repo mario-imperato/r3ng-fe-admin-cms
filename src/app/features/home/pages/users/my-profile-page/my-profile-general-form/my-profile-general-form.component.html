@@ -1,0 +1,81 @@
+
+
+<div class="app-my-profile-general-form">
+
+<app-api-message [message]="componentAppStatus.description"
+                 [mood]="componentAppStatus.status"></app-api-message>
+
+<!-- @tpm-schematics:start-region("my-profile-general-form-component-html-head") -->
+<!-- @tpm-schematics:end-region("my-profile-general-form-component-html-head") -->
+<form (submit)="onSubmitAction($event)">
+<div class="app-my-profile-general-form-layout">
+    <!-- @tpm-schematics:start-region("my-profile-general-form-component-html-bof-layout") -->
+    <!-- @tpm-schematics:end-region("my-profile-general-form-component-html-bof-layout") -->
+    <mat-form-field >
+        <mat-label>nickname</mat-label>
+        <input  matInput [formField]="myProfileGeneralForm.nickname" placeholder="nickname" />
+        @for (error of formError(myProfileGeneralForm.nickname()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-nickname-region") -->
+        <!-- @tpm-schematics:end-region("form-field-nickname-region") -->
+
+    </mat-form-field>
+  <mat-form-field >
+    <mat-label>E-mail</mat-label>
+    <input  matInput [formField]="myProfileGeneralForm.email" placeholder="E-mail" />
+    @for (error of formError(myProfileGeneralForm.email()); track $index) {
+      <mat-error><span>{{ error }}</span></mat-error>
+    }
+
+    <!-- @tpm-schematics:start-region("form-field-email-region") -->
+    <!-- @tpm-schematics:end-region("form-field-email-region") -->
+
+  </mat-form-field>
+    <mat-form-field >
+        <mat-label>Nome</mat-label>
+        <input  matInput [formField]="myProfileGeneralForm.firstname" placeholder="Nome" />
+        @for (error of formError(myProfileGeneralForm.firstname()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-firstname-region") -->
+        <!-- @tpm-schematics:end-region("form-field-firstname-region") -->
+
+    </mat-form-field>
+    <mat-form-field >
+        <mat-label>Cognome</mat-label>
+        <input  matInput [formField]="myProfileGeneralForm.lastname" placeholder="Cognome" />
+        @for (error of formError(myProfileGeneralForm.lastname()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-lastname-region") -->
+        <!-- @tpm-schematics:end-region("form-field-lastname-region") -->
+
+    </mat-form-field>
+
+
+
+<!-- @tpm-schematics:start-region("form-action-bar-region") -->
+<div class="action-bar " >
+<!-- <button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button> -->
+<button mat-flat-button color="primary" type="submit" [disabled]="myProfileGeneralForm().invalid() || myProfileGeneralForm().submitting()">
+   @if (myProfileGeneralForm().submitting()) {
+      Saving...
+   } @else {
+      Save
+   }
+</button>
+</div>
+<!-- @tpm-schematics:end-region("form-action-bar-region") -->
+
+    <!-- @tpm-schematics:start-region("my-profile-general-form-component-html-eof-layout") -->
+    <!-- @tpm-schematics:end-region("my-profile-general-form-component-html-eof-layout") -->
+</div>
+</form>
+
+<!-- @tpm-schematics:start-region("my-profile-general-form-component-html-tail") -->
+<!-- @tpm-schematics:end-region("my-profile-general-form-component-html-tail") -->
+</div>

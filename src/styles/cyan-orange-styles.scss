@@ -1,0 +1,43 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use 'shape' as shape;
+@use 'app-tokens' as app;
+
+@mixin theme() {
+  .cyan-orange {
+    @include mat.theme((
+            color: (primary: mat.$cyan-palette, tertiary: mat.$orange-palette ),
+            typography: Roboto,
+            density: 0,
+    ));
+
+    @include shape.squared();
+    @include app.app();
+
+    .primary {
+      @include mat.theme((color: mat.$cyan-palette));
+      @include shape.squared();
+    }
+
+    .tertiary-lighter {
+      @include mat.theme((color: mat.$yellow-palette));
+      @include shape.squared();
+      background-color: var(--mat-sys-inverse-primary);
+    }
+
+    .secondary {
+      @include mat.theme((color: mat.$orange-palette));
+      @include shape.squared();
+    }
+
+    .tertiary {
+      @include mat.theme((color: mat.$orange-palette));
+      @include shape.squared();
+    }
+
+    .error {
+      @include mat.theme((color: mat.$red-palette));
+      @include shape.squared();
+    }
+  }
+}

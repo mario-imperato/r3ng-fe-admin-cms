@@ -1,0 +1,98 @@
+
+/*
+ .example-form {
+  min-width: 150px;
+  max-width: 30%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+}
+
+.example-full-width {
+  width: 100%;
+}
+
+.example-radio-group {
+  display: flex;
+  flex-direction: row;
+  margin: 15px 0;
+  align-items: flex-start;
+  flex-flow: wrap;
+}
+
+.example-radio-button {
+  margin: 5px;
+  width: 200px;
+  background-color: aqua;
+}
+ */
+
+/*.page-layout-1 {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  height: 100%;
+}*/
+
+//.page-layout-1-side-bar {
+//    max-width: 150px;
+//    width: 20%;
+//}
+
+
+/*
+ * Login is a top-level seed page (not a generated CRUD entity page), so its
+ * specific chrome — the `app-crud-*` classes emitted only by the newapp seed —
+ * lives here rather than in the shared `crud-styles.scss` `cruds()` mixin,
+ * which now holds only the recurring `app-std-page` vocabulary.
+ */
+.login-page .main-canvas {
+  padding-top: 60px;
+
+  .app-crud-form-page-canvas {
+    padding: 30px 30px;
+    min-width: 150px;
+    max-width: 50%;
+  }
+
+  .app-crud-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+
+    border-bottom: 1px solid var(--app-subheader-accent);
+    color: var(--app-subheader-fg);
+
+    div.app-form-title {
+      font-size: var(--mat-sys-title-medium-size);
+      font-weight: var(--mat-sys-title-medium-weight);
+      margin-bottom: 0;
+
+      span {
+        font-size: var(--mat-sys-label-small-size);
+      }
+    }
+
+    .actions {
+      color: var(--app-subheader-accent);
+      cursor: pointer;
+      display: flex;
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+}
+
+.app-login-form {
+  min-width: 150px;
+  max-width: 50%;
+}
+
+@media screen and (max-width: 992px) {
+  .app-login-form {
+    max-width: 100%;
+  }
+}

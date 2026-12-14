@@ -1,0 +1,56 @@
+@use '@angular/material' as mat;
+
+.home-page-sidenav-container {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+
+  mat-sidenav.sidenav-start {
+    @include mat.sidenav-overrides((
+            container-background-color: var(--app-sidebar-start-bg),
+            container-text-color: var(--app-sidebar-start-fg),
+            container-width: auto,
+            container-shape: 0px,
+    ));
+
+    mat-icon {
+      @include mat.icon-overrides((
+              color: var(--app-sidebar-start-fg),
+      ));
+    }
+
+    span {
+      color: var(--app-sidebar-start-fg)
+    }
+
+  }
+
+  mat-sidenav.sidenav-end {
+    @include mat.sidenav-overrides((
+            container-background-color: var(--app-sidebar-end-bg),
+            container-text-color: var(--app-sidebar-end-fg),
+            container-width: auto,
+            container-shape: 0px,
+    ));
+
+  }
+
+}
+
+mat-sidenav {
+  /*
+    padding-top: 3.5rem;
+    @media screen and (min-width: 600px) {
+      padding-top: 4rem;
+    }
+    */
+
+  .entry {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+  }
+}

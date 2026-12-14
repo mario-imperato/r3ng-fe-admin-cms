@@ -1,0 +1,16 @@
+@use '@angular/material' as mat;
+
+// Squared surfaces — the house shape for every theme (editorial identity).
+// Flattens the whole M3 corner scale to 0, so Material components are squared.
+// @include squared() inside a theme scope (and any nested color sub-scope that
+// would otherwise re-round corner-full).
+@mixin squared() {
+  @include mat.theme-overrides((
+    corner-extra-small: 0px,
+    corner-small:       0px,
+    corner-medium:      0px,
+    corner-large:       0px,
+    corner-extra-large: 0px,
+    corner-full:        0px,
+  ));
+}

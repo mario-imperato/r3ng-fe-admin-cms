@@ -1,0 +1,62 @@
+// "black-red" theme — the editorial identity as an Angular Material 3 theme.
+// Backend returns the theme name "black-red" (like "pi" / "greeneish"); ThemeService
+// applies the ".black-red" class and StyleManager swaps the sheet.
+//
+// What it does, in order:
+//   1. mat.theme(): color (red primary / slate tertiary), typography (Space Grotesk
+//      headings + Roboto body), density 0.
+//   2. mat.theme-overrides(): flatten the whole shape scale to 0 (squared/editorial,
+//      unlike pi/greeneish which use 10px).
+//   3. TOKEN BRIDGE: alias the templates' own CSS vars (--ink/--paper/--line/--event/
+//      --accent …) onto Material's --mat-sys-* so the custom (non-Material) components
+//      follow the active theme. It lives INSIDE this scope because that is where
+//      --mat-sys-* are defined.
+//
+// NOTE: load the fonts in index.html:
+//   Space Grotesk (brand), Roboto (plain), Space Mono (the .mono figures utility).
+// NOTE: flat corners cover Material's shape; to also trade elevation for hairline
+//   borders (fully editorial), add the per-component overrides at the bottom.
+
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use 'black-red-theme-colors' as br;
+@use 'token-bridge' as bridge;
+@use 'shape' as shape;
+@use 'app-tokens' as app;
+
+@mixin theme() {
+  .black-red {
+    @include mat.theme((
+      color: (
+        primary:  br.$primary-palette,
+        tertiary: br.$tertiary-palette,
+      ),
+      typography: (
+        brand-family: 'Space Grotesk, Roboto, sans-serif',
+        plain-family: 'Roboto, "Helvetica Neue", sans-serif',
+      ),
+      density: 0,
+    ));
+
+    // squared / flat — the editorial signature (now shared by all themes)
+    @include shape.squared();
+    @include app.app();
+    // black-red: the toolbar is BLACK (ink); red (primary) stays the accent
+    --app-toolbar-bg: var(--mat-sys-on-surface);
+    --app-toolbar-fg: var(--mat-sys-surface);
+    // black-red: sub-header band is FLAT white (like the editorial pagehead) — distinct
+    // from the light-grey readonly fields; red (primary) tabs/border read as accents on white.
+    --app-subheader-bg: var(--mat-sys-surface);
+    --app-subheader-accent: var(--mat-sys-primary);
+
+    // ---- TOKEN BRIDGE (shared mixin): template tokens -> --mat-sys-* ----
+    @include bridge.bridge();
+
+    // ---- OPTIONAL: trade Material elevation for hairline borders (fully flat) ----
+    // Uncomment if you want surfaces bordered instead of shadowed:
+    // .mat-mdc-card, .mat-mdc-menu-panel, .mat-mdc-dialog-surface {
+    //   box-shadow: none !important;
+    //   border: 1px solid var(--mat-sys-outline-variant);
+    // }
+  }
+}

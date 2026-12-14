@@ -1,0 +1,29 @@
+// App-level semantic tokens: which Material role plays each app-chrome slot.
+// This decouples "who plays the toolbar / sidebar" (a per-THEME decision) from the
+// shared components (which just read these --app-* tokens). Material roles keep one
+// meaning everywhere (primary = accent, neutral = ink/paper); the mapping to app
+// chrome lives here.
+//
+// @include app() inside a theme scope for the defaults; a theme may OVERRIDE a slot
+// afterwards (e.g. black-red makes the toolbar black instead of the accent).
+
+@mixin app() {
+  // Toolbar = the brand surface. Default = the theme's accent (primary).
+  --app-toolbar-bg: var(--mat-sys-primary);
+  --app-toolbar-fg: var(--mat-sys-on-primary);
+
+  // Left rail (sidenav-start). Default = tertiary (pi: yellow, black-red: slate).
+  --app-sidebar-start-bg: var(--mat-sys-tertiary);
+  --app-sidebar-start-fg: var(--mat-sys-on-tertiary);
+
+  // Right/apps drawer (sidenav-end). Default = secondary (grey).
+  --app-sidebar-end-bg: var(--mat-sys-secondary);
+  --app-sidebar-end-fg: var(--mat-sys-on-secondary);
+
+  // Detail-page sub-header band (.header + std-bar tabs). Default band = the
+  // tertiary "fixed-dim" surface; tabs/accent = its own ink so they harmonize
+  // with it (not the primary, which would clash on a tertiary-coloured band).
+  --app-subheader-bg: var(--mat-sys-tertiary-fixed-dim);
+  --app-subheader-fg: var(--mat-sys-on-surface-variant);
+  --app-subheader-accent: var(--mat-sys-on-tertiary-fixed);
+}

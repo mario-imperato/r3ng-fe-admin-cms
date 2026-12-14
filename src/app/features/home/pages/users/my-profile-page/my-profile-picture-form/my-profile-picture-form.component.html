@@ -1,0 +1,14 @@
+@if (editImg()) {
+    <app-image-crop-upload [category]="'users-pics'" [aspectRatio]="1" [imageInfo]="imageInfo()" (uploadedFiles)="onUploadedFiles($event)"></app-image-crop-upload>
+} @else {
+    <app-api-message [message]="componentAppStatus().description"
+                     [mood]="componentAppStatus().status"></app-api-message>
+
+    <div class="user-image">
+        <img [src]="userImg()"  />
+        <button mat-icon-button color="accent" aria-label="Example icon button with a home icon" (click)="inputFile.click()">
+            <mat-icon>photo_camera</mat-icon>
+        </button>
+    </div>
+    <input type="file" id="inputFile" style="display: none" #inputFile (change)="fileChangeEvent($event)" />
+}

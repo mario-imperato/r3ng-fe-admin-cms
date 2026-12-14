@@ -1,0 +1,51 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+@mixin cruds() {
+
+  .app-std-page {
+    .canvas {
+      padding: 30px 30px;
+    }
+
+    .header {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      background-color: var(--app-subheader-bg);
+      border-bottom: 1px solid var(--app-subheader-accent);
+      color: var(--app-subheader-fg);
+
+      .title {
+        font: var(--mat-sys-body-large);
+        // font-weight: bold;
+      }
+
+      .actions {
+        color: var(--app-subheader-accent);
+        cursor: pointer;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-end;
+
+        .icon-with-bottom-label {
+          border-left: 1px solid var(--app-subheader-accent);
+          padding: 0 10px;
+          display: flex;
+          align-items: center;
+          flex-direction: column;
+          min-width: 90px;
+
+          /*
+          mat-icon {
+            font-size: 30px; width: 30px; height: 30px;
+          }
+          */
+        }
+      }
+    }
+  }
+
+}

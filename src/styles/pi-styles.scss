@@ -1,0 +1,50 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use 'shape' as shape;
+@use 'app-tokens' as app;
+@use 'pi-theme-colors' as pi-theme;
+@use 'token-bridge' as bridge;
+
+@mixin theme() {
+  .pi {
+    @include mat.theme((
+        color: (primary: pi-theme.$primary-palette, tertiary: pi-theme.$tertiary-palette, ),
+        typography: Roboto,
+        density: 0,
+    ));
+
+    @include shape.squared();
+    @include app.app();
+
+    // custom components follow this theme too
+    @include bridge.bridge();
+
+    .primary {
+      @include mat.theme((color: pi-theme.$primary-palette));
+      @include shape.squared();
+
+    }
+
+    .tertiary-lighter {
+      @include mat.theme((color: pi-theme.$primary-palette));
+      @include shape.squared();
+      background-color: pi-theme.$pi-light-yellow;
+      // background-color: var(--mat-sys-secondary-container)
+    }
+
+    .secondary {
+      @include mat.theme((color: pi-theme.$secondary-palette));
+      @include shape.squared();
+    }
+
+    .tertiary {
+      @include mat.theme((color: pi-theme.$tertiary-palette));
+      @include shape.squared();
+    }
+
+    .error {
+      @include mat.theme((color: pi-theme.$error-palette));
+      @include shape.squared();
+    }
+  }
+}

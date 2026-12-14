@@ -1,0 +1,90 @@
+@use '@angular/material' as mat;
+
+/*
+ * Shared form-field styling conventions, reused across every form in the app.
+ *
+ * Included once from `styles.scss` via `@include form-styles.forms()`. Lives in
+ * the global stylesheet (not a component `.scss`) on purpose: component styles
+ * are view-encapsulated and cannot reach Material's rendered input internals,
+ * whereas these rules need to match `input[readonly]` app-wide.
+ */
+@mixin forms() {
+
+  /*
+   * Read-only fields.
+   *
+   * A field marked `readonly(path)` in a signal-forms schema has its state
+   * reflected to the native `readonly` attribute by the `[formField]`
+   * directive, so `input[readonly]` targets exactly those fields with no
+   * per-component markup. We keep `readonly` (rather than `disabled`) so the
+   * value stays focusable, copyable and announced by screen readers, and add
+   * the visual cue it otherwise lacks: muted text, a subtle surface tint, and
+   * a lock affordance.
+   */
+  .mat-mdc-form-field:has(input[readonly]) {
+
+    // Mute the value so the field reads as "shown, not editable".
+    input[readonly] {
+      color: var(--mat-sys-on-surface-variant);
+      cursor: default;
+      // Reserve space so the value never slides under the lock glyph.
+      padding-right: 22px;
+    }
+
+    // Subtle, theme-aware tint to reinforce the non-editable state.
+    .mat-mdc-text-field-wrapper {
+      background-color: color-mix(in srgb, var(--mat-sys-on-surface) 4%, transparent);
+    }
+
+    // Lock glyph pinned to the right of the field. The infix is the plain
+    // container holding the input, so it is a safe positioning context.
+    .mat-mdc-form-field-infix {
+      position: relative;
+    }
+
+    .mat-mdc-form-field-infix::after {
+      content: 'lock';
+
+      // Material Icons (classic) is loaded globally in index.html; `lock` is a
+      // ligature in that font.
+      font-family: 'Material Icons';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 18px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      white-space: nowrap;
+      direction: ltr;
+      font-feature-settings: 'liga';
+      -webkit-font-smoothing: antialiased;
+
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--mat-sys-on-surface-variant);
+      pointer-events: none;
+    }
+  }
+
+  /*
+   * Browser autofill highlight.
+   *
+   * When Chromium / WebKit auto-fills an input (a saved username, password,
+   * etc.) it matches the `:-webkit-autofill` pseudo-class and paints its own
+   * background — `-internal-light-dark(rgb(232, 240, 254), …)`, the pale-blue
+   * band. That fill is drawn by a privileged internal UA mechanism that a normal
+   * `background-color` cannot override. The portable workaround is to cover it
+   * with a large inset box-shadow in the theme surface colour, and force the
+   * text/caret colour so the value stays readable. Theme-aware via --mat-sys-*.
+   */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px var(--mat-sys-surface) inset;
+    -webkit-text-fill-color: var(--mat-sys-on-surface);
+    caret-color: var(--mat-sys-on-surface);
+  }
+}

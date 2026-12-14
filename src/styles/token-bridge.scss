@@ -1,0 +1,27 @@
+// Token bridge — aliases the templates' own CSS variables onto Material's
+// --mat-sys-* system variables, so the custom (non-Material) components follow
+// whatever theme is active.
+//
+// @include bridge() INSIDE a theme scope (.pi, .greeneish, .black-red, …) — that
+// is the only place --mat-sys-* are defined, and custom properties inherit from
+// there to every descendant (they pierce Angular view encapsulation).
+//
+// The regatta environment uses --event*, the club uses --accent*; both map to
+// the theme's primary. --ok/--warn are fixed semantic statuses (not theme roles).
+
+@mixin bridge() {
+  --ink:      var(--mat-sys-on-surface);
+  --ink-soft: var(--mat-sys-on-surface-variant);
+  --ink-3:    color-mix(in srgb, var(--mat-sys-on-surface-variant) 60%, var(--mat-sys-surface));
+  --ink-2:    color-mix(in srgb, var(--mat-sys-on-surface-variant) 45%, transparent);
+  --paper:    var(--mat-sys-surface);
+  --soft:     var(--mat-sys-surface-container);
+  --line:     var(--mat-sys-outline-variant);
+  --line-2:   var(--mat-sys-outline);
+  --event:    var(--mat-sys-primary);
+  --event-2:  color-mix(in srgb, #000 12%, var(--mat-sys-primary));
+  --accent:   var(--mat-sys-primary);
+  --accent-2: color-mix(in srgb, #000 12%, var(--mat-sys-primary));
+  --ok:   #2e7d55;
+  --warn: #b26a00;
+}

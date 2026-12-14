@@ -1,0 +1,32 @@
+.app-std-bar {
+    // inactive items are not clickable (no pointer) -> render disabled/faded
+    color: color-mix(in srgb, var(--mat-sys-on-surface) 38%, transparent);
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+
+  .action {
+      border-left: 1px solid var(--app-subheader-accent);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      min-width: 90px;
+
+      &.active {
+        cursor: pointer;
+        color: var(--app-subheader-accent);
+      }
+
+      .label {
+        text-align: center;
+      }
+
+      /*
+      mat-icon {
+        font-size: 30px; width: 30px; height: 30px;
+      }
+      */
+    }
+  }
+

@@ -1,0 +1,35 @@
+forms:
+  - name: my-profile-general-form
+    main: true
+    # supported values: grid, column, row
+    layout: column
+    objs:
+      # supported types: text, password, recaptcha
+      - type: field
+        field-type: text
+        name: nickname
+        place-holder: nickname
+        read-only: true
+      - type: field
+        field-type: text
+        name: email
+        place-holder: E-mail
+        read-only: true
+      - type: field
+        field-type: text
+        name: firstname
+        place-holder: Nome
+        required: true
+        validators:
+           - id: max-length
+             param: 40
+           - id: required
+      - type: field
+        field-type: text
+        name: lastname
+        place-holder: Cognome
+        validators:
+          - id: max-length
+            param: 40
+          - id: required
+
