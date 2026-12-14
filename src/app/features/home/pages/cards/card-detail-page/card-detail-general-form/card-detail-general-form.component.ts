@@ -29,6 +29,7 @@ import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { UpperCaseDirective } from '../../../../../../shared/directives/forms/upper-case.directive';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
+import { format } from 'date-fns';
 // @tpm-schematics:end-region("import-section-region")
 
 @Component({
@@ -194,6 +195,9 @@ export class CardDetailGeneralFormComponent implements OnInit {
         },
       },
       this.destroyRef,
+      // Emit the calendar-date field as a plain `yyyy-MM-dd` string using the
+      // local calendar date, so it round-trips without a UTC day-shift.
+      (v) => ({ ...v, ref_date: v.ref_date ? format(v.ref_date, 'yyyy-MM-dd') : null }),
     );
 
     // @tpm-schematics:end-region("form-section-do-submit-region")

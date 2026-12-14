@@ -99,7 +99,9 @@
 
 <!-- @tpm-schematics:start-region("form-action-bar-region") -->
 <div class="action-bar " >
+<!--
 <button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button>
+-->
 <button mat-flat-button color="primary" type="submit" [disabled]="cardDetailGeneralForm().invalid() || cardDetailGeneralForm().submitting()">
    @if (cardDetailGeneralForm().submitting()) {
       Saving...

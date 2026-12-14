@@ -64,9 +64,12 @@ export interface submitFormCallbacks<TModel> {
     onHttpError? : (obj : HttpErrorResponse) => void;
 }
 
-export function submitForm<TModel>(http: HttpClient, method: string, url: string, form: FieldTree<TModel>, cbs: submitFormCallbacks<TModel>, destroyRef : DestroyRef) {
+export function submitForm<TModel>(http: HttpClient, method: string, url: string, form: FieldTree<TModel>, cbs: submitFormCallbacks<TModel>, destroyRef : DestroyRef, toPayload?: (value: TModel) => unknown) {
 
-    const jf = JSON.stringify(form().value())
+    const raw = form().value()
+    // `toPayload` lets a form reshape its value before serialization (e.g. emit a
+    // Date field as a plain `yyyy-MM-dd` string). Omitted: the raw value is sent as-is.
+    const jf = JSON.stringify(toPayload ? toPayload(raw) : raw)
     submit(form, async (f) => {
         let errors: WithFieldTree<ValidationError>[] = [];
         console.log("-----", f);
