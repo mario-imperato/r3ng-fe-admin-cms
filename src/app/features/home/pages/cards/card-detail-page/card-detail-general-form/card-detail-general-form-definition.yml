@@ -47,8 +47,8 @@ forms:
             param: 40
       - type: field
         field-type: radio
-        name: validity
-        label: Stato Abilitata/Disabilitata
+        name: sys_info_mode
+        label: Visibilita'
         col-span: 2
         events:
           - change               # => (change)="onContactMethodChange($event)"

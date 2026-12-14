@@ -87,7 +87,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
     this.cardDetailGeneralForm._bid().value.set(bean._bid || '');
     this.cardDetailGeneralForm.profile().value.set(bean.profile || '');
     this.cardDetailGeneralForm.sys_title().value.set(bean.sys_title || '');
-    this.cardDetailGeneralForm.validity().value.set(bean.sys_info.status || '');
+    this.cardDetailGeneralForm.sys_info_mode().value.set(bean.sys_info.status || '');
 
   }
   // @tpm-schematics:end-region("init-form-region")
@@ -110,12 +110,12 @@ export class CardDetailGeneralFormComponent implements OnInit {
   // @tpm-schematics:end-region("form-field-sys-title-region")
 
 
-  // @tpm-schematics:start-region("form-field-validity-region")
-   onValidityChange(evt: any ) {
+  // @tpm-schematics:start-region("form-field-sys-info-mode-region")
+   onSysInfoModeChange(evt: any ) {
      console.log("on change", JSON.stringify(evt.value));
-     // TODO: onValidityChange
+     // TODO: onSysInfoModeChange
    }
-  // @tpm-schematics:end-region("form-field-validity-region")
+  // @tpm-schematics:end-region("form-field-sys-info-mode-region")
 
 
 
