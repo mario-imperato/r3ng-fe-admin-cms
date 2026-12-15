@@ -160,7 +160,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
     // @tpm-schematics:start-region("form-section-do-submit-region")
 
     const u = string_helpers.format(
-      CardEndpointConfig.putCard,
+      CardEndpointConfig.putCardInfoGenerali,
       this.baseHrefInfo.domain,
       this.baseHrefInfo.site,
       this.baseHrefInfo.siteScope,

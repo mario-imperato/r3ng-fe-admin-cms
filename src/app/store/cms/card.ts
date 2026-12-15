@@ -15,7 +15,8 @@ export const CardEndpointConfig = {
   query: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards`,
   getCarouselCards: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards?profile=carousel&mode=a`,
   getCard: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}`,
-  putCard: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}`,
+  putCardInfoGenerali: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/info-generali`,
+  putCardTextContent: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/text-content`,
 };
 
 // @tpm-schematics:end-region("endpoint-config-section")

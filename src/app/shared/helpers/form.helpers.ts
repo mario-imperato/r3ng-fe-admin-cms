@@ -1,12 +1,32 @@
 import {formatDate} from "@angular/common";
-import {FieldState, FieldTree, submit, ValidationError, WithFieldTree} from "@angular/forms/signals";
+import {FieldState, FieldTree, PathKind, SchemaPath, SchemaPathRules, submit, validate, ValidationError, WithFieldTree} from "@angular/forms/signals";
 import {DestroyRef} from "@angular/core";
 import {firstValueFrom, Observable, take, throwError} from "rxjs";
 import {catchError, map} from "rxjs/operators";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {HttpClient, HttpErrorResponse} from "@angular/common/http";
+import * as string_helpers from "./string.helpers";
 
 export type XFormFunction = (v : any,  ...args:  string[]) => string;
+
+/**
+ * Signal-forms schema validator for a rich-text (HTML) field: fails when the
+ * VISIBLE text (markup stripped, see string_helpers.htmlToVisibleText) exceeds
+ * `max`. Use for ngx-editor / contenteditable fields where the stored value is
+ * HTML but the user-facing limit is on the visible characters.
+ */
+export function maxVisibleTextLength<TPathKind extends PathKind = PathKind.Root>(
+    path: SchemaPath<string, SchemaPathRules.Supported, TPathKind>,
+    max: number,
+    message: string,
+): void {
+    validate(path, ({value}) => {
+        if (string_helpers.htmlToVisibleText(value()).length > max) {
+            return {kind: 'maxLength', message};
+        }
+        return null;
+    });
+}
 
 export function field_def_x_form_date(v : any) : string {
 

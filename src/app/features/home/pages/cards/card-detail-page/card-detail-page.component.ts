@@ -5,6 +5,9 @@ import { Card, CardEndpointConfig } from '../../../../../store/cms/card';
 import { CardDetailGeneralFormComponent } from './card-detail-general-form/card-detail-general-form.component';
 import { PageBarAction } from '../../../../../shared/components/page-bars/page-bar-action';
 import { StdBar } from '../../../../../shared/components/page-bars/std-bar/std-bar';
+import {
+  CardDetailTextContentFormComponent
+} from './card-detail-text-content-form/card-detail-text-content-form.component';
 
 // @tpm-schematics:start-region("item-detail-page-component-file-imports")
 // @tpm-schematics:end-region("item-detail-page-component-file-imports")
@@ -14,6 +17,7 @@ import { StdBar } from '../../../../../shared/components/page-bars/std-bar/std-b
   imports: [
     CardDetailGeneralFormComponent,
     StdBar,
+    CardDetailTextContentFormComponent,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
   ],
@@ -29,7 +33,8 @@ export class CardDetailPageComponent {
   /* This section is generally not used in new item pages. Reported here as a snippet to use in case. */
 
   #pageActions: PageBarAction[] = [
-    { icon: 'info_outline', label: 'info generali', command: 'general-detail', status: 'active' },
+    { icon: 'info_outline', label: 'Info generali', command: 'general-detail', status: 'active' },
+    { icon: 'article_outline', label: 'Testo', command: 'text-content', status: 'active' },
   ];
 
   appBarActions = computed((): PageBarAction[] => {

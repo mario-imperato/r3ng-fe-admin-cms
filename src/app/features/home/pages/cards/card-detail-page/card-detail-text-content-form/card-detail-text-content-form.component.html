@@ -1,0 +1,95 @@
+
+
+<div class="app-card-detail-text-content-form">
+
+<app-api-message [message]="componentAppStatus.description"
+                 [mood]="componentAppStatus.status"></app-api-message>
+
+<!-- @tpm-schematics:start-region("card-detail-text-content-form-component-html-head") -->
+<!-- @tpm-schematics:end-region("card-detail-text-content-form-component-html-head") -->
+<form (submit)="onSubmitAction($event)">
+<div class="app-card-detail-text-content-form-layout">
+    <!-- @tpm-schematics:start-region("card-detail-text-content-form-component-html-bof-layout") -->
+    <!-- @tpm-schematics:end-region("card-detail-text-content-form-component-html-bof-layout") -->
+    <mat-form-field appearance="outline" >
+        <mat-label>Titolo</mat-label>
+        <input  matInput [formField]="cardDetailTextContentForm.title" placeholder="Titolo" />
+        @for (error of formError(cardDetailTextContentForm.title()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-title-region") -->
+        <!-- @tpm-schematics:end-region("form-field-title-region") -->
+
+    </mat-form-field>
+    <mat-form-field appearance="outline" >
+        <mat-label>Sotto Titolo</mat-label>
+        <input  matInput [formField]="cardDetailTextContentForm.sub_title" placeholder="Sotto Titolo" />
+        @for (error of formError(cardDetailTextContentForm.sub_title()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-sub_title-region") -->
+        <!-- @tpm-schematics:end-region("form-field-sub_title-region") -->
+
+    </mat-form-field>
+    <mat-form-field appearance="outline" >
+        <mat-label>Testo</mat-label>
+        <textarea  matInput
+                placeholder="Estratto"
+                [formField]="cardDetailTextContentForm.excerpt"
+                cdkTextareaAutosize #autosize="cdkTextareaAutosize" cdkAutosizeMinRows="3" cdkAutosizeMaxRows="5"
+        ></textarea>
+        @for (error of formError(cardDetailTextContentForm.excerpt()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-excerpt-region") -->
+        <!-- @tpm-schematics:end-region("form-field-excerpt-region") -->
+
+    </mat-form-field>
+
+  <div class="editor-field">
+    <div class="editor-box" #box>
+      <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
+      <ngx-editor
+        [editor]="editor"
+        [formField]="cardDetailTextContentForm.text"
+      />
+      <div class="editor-resize-handle"
+           appResizeHandle
+           [appResizeHandleFor]="box"
+           appResizeHandleLabel="Ridimensiona l'editor"></div>
+    </div>
+    <div class="editor-field-footer">
+      @if (textError().length > 0) {
+        <span class="editor-field-error">
+          <span>{{ textError() }}</span>
+        </span>
+      }
+      <small class="editor-field-count"
+             [class.over-limit]="characterCount() > maxCharacterCount">
+        {{ characterCount() }} / {{ maxCharacterCount }}
+      </small>
+    </div>
+  </div>
+
+  <!-- @tpm-schematics:start-region("form-action-bar-region") -->
+  <div class="action-bar " >
+    <button mat-flat-button color="primary" type="submit" [disabled]="cardDetailTextContentForm().invalid() || cardDetailTextContentForm().submitting()">
+      @if (cardDetailTextContentForm().submitting()) {
+        Saving...
+      } @else {
+        Save
+      }
+    </button>
+  </div>
+  <!-- @tpm-schematics:end-region("form-action-bar-region") -->
+    <!-- @tpm-schematics:start-region("card-detail-text-content-form-component-html-eof-layout") -->
+    <!-- @tpm-schematics:end-region("card-detail-text-content-form-component-html-eof-layout") -->
+</div>
+</form>
+
+<!-- @tpm-schematics:start-region("card-detail-text-content-form-component-html-tail") -->
+<!-- @tpm-schematics:end-region("card-detail-text-content-form-component-html-tail") -->
+</div>

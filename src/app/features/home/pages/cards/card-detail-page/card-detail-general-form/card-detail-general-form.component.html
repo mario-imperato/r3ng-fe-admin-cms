@@ -80,14 +80,14 @@
     </div>
 
     <mat-form-field appearance="outline" >
-        <mat-label>Data di nascita</mat-label>
+        <mat-label>Data di riferimento</mat-label>
         <input  matInput
-                [matDatepicker]="birthDate_picker"
+                [matDatepicker]="ref_date_picker"
                 placeholder="gg/mm/aaaa"
                 [formField]="cardDetailGeneralForm.ref_date"
         /><mat-hint>Formato gg/mm/aaaa</mat-hint>
-        <mat-datepicker-toggle matIconSuffix [for]="birthDate_picker"></mat-datepicker-toggle>
-        <mat-datepicker #birthDate_picker  ></mat-datepicker>
+        <mat-datepicker-toggle matIconSuffix [for]="ref_date_picker"></mat-datepicker-toggle>
+        <mat-datepicker #ref_date_picker  ></mat-datepicker>
         @for (error of formDateError(cardDetailGeneralForm.ref_date()); track $index) {
              <mat-error><span>{{ error }}</span></mat-error>
         }

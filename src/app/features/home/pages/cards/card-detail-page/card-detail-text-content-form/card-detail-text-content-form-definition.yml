@@ -1,0 +1,37 @@
+forms:
+  - name: card-detail-text-content-form
+    main: true
+    # supported values: grid, column, row
+    layout: column
+    objs:
+      - type: field
+        appearance: outline
+        field-type: text
+        name: title
+        place-holder: Titolo
+        col-span: 1
+        validators:
+          - id: max-length
+            param: 60
+      - type: field
+        appearance: outline
+        field-type: text
+        name: sub_title
+        place-holder: Sotto Titolo
+        col-span: 1
+        validators:
+          - id: max-length
+            param: 60
+      - type: field
+        appearance: outline
+        field-type: textarea
+        label: Testo
+        name: excerpt
+        place-holder: Estratto
+        col-span: 1
+        validators:
+          - id: max-length
+            param: 400
+
+
+

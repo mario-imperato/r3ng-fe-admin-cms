@@ -9,6 +9,13 @@
         <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
         </div>
  }
+
+      @if (formDisplayed() == "text-content") {
+        <div>
+          <div class="title">Testo</div>
+          <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
+        </div>
+      }
         <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
 
     </div>
@@ -17,9 +24,15 @@
 <!-- @tpm-schematics:start-region("canvas") -->
 <div class="canvas">
 
-    @if (formDisplayed() == "general-detail" && entity.hasValue()) {
+  @if (entity.hasValue()) {
+    @if (formDisplayed() == "general-detail") {
         <app-card-detail-general-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-general-form>
     }
+
+    @if (formDisplayed() == "text-content") {
+    <app-card-detail-text-content-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-text-content-form>
+    }
+  }
 
 </div>
 <!-- @tpm-schematics:end-region("canvas") -->

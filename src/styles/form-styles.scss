@@ -179,4 +179,118 @@
     border-bottom: 1px solid #e0e0e0;
     margin: 10px 0 10px 0;
   }
+
+  /*
+   * Rich-text editor (ngx-editor) embedded in a form.
+   *
+   * Promoted here so every form embedding an <ngx-editor> shares one look, and
+   * because ngx-editor renders its own DOM (`.NgxEditor*`) that a view-
+   * encapsulated component stylesheet can only reach with `::ng-deep`. Global
+   * rules reach it directly — no `::ng-deep` needed.
+   *
+   * Expected markup (see card-detail-text-content-form for a reference):
+   *   <div class="editor-field" [style.--editor-content-height]="height + 'px'">
+   *     <div class="editor-box">
+   *       <ngx-editor-menu/> <ngx-editor .../>
+   *       <div class="editor-resize-handle" (pointerdown)="..."></div>
+   *     </div>
+   *     <div class="editor-field-footer"> <error/> <count/> </div>
+   *   </div>
+   */
+  .editor-field {
+    // ngx-editor theme variables (custom properties inherit into its DOM).
+    --ngx-editor-background-color: #fff;
+    --ngx-editor-border-color: var(--mat-sys-outline, rgba(0, 0, 0, 0.38));
+    --ngx-editor-wrapper-border-color: var(--mat-sys-outline, rgba(0, 0, 0, 0.38));
+  }
+
+  // Single bordered box around the toolbar + editor. No `overflow: hidden`: it
+  // would clip the resize handle.
+  .editor-box {
+    border: 1px solid var(--mat-sys-outline, rgba(0, 0, 0, 0.38));
+    border-radius: 4px;
+    background: #fff;
+
+    .NgxEditor {
+      // The .editor-box provides the border.
+      border: none;
+      border-radius: 0;
+      // Height is driven by the drag handle via --editor-content-height. We size
+      // this container, NOT the editable node, so ProseMirror's mutation observer
+      // never reverts it.
+      height: var(--editor-content-height, 200px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .NgxEditor__MenuBar {
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+      border-bottom: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.12));
+    }
+
+    .NgxEditor__Content {
+      // Fill the resizable container and scroll when the text overflows it.
+      flex: 1 1 auto;
+      overflow: auto;
+
+      // Images: block-level and responsive.
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+    }
+  }
+
+  // Custom drag handle under the editor (native CSS `resize` can't work on a
+  // ProseMirror contenteditable — PM reverts the inline size it would write).
+  .editor-resize-handle {
+    height: 12px;
+    cursor: ns-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--mat-sys-surface-container-low, #fafafa);
+    border-top: 1px solid var(--mat-sys-outline-variant, rgba(0, 0, 0, 0.12));
+    border-bottom-left-radius: 4px;
+    border-bottom-right-radius: 4px;
+
+    &::after {
+      content: "";
+      width: 24px;
+      border-top: 2px dotted var(--mat-sys-outline, rgba(0, 0, 0, 0.35));
+    }
+  }
+
+  // Footer under the editor: validation error on the left, char count on the right.
+  .editor-field-footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    padding-right: 6px;
+  }
+
+  .editor-field-error {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--mat-sys-error, #d32f2f);
+    font-size: 12px;
+  }
+
+  .editor-field-count {
+    // Pushes the count to the right edge whether or not the error is present.
+    margin-left: auto;
+    color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, 0.6));
+    font-size: 12px;
+    white-space: nowrap;
+
+    &.over-limit {
+      color: var(--mat-sys-error, #d32f2f);
+      font-weight: 600;
+    }
+  }
 }
