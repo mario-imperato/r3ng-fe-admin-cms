@@ -18,7 +18,7 @@ export interface FileInfo {
 ct: string
 wd: number
 ht: number
-kb_size: number
+size: number
 bucket_key: BucketKeyPair
 url: string
 role: string

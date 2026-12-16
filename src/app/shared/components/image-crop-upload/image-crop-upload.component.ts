@@ -1,5 +1,5 @@
 import {Component, DestroyRef, ElementRef, EventEmitter, inject, Input, Output, ViewChild} from '@angular/core';
-import { ImageCropperComponent, ImageCroppedEvent,OutputFormat } from 'ngx-image-cropper';
+import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
 
 //import {RequestState} from "../../../api/commons/services-types/request-state";
 import {DomSanitizer} from "@angular/platform-browser";
@@ -20,9 +20,17 @@ import { FileSet } from '../../../store/cms/file-set';
     MatIcon
   ],
   templateUrl: './image-crop-upload.component.html',
-  styleUrl: './image-crop-upload.component.scss'
+  styleUrl: './image-crop-upload.component.scss',
+  host: {
+    // On-screen cropper width, driven by the spec (display only).
+    '[style.width]': 'canvasWidthStyle',
+  },
 })
 export class ImageCropUploadComponent {
+
+  // On-screen cropper sizing (display only; falls back to the historical 50% / 500px).
+  get canvasWidthStyle(): string { return this.spec.canvasWidth ?? '50%'; }
+  get canvasMaxHeightPx(): number { return this.spec.canvasMaxHeight ?? 500; }
 
   private destroyRef = inject(DestroyRef);
 
@@ -41,14 +49,12 @@ export class ImageCropUploadComponent {
 
   @ViewChild('inputFile') theInputFile: ElementRef | undefined;
 
-  @Input() maintainAspectRatio: boolean = true
-  @Input() aspectRatio: number = 4/3
-  @Input() format: OutputFormat = 'jpeg'
-  @Input() withPreview: boolean = true
-  @Input() width: number = 400
-  @Input() height: number = 300
-  @Input() cropperIsHidden = true
   @Input() category: string = 'any'
+  @Input() bid: string = 'none'
+
+  // The single source of crop/resize/variant config. Defaults preserve the historical
+  // behaviour; callers pass their own spec (see img.helpers.ImageSpec).
+  @Input() spec: img_helpers.ImageSpec = img_helpers.DEFAULT_IMAGE_SPEC
   @Output() uploadedFiles = new EventEmitter<FileRef>();
 
   constructor(
@@ -113,45 +119,60 @@ export class ImageCropUploadComponent {
     this.uploadedFiles.emit()
   }
 
-  upload(): void {
-
-    // const uploadObj = {
-    //   name: this.imageInfo.fileName,
-    //   // data: this.imageInfo.croppedImage,
-    //   contentType: this.getContentType(this.croppedImage!.fileObj),
-    //   width: this.croppedImage!.width || null,
-    //   height: this.croppedImage!.height || null,
-    //   metadata : this.imageInfo.exifInfo
-    // };
-
-    /* TODO: delete
-    const fileDto: file_store.FileSet = {
-      descr: this.imageInfo.fileName,
-      ct: this.getContentType(this.croppedImage!.fileObj),
-      width: this.croppedImage!.width || -1,
-      height: this.croppedImage!.height || -1,
-      metadata: this.imageInfo.exifInfo,
-    };
-
-    */
-    // const uploadFormData = new FormData();
-    // uploadFormData.append('data', this.imageInfo.croppedImage);
+  async upload(): Promise<void> {
+    const mainBlob: Blob = this.croppedImage!.fileObj;
+    // The crop is re-encoded to `spec.format`, so the stored name must carry the
+    // matching extension — not the original upload's (e.g. a cropped WebP saved as
+    // JPEG was still being named `*.webp`).
+    const fileName: string = img_helpers.fileNameForFormat(this.imageInfo.fileName, this.spec.format);
 
     const formData = new FormData();
-    formData.append('file', this.croppedImage!.fileObj, this.imageInfo.fileName)
-    formData.append('file-info', JSON.stringify({contentType: this.getContentType(this.croppedImage!.fileObj), width: this.croppedImage!.width || -1, height: this.croppedImage!.height || -1}))
+
+    // Appends an image part uniformly: the blob under `name`, and its dimensions
+    // under `<name>-info` (so the main is `file` + `file-info`, a variant is
+    // `icon` + `icon-info`, etc.). Returns the part name for the `file-parts` list.
+    const appendPart = (name: string, blob: Blob, width: number, height: number): string => {
+      formData.append(name, blob, name === 'file' ? fileName : `${name}_${fileName}`);
+      formData.append(`${name}-info`, JSON.stringify({
+        contentType: this.getContentType(blob),
+        width: width || -1,
+        height: height || -1,
+      }));
+      return name;
+    };
+
+    const partNames: string[] = [];
+
+    // The "best" image, always part `file`.
+    partNames.push(appendPart('file', mainBlob, this.croppedImage!.width, this.croppedImage!.height));
+
+    // EXIF of the original, once (not per part).
     if (this.imageInfo.exifInfo) {
       formData.append('metadata', JSON.stringify(this.imageInfo.exifInfo));
     }
 
-    this.fileEndpoint.postFileByCategory( this.destroyRef, this.category, formData /*this.imageInfo.croppedImage */)
+    // Client-produced scaled variants (e.g. an icon), per `spec.variants`.
+    // No variants => only the best image is sent (unchanged behaviour).
+    const variants = this.spec.variants ?? [];
+    const mime = `image/${this.spec.format}`;
+    const quality = (this.spec.quality ?? 92) / 100;
+    for (const v of variants) {
+      const scaled = await img_helpers.scaleImageBlob(mainBlob, v.scale, mime, quality);
+      partNames.push(appendPart(v.name, scaled.blob, scaled.width, scaled.height));
+    }
+
+    // Ordered CSV of the part field names ("file,icon,...") so the server can
+    // target each part (and its `<name>-info`) without guessing.
+    formData.append('file-parts', partNames.join(','));
+
+    this.fileEndpoint.postFileByCategory(this.destroyRef, this.category, this.bid, formData)
       .then((resp) => {
         console.log('Image Uploaded Success:', resp);
         this.uploadedFiles.emit(resp);
       })
       .catch((error: HttpErrorResponse) => {
         console.log('Image Uploaded Failed:', error);
-      })
+      });
   }
 
   // Extract content-type from something like: data:image/jpeg;base64,

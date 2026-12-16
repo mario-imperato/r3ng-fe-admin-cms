@@ -24,8 +24,13 @@ $svg-color: red;
   background-position: center;
 }
 
+:host {
+  // Needed so the spec-driven host `width` (set via style binding) takes effect.
+  display: block;
+}
+
 image-cropper {
-  max-height: 500px;
+  // max-height comes from spec.canvasMaxHeight (bound in the template).
   border: dashed 1px #979797;
   padding: 0;
 }

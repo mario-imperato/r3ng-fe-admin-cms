@@ -2,7 +2,6 @@
   max-width: 400px;
   border: 1px solid #777;
   position: relative;
-  margin-top: 34px;
 }
 
 .user-image img  {
@@ -16,9 +15,6 @@
   right: 10px;
 }
 
-app-image-crop-upload {
-  width: 50%;
-  display: block;
-}
+/* Cropper on-screen size is now driven by the ImageSpec (canvasWidth / canvasMaxHeight). */
 
 

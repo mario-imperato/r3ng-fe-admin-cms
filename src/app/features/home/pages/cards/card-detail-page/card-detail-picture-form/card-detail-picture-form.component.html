@@ -1,0 +1,14 @@
+@if (editImg()) {
+    <app-image-crop-upload [category]="'card-pics'" [bid]="entity()._bid" [spec]="pictureSpec" [imageInfo]="imageInfo()" (uploadedFiles)="onUploadedFiles($event)"></app-image-crop-upload>
+} @else {
+    <app-api-message [message]="componentAppStatus().description"
+                     [mood]="componentAppStatus().status"></app-api-message>
+
+    <div class="card-image">
+        <img [src]="cardImg()"  />
+        <button mat-icon-button color="accent" aria-label="Carica l'immagine della scheda" (click)="inputFile.click()">
+            <mat-icon>photo_camera</mat-icon>
+        </button>
+    </div>
+    <input type="file" style="display: none" #inputFile (change)="fileChangeEvent($event)" />
+}

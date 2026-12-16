@@ -2,7 +2,8 @@ forms:
   - name: card-detail-general-form
     main: true
     # supported values: grid, column, row
-    layout: column
+    layout: grid
+    columns: 2
     objs:
       - type: field
         appearance: outline
@@ -20,6 +21,20 @@ forms:
             param: '/[A-Za-z0-9_]{1,15}/i'
             msg: L'identificativo ammette solo caratteri numerici, alfabetici e l'underscore
       - type: field
+        field-type: radio
+        name: sys_info_status
+        label: Visibilita'
+        col-span: 1
+        events:
+          - change               # => (change)="onContactMethodChange($event)"
+        select-options:
+          - value: enabled
+            text: Abilitata
+          - value: disabled
+            text: Disabilitata
+        validators:
+          - id: required
+      - type: field
         appearance: outline
         field-type: select
         name: profile
@@ -36,31 +51,6 @@ forms:
         validators:
           - id: required
       - type: field
-        appearance: outline
-        field-type: text
-        name: sys_title
-        place-holder: Titolo
-        col-span: 1
-        validators:
-          - id: required
-          - id: max-length
-            param: 40
-      - type: field
-        field-type: radio
-        name: sys_info_status
-        label: Visibilita'
-        col-span: 2
-        events:
-          - change               # => (change)="onContactMethodChange($event)"
-        select-options:
-          - value: enabled
-            text: Abilitata
-          - value: disabled
-            text: Disabilitata
-        validators:
-          - id: required
-
-      - type: field
         field-type: date
         name: ref_date
         label: Data di riferimento
@@ -70,6 +60,17 @@ forms:
         col-span: 1
         validators:
           - id: required
+      - type: field
+        appearance: outline
+        field-type: text
+        name: sys_title
+        place-holder: Titolo
+        col-span: 2
+        validators:
+          - id: required
+          - id: max-length
+            param: 40
+
 
 # supported types: text, password, recaptcha
 #      - type: field

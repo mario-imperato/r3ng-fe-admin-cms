@@ -22,14 +22,17 @@
     <mat-icon color='primary' (click)='close()'>close</mat-icon>
 </div>
 <image-cropper
+        [style.max-height.px]="canvasMaxHeightPx"
         [imageChangedEvent]="imageChangedEvent"
         [imageFile]="imageInfo.fileObj"
-        [maintainAspectRatio]="this.maintainAspectRatio"
-        [aspectRatio]="this.aspectRatio"
-        [format]="this.format"
-        [resizeToWidth]="this.width"
+        [maintainAspectRatio]="true"
+        [aspectRatio]="spec.aspectRatio"
+        [format]="spec.format"
+        [imageQuality]="spec.quality ?? 92"
+        [onlyScaleDown]="spec.onlyScaleDown ?? false"
+        [resizeToWidth]="spec.maxWidth"
         [alignImage]="'center'"
-        [resizeToHeight]="this.height"
+        [resizeToHeight]="spec.maxHeight"
         (imageCropped)="imageCropped($event)"
         (imageLoaded)="imageLoaded($event)"
         (cropperReady)="cropperReady()"

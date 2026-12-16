@@ -11,7 +11,7 @@
 <div class="app-card-detail-general-form-layout">
     <!-- @tpm-schematics:start-region("card-detail-general-form-component-html-bof-layout") -->
     <!-- @tpm-schematics:end-region("card-detail-general-form-component-html-bof-layout") -->
-    <mat-form-field appearance="outline" >
+    <mat-form-field appearance="outline"  class="col1-span1">
         <mat-label>Id.</mat-label>
         <input  matInput [formField]="cardDetailGeneralForm._bid" placeholder="Id." appInputToUpperCase />
         @for (error of formError(cardDetailGeneralForm._bid()); track $index) {
@@ -23,31 +23,72 @@
 
     </mat-form-field>
 
-    <mat-form-field appearance="outline" >
-        <mat-label>Profilo</mat-label>
-      @if (cardDetailGeneralForm.profile().readonly()) {
-        <!-- Read-only: no dropdown. The value stays in the form model (set by the loader
-             and governed by the schema), so it is still submitted and validated. -->
-        <input matInput readonly [value]="profileLabel()" />
-      } @else {
-        <mat-select [formField]="cardDetailGeneralForm.profile"
-        >
-           <!-- @tpm-schematics:start-region("form-field-profile-options-region") -->
-           @for (lutItem of selectStaticLUT("profile"); track lutItem) {
-              <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
-           }
-           <!-- @tpm-schematics:end-region("form-field-profile-options-region") -->
+    <div class="field-radio-group col2-span1">
+      <!--
+      <label class="field-radio-group-label" id="sys_info_status-radio-label">Visibilita'</label>
+      -->
+      <mat-radio-group [formField]="cardDetailGeneralForm.sys_info_status" aria-labelledby="sys_info_status-radio-label"
+                       (change)="onSysInfoStatusChange($event)"
+      >
+        <!-- @tpm-schematics:start-region("form-field-sys_info_status-options-region") -->
+        @for (lutItem of selectStaticLUT("sys_info_status"); track lutItem) {
+          <mat-radio-button [value]="lutItem.value">{{lutItem.text}}</mat-radio-button>
+        }
+        <!-- @tpm-schematics:end-region("form-field-sys_info_status-options-region") -->
 
-        </mat-select>
+      </mat-radio-group>
+      @for (error of formError(cardDetailGeneralForm.sys_info_status()); track $index) {
+        <mat-error><span>{{ error }}</span></mat-error>
       }
+      <!-- @tpm-schematics:start-region("form-field-sys_info_status-region") -->
+      <!-- @tpm-schematics:end-region("form-field-sys_info_status-region") -->
+
+    </div>
+
+
+    <mat-form-field appearance="outline"  class="col1-span1">
+        <mat-label>Profilo</mat-label>
+        @if (cardDetailGeneralForm.profile().readonly()) {
+          <!-- Read-only: no dropdown. The value stays in the form model (set by the loader
+               and governed by the schema), so it is still submitted and validated. -->
+          <input matInput readonly [value]="profileLabel()" />
+        } @else {
+          <mat-select [formField]="cardDetailGeneralForm.profile"
+          >
+            <!-- @tpm-schematics:start-region("form-field-profile-options-region") -->
+            @for (lutItem of selectStaticLUT("profile"); track lutItem) {
+              <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
+            }
+            <!-- @tpm-schematics:end-region("form-field-profile-options-region") -->
+
+          </mat-select>
+        }
         @for (error of formError(cardDetailGeneralForm.profile()); track $index) {
-             <mat-error><span>{{ error }}</span></mat-error>
+          <mat-error><span>{{ error }}</span></mat-error>
         }
         <!-- @tpm-schematics:start-region("form-field-profile-region") -->
         <!-- @tpm-schematics:end-region("form-field-profile-region") -->
 
-    </mat-form-field>
-    <mat-form-field appearance="outline" >
+      </mat-form-field>
+
+    <mat-form-field appearance="outline"  class="col2-span1">
+        <mat-label>Data di riferimento</mat-label>
+        <input  matInput
+                [matDatepicker]="ref_date_picker"
+                placeholder="gg/mm/aaaa"
+                [formField]="cardDetailGeneralForm.ref_date"
+        /><mat-hint>Formato gg/mm/aaaa</mat-hint>
+        <mat-datepicker-toggle matIconSuffix [for]="ref_date_picker"></mat-datepicker-toggle>
+        <mat-datepicker #ref_date_picker  ></mat-datepicker>
+        @for (error of formDateError(cardDetailGeneralForm.ref_date()); track $index) {
+          <mat-error><span>{{ error }}</span></mat-error>
+        }
+        <!-- @tpm-schematics:start-region("form-field-birthDate-region") -->
+        <!-- @tpm-schematics:end-region("form-field-birthDate-region") -->
+
+      </mat-form-field>
+
+      <mat-form-field appearance="outline"  class="col1-span2">
         <mat-label>Titolo</mat-label>
         <input  matInput [formField]="cardDetailGeneralForm.sys_title" placeholder="Titolo" />
         @for (error of formError(cardDetailGeneralForm.sys_title()); track $index) {
@@ -59,46 +100,9 @@
 
     </mat-form-field>
 
-    <div class="field-radio-group ">
-        <label class="field-radio-group-label" id="sys_info_status-radio-label">Visibilita'</label>
-        <mat-radio-group [formField]="cardDetailGeneralForm.sys_info_status" aria-labelledby="sys_info_status-radio-label"
-                (change)="onSysInfoStatusChange($event)"
-        >
-           <!-- @tpm-schematics:start-region("form-field-sys_info_status-options-region") -->
-           @for (lutItem of selectStaticLUT("sys_info_status"); track lutItem) {
-              <mat-radio-button [value]="lutItem.value">{{lutItem.text}}</mat-radio-button>
-           }
-           <!-- @tpm-schematics:end-region("form-field-sys_info_status-options-region") -->
-
-        </mat-radio-group>
-        @for (error of formError(cardDetailGeneralForm.sys_info_status()); track $index) {
-             <mat-error><span>{{ error }}</span></mat-error>
-        }
-        <!-- @tpm-schematics:start-region("form-field-sys_info_status-region") -->
-        <!-- @tpm-schematics:end-region("form-field-sys_info_status-region") -->
-
-    </div>
-
-    <mat-form-field appearance="outline" >
-        <mat-label>Data di riferimento</mat-label>
-        <input  matInput
-                [matDatepicker]="ref_date_picker"
-                placeholder="gg/mm/aaaa"
-                [formField]="cardDetailGeneralForm.ref_date"
-        /><mat-hint>Formato gg/mm/aaaa</mat-hint>
-        <mat-datepicker-toggle matIconSuffix [for]="ref_date_picker"></mat-datepicker-toggle>
-        <mat-datepicker #ref_date_picker  ></mat-datepicker>
-        @for (error of formDateError(cardDetailGeneralForm.ref_date()); track $index) {
-             <mat-error><span>{{ error }}</span></mat-error>
-        }
-        <!-- @tpm-schematics:start-region("form-field-birthDate-region") -->
-        <!-- @tpm-schematics:end-region("form-field-birthDate-region") -->
-
-    </mat-form-field>
-
 
 <!-- @tpm-schematics:start-region("form-action-bar-region") -->
-<div class="action-bar " >
+<div class="action-bar col1-span2" >
 <!--
 <button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button>
 -->

@@ -11,7 +11,7 @@ import {SysInfo} from "../commons/sys-info"
 export const FileSetEndpointConfig = {
     // Put in here your configs.....
     query: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/core/{0}/{1}/{2}/{3}/files/{4}/rows`,
-    postByCategory: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/core/{0}/{1}/{2}/{3}/files/{4}`,
+    postByCategory: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/core/{0}/{1}/{2}/{3}/files/{4}/{5}`,
 };
 
 // @tpm-schematics:end-region("endpoint-config-section")

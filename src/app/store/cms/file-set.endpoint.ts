@@ -62,6 +62,7 @@ export class FileSetEndpoint {
   postFileByCategory(
     destroyRef: DestroyRef | undefined,
     category: string,
+    bid: string,
     blob: FormData,
     ...params: string[]
   ): Promise<FileRef> {
@@ -73,6 +74,7 @@ export class FileSetEndpoint {
       this.urlSiteInfo.siteScope,
       this.urlSiteInfo.language,
       category,
+      bid,
     );
     const headers = { accept: 'application/json' /*, 'Content-type': 'multipart/form-data' */ };
     return firstValueFrom(

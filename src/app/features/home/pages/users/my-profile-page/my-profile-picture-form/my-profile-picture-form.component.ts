@@ -37,6 +37,16 @@ export class MyProfilePictureFormComponent {
   });
   editImg = signal<boolean>(false);
   imageInfo = signal<image_helpers.ImageInfo>(new image_helpers.ImageInfo());
+
+  // Square avatar, 300x300 (preserves the prior output: aspectRatio 1 against the
+  // old 400x300 defaults was height-limited to 300x300).
+  protected readonly avatarSpec: image_helpers.ImageSpec = {
+    aspectRatio: 1,
+    maxWidth: 300,
+    maxHeight: 300,
+    format: 'jpeg',
+  };
+
   private destroyRef = inject(DestroyRef);
   public componentAppStatus = signal<{
     status: 'success' | 'error' | 'none' | 'warn';

@@ -8,6 +8,9 @@ import { StdBar } from '../../../../../shared/components/page-bars/std-bar/std-b
 import {
   CardDetailTextContentFormComponent
 } from './card-detail-text-content-form/card-detail-text-content-form.component';
+import {
+  CardDetailPictureFormComponent
+} from './card-detail-picture-form/card-detail-picture-form.component';
 
 // @tpm-schematics:start-region("item-detail-page-component-file-imports")
 // @tpm-schematics:end-region("item-detail-page-component-file-imports")
@@ -18,6 +21,7 @@ import {
     CardDetailGeneralFormComponent,
     StdBar,
     CardDetailTextContentFormComponent,
+    CardDetailPictureFormComponent,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
   ],
@@ -35,6 +39,7 @@ export class CardDetailPageComponent {
   #pageActions: PageBarAction[] = [
     { icon: 'info_outline', label: 'Info generali', command: 'general-detail', status: 'active' },
     { icon: 'article_outline', label: 'Testo', command: 'text-content', status: 'active' },
+    { icon: 'image_outline', label: 'Immagine', command: 'picture', status: 'active' },
   ];
 
   appBarActions = computed((): PageBarAction[] => {

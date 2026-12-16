@@ -1,6 +1,8 @@
 // Deprecated.
 // import {ExifData, ExifParserFactory, ExifTags} from "ts-exif-parser";
 
+import { OutputFormat } from 'ngx-image-cropper';
+
 const semLogContext = "image-info::"
 export class ImageInfo {
     fileName: any;
@@ -35,6 +37,141 @@ export class ImageInfo {
             */
         });
     }
+}
+
+/**
+ * One additional, smaller version of the uploaded image, produced on the client.
+ * `name` is the FormData field it is appended under (e.g. 'icon'); `scale` is a
+ * 0..1 factor applied to the main ("best") cropped output.
+ */
+export interface ImageVariantSpec {
+    name: string;
+    scale: number;
+}
+
+/**
+ * Describes how an image kind is cropped, sized and (optionally) fanned out into
+ * smaller client-generated variants. Centralises the per-kind numbers so callers
+ * pass one object instead of loose `aspectRatio` / `width` / `height` inputs.
+ */
+export interface ImageSpec {
+    /** Crop shape (width / height). */
+    aspectRatio: number;
+    /** Max output width in px (the cropper's `resizeToWidth` bound). */
+    maxWidth: number;
+    /** Max output height in px (`resizeToHeight`). Keep == maxWidth / aspectRatio so they agree. */
+    maxHeight: number;
+    /** Output encoding for the main image and every variant. */
+    format: OutputFormat;
+    /** Encode quality 0..100 (ngx-image-cropper scale). Defaults to ~92 when omitted. */
+    quality?: number;
+    /** When true, a crop smaller than the bounds is NOT upscaled. */
+    onlyScaleDown?: boolean;
+    /**
+     * Extra scaled-down versions to also produce and upload. Empty/absent => only
+     * the best image is uploaded. Typically 0 or 1 (an icon).
+     */
+    variants?: ImageVariantSpec[];
+    /**
+     * On-screen cropper width — any CSS width value (e.g. '50%', '400px').
+     * Display only; does not affect the output. Defaults to '50%'.
+     */
+    canvasWidth?: string;
+    /**
+     * On-screen cropper max-height in px. Display only; does not affect the output.
+     * Defaults to 500.
+     */
+    canvasMaxHeight?: number;
+}
+
+/** Fallback spec used when a caller provides none (matches the historical defaults). */
+export const DEFAULT_IMAGE_SPEC: ImageSpec = {
+    aspectRatio: 4 / 3,
+    maxWidth: 400,
+    maxHeight: 300,
+    format: 'jpeg',
+};
+
+/**
+ * Canonical file extension (no leading dot) for an ngx-image-cropper `OutputFormat`.
+ * The cropper re-encodes the crop to `image/<format>`, so the stored file's extension
+ * must follow the actual bytes, not whatever the original upload was called.
+ */
+export function extensionForFormat(format: OutputFormat): string {
+    switch (format) {
+        case 'jpeg':
+            return 'jpg';
+        case 'png':
+            return 'png';
+        case 'webp':
+            return 'webp';
+        case 'bmp':
+            return 'bmp';
+        case 'ico':
+            return 'ico';
+        default:
+            return format;
+    }
+}
+
+/**
+ * Rewrite `fileName` so its extension matches the cropper output `format`. The base name
+ * is preserved; the final extension (if any) is replaced, otherwise one is appended. An
+ * empty/extension-only name falls back to `image.<ext>`.
+ *
+ * e.g. fileNameForFormat('ref-race-ima.webp', 'jpeg') => 'ref-race-ima.jpg'
+ */
+export function fileNameForFormat(fileName: string, format: OutputFormat): string {
+    const ext = extensionForFormat(format);
+    const base = (fileName ?? '').replace(/\.[^./\\]+$/, '').trim();
+    return `${base || 'image'}.${ext}`;
+}
+
+/** A scaled image plus the dimensions actually produced. */
+export interface ScaledImage {
+    blob: Blob;
+    width: number;
+    height: number;
+}
+
+/**
+ * Downscale an image `Blob` by `scale` (0..1) on a canvas. Returns the new blob
+ * together with its exact width/height. Only scales down. Used to build client-side
+ * variants (e.g. an icon) from the already-cropped main image.
+ *
+ * @param type    output MIME type, e.g. 'image/jpeg' | 'image/webp' | 'image/png'
+ * @param quality 0..1 encode quality (for lossy types)
+ */
+export async function scaleImageBlob(
+    blob: Blob,
+    scale: number,
+    type: string = 'image/jpeg',
+    quality: number = 0.8,
+): Promise<ScaledImage> {
+    const s = Math.min(1, Math.max(0, scale));
+    const bitmap = await createImageBitmap(blob);
+    const w = Math.max(1, Math.round(bitmap.width * s));
+    const h = Math.max(1, Math.round(bitmap.height * s));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        bitmap.close?.();
+        throw new Error('scaleImageBlob: no 2d canvas context');
+    }
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+
+    const scaledBlob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error('scaleImageBlob: toBlob returned null'))),
+            type,
+            quality,
+        );
+    });
+    return { blob: scaledBlob, width: w, height: h };
 }
 
 /* Sample Tags.

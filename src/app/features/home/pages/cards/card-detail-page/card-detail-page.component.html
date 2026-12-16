@@ -16,6 +16,13 @@
           <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
         </div>
       }
+
+      @if (formDisplayed() == "picture") {
+        <div>
+          <div class="title">Immagine</div>
+          <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
+        </div>
+      }
         <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
 
     </div>
@@ -31,6 +38,10 @@
 
     @if (formDisplayed() == "text-content") {
     <app-card-detail-text-content-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-text-content-form>
+    }
+
+    @if (formDisplayed() == "picture") {
+    <app-card-detail-picture-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-picture-form>
     }
   }
 
