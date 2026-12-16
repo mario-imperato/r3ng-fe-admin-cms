@@ -17,6 +17,8 @@ export interface FileRef {
 caption: string
 info: string
 ct: string
+wd: number
+ht: number
 url: string
 role: string
 file_set_id: string

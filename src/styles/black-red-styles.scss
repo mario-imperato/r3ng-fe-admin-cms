@@ -48,6 +48,11 @@
     // from the light-grey readonly fields; red (primary) tabs/border read as accents on white.
     --app-subheader-bg: var(--mat-sys-surface);
     --app-subheader-accent: var(--mat-sys-primary);
+    // black-red: the left rail is RED (the brand accent / primary), with the black
+    // toolbar. Full-strength primary reads as deliberate brand chrome (a lighter tint
+    // would drift back toward the error-red reading we deepened #9e2b24 to avoid).
+    --app-sidebar-start-bg: var(--mat-sys-primary);
+    --app-sidebar-start-fg: var(--mat-sys-on-primary);
 
     // ---- TOKEN BRIDGE (shared mixin): template tokens -> --mat-sys-* ----
     @include bridge.bridge();

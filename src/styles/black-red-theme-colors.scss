@@ -11,24 +11,33 @@
 $_source-primary:  #9e2b24;   // nautical red (deepened — calmer, distinct from error red)
 $_source-tertiary: #44617a;   // slate blue (contrast accent)
 
-// --- standard-ish M3 support palettes (secondary/neutral/neutral-variant/error) ---
+// --- M3 support palettes (secondary/neutral/neutral-variant/error) ---
+// Warmth setting "C" (chosen 2026-12-04): WARM PAPER, NEUTRAL CHROME.
+//   - neutral: light end is a light, slightly red-warm paper (surface #fcf8f7 — aligned to
+//     the editorial-black-red mockup; lighter + less yellow than the first sepia-ish pass) but a
+//     NEUTRAL ink at the dark end — the warmth sits on the backdrop, not the text.
+//   - neutral-variant + secondary: FULLY NEUTRAL grey, so outlines, dividers, and
+//     field fills don't carry the warm cast.
+// This avoids the "sepia photo" look of the earlier all-warm ramp, where warm outlines
+// and warm ink turned the whole screen into one toned image.
+// error stays the standard red ramp, independent of the neutrals.
 $_palettes: (
   secondary: (
-    0:#000000, 10:#1b1c1c, 20:#303031, 25:#3b3b3c, 30:#464747, 35:#525252,
-    40:#5e5e5e, 50:#777777, 60:#919090, 70:#acabab, 80:#c7c6c6, 90:#e3e2e2,
-    95:#f2f0f0, 98:#fbf9f9, 99:#fdfcfb, 100:#ffffff,
+    0:#000000, 10:#1b1b1b, 20:#303030, 25:#3b3b3b, 30:#464646, 35:#525252,
+    40:#5e5e5e, 50:#777777, 60:#919191, 70:#acacac, 80:#c8c8c8, 90:#e4e4e4,
+    95:#f2f2f2, 98:#fbfbfb, 99:#fdfdfd, 100:#ffffff,
   ),
   neutral: (
-    0:#000000, 10:#1a1b22, 20:#2f3037, 25:#3a3b43, 30:#45464e, 35:#51525a,
-    40:#5d5e66, 50:#76767f, 60:#909099, 70:#aaaab4, 80:#c6c5cf, 90:#e2e1eb,
-    95:#f1f0fa, 98:#faf8ff, 99:#fefbff, 100:#ffffff,
-    4:#0c0e14, 6:#12131a, 12:#1e1f26, 17:#282a31, 22:#33343c, 24:#383940,
-    87:#dad9e3, 92:#e8e7f1, 94:#eeedf7, 96:#f4f2fd,
+    0:#000000, 10:#1a1a19, 20:#2d2b28, 25:#3a3833, 30:#454340, 35:#51504b,
+    40:#5d5b56, 50:#777570, 60:#918f89, 70:#acaaa3, 80:#cabfbd, 90:#e5dcda,
+    95:#f4ece9, 98:#fcf8f7, 99:#fefbfa, 100:#ffffff,
+    4:#0e0d0c, 6:#131211, 12:#1f1e1c, 17:#282723, 22:#32302d, 24:#37342f,
+    87:#ddd4d2, 92:#ebe2e0, 94:#f1e8e6, 96:#f7eeec,
   ),
   neutral-variant: (
-    0:#000000, 10:#181b27, 20:#2d303c, 25:#383b48, 30:#444653, 35:#4f525f,
-    40:#5b5e6b, 50:#747685, 60:#8e909f, 70:#a9aaba, 80:#c4c5d5, 90:#e0e1f2,
-    95:#eff0ff, 98:#faf8ff, 99:#fefbff, 100:#ffffff,
+    0:#000000, 10:#1a1a1a, 20:#2e2e2e, 25:#393939, 30:#454545, 35:#515151,
+    40:#5d5d5d, 50:#767676, 60:#909090, 70:#ababab, 80:#c7c7c7, 90:#e3e3e3,
+    95:#f1f1f1, 98:#fafafa, 99:#fdfdfd, 100:#ffffff,
   ),
   error: (
     0:#000000, 10:#410002, 20:#690005, 25:#7e0007, 30:#93000a, 35:#a80710,

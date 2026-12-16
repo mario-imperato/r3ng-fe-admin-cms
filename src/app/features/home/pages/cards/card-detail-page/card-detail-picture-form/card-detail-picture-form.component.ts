@@ -32,14 +32,10 @@ export class CardDetailPictureFormComponent {
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
   private destroyRef = inject(DestroyRef);
 
-  // Crop/resize config for the card picture (4:3, 400x300). Add `variants` here
-  // (e.g. an icon) once the backend reads them.
-  protected readonly pictureSpec: image_helpers.ImageSpec = {
-    aspectRatio: 4 / 3,
-    maxWidth: 400,
-    maxHeight: 300,
-    format: 'jpeg',
-  };
+  // Crop/resize config for the card picture: the shared 'hero' category from the
+  // catalog (16:9, up to 2560px webp, with the 1920/1280/640 variant ladder). Tuning
+  // lives in img.helpers.IMAGE_CATEGORIES.hero, not here.
+  protected readonly pictureSpec: image_helpers.ImageSpec = image_helpers.IMAGE_CATEGORIES.hero;
 
   // Shown image: the card's first picture (`pictures[0]`), with a placeholder
   // fallback. Derived from the `entity` input, so reloading the card after a save

@@ -2,6 +2,7 @@
 // import {ExifData, ExifParserFactory, ExifTags} from "ts-exif-parser";
 
 import { OutputFormat } from 'ngx-image-cropper';
+import { FileRef } from '../../store/commons/file-ref';
 
 const semLogContext = "image-info::"
 export class ImageInfo {
@@ -73,6 +74,18 @@ export interface ImageSpec {
      */
     variants?: ImageVariantSpec[];
     /**
+     * Destination category this crop serves. Stored on the produced variants (`FileInfo.role`)
+     * so the read side ({@link bestVariant}) can tell crops apart. Optional: a one-off or
+     * fallback crop may be anonymous; the {@link IMAGE_CATEGORIES} entries always set it.
+     */
+    role?: ImageCategory;
+    /**
+     * Source width below which the crop is still accepted but will look soft on large / HiDPI
+     * screens — used to warn at upload time (see {@link sourceWidthWarning}). Optional; set on
+     * the catalog entries.
+     */
+    recommendedMinSourceWidth?: number;
+    /**
      * On-screen cropper width — any CSS width value (e.g. '50%', '400px').
      * Display only; does not affect the output. Defaults to '50%'.
      */
@@ -91,6 +104,120 @@ export const DEFAULT_IMAGE_SPEC: ImageSpec = {
     maxHeight: 300,
     format: 'jpeg',
 };
+
+/* ===========================================================================
+ * Image categories (the upload-time crop + size ladder per destination)
+ *
+ * Each upload belongs to exactly ONE category. The category fixes the crop shape and the
+ * width ladder; the upload produces the top width plus the smaller rungs, and `onlyScaleDown`
+ * means a source narrower than a rung is NOT upscaled (small photos simply yield fewer rungs).
+ * The produced copies are stored as `FileSet.variants` (each with its `wd`), tagged with the
+ * category `role`. On the read side, `bestVariant` selects a rung by the slot's width.
+ *
+ * Knowing the destination up front removes the need for a generic ladder. Each category is just
+ * an {@link ImageSpec} with its `role` and `recommendedMinSourceWidth` set:
+ *   - hero    = full-bleed banners (landing carousel, article top image). 16:9, up to 2560.
+ *   - content = everything editorial that shares one source photo: home card, media card,
+ *               in-article figure, list thumbnail. 3:2, up to 1440 (the in-article figure, at
+ *               720 CSS x 2, is the largest member — not the card, which alone would stop ~1200).
+ *   - avatar  = the user profile picture. Square, small, no ladder (a single 300px output).
+ * A photo needed in two places is uploaded twice (once per category), not shared across both.
+ * =========================================================================== */
+
+export type ImageCategory = 'hero' | 'content' | 'avatar';
+
+/**
+ * Build the smaller rungs of a ladder from absolute target widths, expressed as scale factors
+ * of `maxWidth` (the shape the cropper's {@link ImageVariantSpec} expects). Names are `w<width>`.
+ * Widths >= maxWidth or <= 0 are dropped; result is ordered largest-first.
+ */
+function ladderVariants(maxWidth: number, lowerWidths: number[]): ImageVariantSpec[] {
+    return lowerWidths
+        .filter((w) => w > 0 && w < maxWidth)
+        .sort((a, b) => b - a)
+        .map((w) => ({ name: `w${w}`, scale: Number((w / maxWidth).toFixed(4)) }));
+}
+
+/**
+ * The upload categories. `maxWidth`/`maxHeight` are the top rung (height kept at
+ * maxWidth / aspectRatio so they agree); `variants` are the smaller rungs. Tune widths here in
+ * one place — the crop/upload component and `bestVariant` both follow from this.
+ */
+export const IMAGE_CATEGORIES: Record<ImageCategory, ImageSpec> = {
+    // Full-bleed hero: 16:9, ladder 2560 / 1920 / 1280 / 640.
+    hero: {
+        role: 'hero',
+        aspectRatio: 16 / 9,
+        maxWidth: 2560,
+        maxHeight: Math.round(2560 / (16 / 9)), // 1440
+        format: 'webp',
+        quality: 82,
+        onlyScaleDown: true,
+        recommendedMinSourceWidth: 1920,
+        variants: ladderVariants(2560, [1920, 1280, 640]),
+        canvasWidth: '80%',
+        canvasMaxHeight: 520,
+    },
+    // Editorial content (card / media card / article figure / thumb): 3:2, ladder 1440 / 768 / 400.
+    content: {
+        role: 'content',
+        aspectRatio: 3 / 2,
+        maxWidth: 1440,
+        maxHeight: Math.round(1440 / (3 / 2)), // 960
+        format: 'webp',
+        quality: 82,
+        onlyScaleDown: true,
+        recommendedMinSourceWidth: 1200,
+        variants: ladderVariants(1440, [768, 400]),
+        canvasWidth: '70%',
+        canvasMaxHeight: 460,
+    },
+    // User profile picture: square, single 300px output (no ladder). Was an inline spec on the
+    // profile-picture form; moved here so every real crop is a named category.
+    avatar: {
+        role: 'avatar',
+        aspectRatio: 1,
+        maxWidth: 300,
+        maxHeight: 300,
+        format: 'jpeg',
+        onlyScaleDown: true,
+        recommendedMinSourceWidth: 300,
+        variants: [],
+    },
+};
+
+/** The spec for a category (typed convenience over the record). */
+export function imageCategorySpec(role: ImageCategory): ImageSpec {
+    return IMAGE_CATEGORIES[role];
+}
+
+/**
+ * The full set of target widths a category produces from a source of `sourceWidth`, largest
+ * first, clamped so nothing exceeds the source (no upscaling). Handy for a preview of what the
+ * upload will generate. When the source is below the category's top rung, the source width
+ * itself becomes the top rung.
+ */
+export function ladderWidthsForSource(role: ImageCategory, sourceWidth: number): number[] {
+    const spec = IMAGE_CATEGORIES[role];
+    const all = [spec.maxWidth, ...(spec.variants ?? []).map((v) => Math.round(spec.maxWidth * v.scale))];
+    const capped = all.filter((w) => w <= sourceWidth);
+    // Source smaller than every rung: still emit one copy at the source width.
+    if (capped.length === 0) return [Math.max(1, Math.round(sourceWidth))];
+    if (capped[0] < Math.min(sourceWidth, spec.maxWidth) && sourceWidth < spec.maxWidth) {
+        capped.unshift(Math.round(sourceWidth));
+    }
+    return Array.from(new Set(capped)).sort((a, b) => b - a);
+}
+
+/** A warning string when `sourceWidth` is below the category's recommendation, else null. */
+export function sourceWidthWarning(role: ImageCategory, sourceWidth: number): string | null {
+    const min = IMAGE_CATEGORIES[role].recommendedMinSourceWidth;
+    if (min === undefined || sourceWidth >= min) return null;
+    return (
+        `This image is ${Math.round(sourceWidth)}px wide — below the ~${min}px ` +
+        `recommended for "${role}". It may look soft on large or high-DPI screens.`
+    );
+}
 
 /**
  * Canonical file extension (no leading dot) for an ngx-image-cropper `OutputFormat`.
@@ -172,6 +299,111 @@ export async function scaleImageBlob(
         );
     });
     return { blob: scaledBlob, width: w, height: h };
+}
+
+/* ===========================================================================
+ * Responsive variant selection
+ *
+ * A picture is a `FileRef` (single `url` + `file_set_id` + `num_variants`); its sized
+ * copies live in the separately-fetched `FileSet.variants: FileInfo[]`, each carrying its
+ * own `wd`/`ht`/`url`/`role`. These helpers pick the copy that fits a given on-screen slot
+ * so phones don't download desktop-sized images.
+ *
+ * Two independent axes:
+ *   - role  = which CROP (e.g. a wide 'hero' crop vs a square 'thumb' crop). Filtered first.
+ *   - width = which SIZE within that crop. Chosen from the slot's CSS width x device DPR.
+ * =========================================================================== */
+
+/**
+ * Cap device-pixel-ratio accounting at 2x. Beyond 2x the extra bytes are not worth it for
+ * photographic content (standard responsive-images guidance), so a 3x phone still gets the
+ * 2x asset.
+ */
+/**
+ * The minimum an image record must expose for width-based selection: its pixel width, its URL,
+ * and (optionally) a crop-role tag. Both {@link FileInfo} and {@link FileRef} satisfy it, so the
+ * selectors below work on an inline `FileRef[]` ladder (a card's `pictures`, where the primary +
+ * its downscaled copies arrive together) and on a separately-fetched `FileSet.variants`
+ * (`FileInfo[]`) alike.
+ */
+export interface SizedVariant {
+    wd: number;
+    url: string;
+    role?: string;
+}
+
+export const MAX_PIXEL_RATIO = 2;
+
+/** Current device pixel ratio, clamped to [1, max]. SSR/test-safe (no `window` => 1). */
+export function targetPixelRatio(max: number = MAX_PIXEL_RATIO): number {
+    const dpr =
+        typeof window !== 'undefined' && window.devicePixelRatio ? window.devicePixelRatio : 1;
+    return Math.min(Math.max(1, dpr), Math.max(1, max));
+}
+
+/** Source width (device px) a slot needs: its CSS width x the capped DPR, rounded up. */
+export function targetSourceWidth(cssWidth: number, maxRatio: number = MAX_PIXEL_RATIO): number {
+    return Math.ceil(Math.max(0, cssWidth) * targetPixelRatio(maxRatio));
+}
+
+export interface BestVariantOptions {
+    /** Cap the DPR multiplier (default {@link MAX_PIXEL_RATIO}). */
+    maxPixelRatio?: number;
+    /** Treat the passed width as ALREADY in device px (skip the DPR multiply). Default false. */
+    deviceWidth?: boolean;
+    /**
+     * Prefer variants of this crop `role` (case-insensitive), e.g. 'hero' vs 'thumb'. If given
+     * but NO variant carries it, selection falls back to all variants, so a missing crop never
+     * yields nothing.
+     */
+    role?: string;
+}
+
+/** The variants matching `role` (case-insensitive), or all of them when none match / no role. */
+function variantsForRole(variants: readonly SizedVariant[], role?: string): readonly SizedVariant[] {
+    if (!role) return variants;
+    const want = role.toLowerCase();
+    const matched = variants.filter((v) => (v?.role ?? '').toLowerCase() === want);
+    return matched.length > 0 ? matched : variants;
+}
+
+/**
+ * Choose the variant that best fits `cssWidth` at the current DPR: within the selected crop
+ * (see {@link BestVariantOptions.role}), the SMALLEST variant whose `wd` >= the target width;
+ * if none is large enough, the largest available (never starve a big slot). Returns undefined
+ * for an empty/absent list.
+ */
+export function bestVariant(
+    variants: readonly SizedVariant[] | undefined | null,
+    cssWidth: number,
+    opts: BestVariantOptions = {},
+): SizedVariant | undefined {
+    if (!variants || variants.length === 0) return undefined;
+    const pool = variantsForRole(variants, opts.role)
+        .filter((v) => v && v.wd > 0)
+        .sort((a, b) => a.wd - b.wd);
+    if (pool.length === 0) return undefined;
+    const target = opts.deviceWidth
+        ? Math.ceil(Math.max(0, cssWidth))
+        : targetSourceWidth(cssWidth, opts.maxPixelRatio ?? MAX_PIXEL_RATIO);
+    return pool.find((v) => v.wd >= target) ?? pool[pool.length - 1];
+}
+
+/**
+ * The best variant URL for a slot. Pass the loaded `FileSet.variants` (or any `FileInfo[]`);
+ * `fallback` (a `FileRef` or a plain URL) is used when variants are missing/empty — e.g. the
+ * constants-first data here, or a file set not yet fetched. Returns '' if nothing is usable.
+ */
+export function bestVariantUrl(
+    variants: readonly SizedVariant[] | undefined | null,
+    cssWidth: number,
+    fallback?: FileRef | string | null,
+    opts?: BestVariantOptions,
+): string {
+    const v = bestVariant(variants, cssWidth, opts);
+    if (v?.url) return v.url;
+    if (typeof fallback === 'string') return fallback;
+    return fallback?.url ?? '';
 }
 
 /* Sample Tags.
