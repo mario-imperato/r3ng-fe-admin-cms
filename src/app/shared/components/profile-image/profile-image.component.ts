@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import {APP_CONFIG_CONST} from "../../../app.globals";
 import * as app_store from "../../../ng-store/app-store/signal-app-store";
 import { RouterLink } from '@angular/router';
+import { MatTooltip } from '@angular/material/tooltip';
 
 
 @Component({
   selector: 'app-profile-image',
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, MatTooltip],
   standalone: true,
   templateUrl: './profile-image.component.html',
   styleUrls: ['./profile-image.component.scss'],
@@ -25,11 +26,16 @@ export class ProfileImageComponent {
   }
 
   get isGuest(): boolean {
-    return this.appStore.user()._et == 'guest-user'
+    return this.appStore.user()._et == 'guest-user';
   }
 
-  avatarStyle(): { /* cursor: string, */ width: string, height: string, backgroundImage: string, backgroundPosition: string } {
-    const semLogContext = "profile-image-component::avatar-style"
+  avatarStyle(): {
+    /* cursor: string, */ width: string;
+    height: string;
+    backgroundImage: string;
+    backgroundPosition: string;
+  } {
+    const semLogContext = 'profile-image-component::avatar-style';
     // console.log('Avatar Image: ' + this.img);
     console.debug(semLogContext, this.appStore.user.profile_picture);
 

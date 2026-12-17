@@ -49,8 +49,9 @@ export class ImageCropUploadComponent {
 
   @ViewChild('inputFile') theInputFile: ElementRef | undefined;
 
-  @Input() category: string = 'any'
-  @Input() bid: string = 'none'
+  // Full, parameterized upload URL. The caller builds it (e.g. from
+  // FileSetEndpointConfig.postByCategory). Replaces the old category/bid inputs.
+  @Input({ required: true }) url!: string
 
   // The single source of crop/resize/variant config. Defaults preserve the historical
   // behaviour; callers pass their own spec (see img.helpers.ImageSpec).
@@ -165,7 +166,7 @@ export class ImageCropUploadComponent {
     // target each part (and its `<name>-info`) without guessing.
     formData.append('file-parts', partNames.join(','));
 
-    this.fileEndpoint.postFileByCategory(this.destroyRef, this.category, this.bid, formData)
+    this.fileEndpoint.postFile(this.destroyRef, this.url, formData)
       .then((resp) => {
         console.log('Image Uploaded Success:', resp);
         this.uploadedFiles.emit(resp);

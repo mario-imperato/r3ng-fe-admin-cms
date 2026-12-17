@@ -8,10 +8,12 @@ import { MatIconButton } from '@angular/material/button';
 import { ImageCropUploadComponent } from '../../../../../../shared/components/image-crop-upload/image-crop-upload.component';
 import { ApiMessageComponent } from '../../../../../../shared/components/api-message/api-message.component';
 import * as image_helpers from '../../../../../../shared/helpers/img.helpers';
+import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
 import * as app_globals from '../../../../../../app.globals';
 import { FileRef } from '../../../../../../store/commons/file-ref';
-import { Card } from '../../../../../../store/cms/card';
+import { Card, CardEndpointConfig } from '../../../../../../store/cms/card';
 import { CardEndpoint } from '../../../../../../store/cms/card.endpoint';
+import { FileSetEndpointConfig } from '../../../../../../store/cms/file-set';
 
 // Local
 import { GetMessageFor } from './card-detail-picture-form.dictionary';
@@ -32,10 +34,27 @@ export class CardDetailPictureFormComponent {
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
   private destroyRef = inject(DestroyRef);
 
-  // Crop/resize config for the card picture: the shared 'hero' category from the
-  // catalog (16:9, up to 2560px webp, with the 1920/1280/640 variant ladder). Tuning
-  // lives in img.helpers.IMAGE_CATEGORIES.hero, not here.
-  protected readonly pictureSpec: image_helpers.ImageSpec = image_helpers.IMAGE_CATEGORIES.hero;
+  // Crop/resize config for the card picture, chosen by the card's `profile`: carousel
+  // cards use the full-bleed 'hero' category (16:9, up to 2560px), everything else uses
+  // the editorial 'content' category (3:2, up to 1440px). Derived from the `entity`
+  // input so it tracks the card after a reload. Tuning lives in img.helpers.IMAGE_CATEGORIES.
+  protected readonly pictureSpec = computed<image_helpers.ImageSpec>(() =>
+    this.entity().profile === 'carousel'
+      ? image_helpers.IMAGE_CATEGORIES.hero
+      : image_helpers.IMAGE_CATEGORIES.content,
+  );
+
+  // Upload target for the card picture: the file-set route .../files/card-pics/{bid}.
+  protected pictureUploadUrl(): string {
+    return string_helpers.format(
+      CardEndpointConfig.postCardPicture,
+      this.baseHrefInfo.domain,
+      this.baseHrefInfo.site,
+      this.baseHrefInfo.siteScope,
+      this.baseHrefInfo.language,
+      this.entity()._bid,
+    );
+  }
 
   // Shown image: the card's first picture (`pictures[0]`), with a placeholder
   // fallback. Derived from the `entity` input, so reloading the card after a save
@@ -73,7 +92,12 @@ export class CardDetailPictureFormComponent {
       return;
     }
 
-    this.cardEndpoint.putCardPicture(this.destroyRef, this.entity()._bid, event)
+    this.componentAppStatus.set({ status: 'success', description: GetMessageFor(200) });
+    this.entityModified.emit(true); // card-detail-page reloads the card -> cardImg refreshes
+
+    /*
+    this.cardEndpoint
+      .putCardPicture(this.destroyRef, this.entity()._bid, event)
       .then((resp) => {
         if (resp.status === 200) {
           this.componentAppStatus.set({ status: 'success', description: GetMessageFor(200) });
@@ -85,5 +109,6 @@ export class CardDetailPictureFormComponent {
       .catch((error: HttpErrorResponse) => {
         this.componentAppStatus.set({ status: 'error', description: GetMessageFor(error.status) });
       });
+     */
   }
 }

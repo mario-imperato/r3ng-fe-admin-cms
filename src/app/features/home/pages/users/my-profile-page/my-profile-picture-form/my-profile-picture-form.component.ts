@@ -7,14 +7,17 @@ import { MatIconModule } from '@angular/material/icon';
 import { ImageCropUploadComponent } from '../../../../../../shared/components/image-crop-upload/image-crop-upload.component';
 import { ApiMessageComponent } from '../../../../../../shared/components/api-message/api-message.component';
 import * as image_helpers from '../../../../../../shared/helpers/img.helpers';
+import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
 import * as app_store from '../../../../../../ng-store/app-store/signal-app-store';
 import * as app_globals from '../../../../../../app.globals';
 import { FileRef } from '../../../../../../store/commons/file-ref';
+import { FileSetEndpointConfig } from '../../../../../../store/cms/file-set';
 import { UserEndpoint } from '../../../../../../store/system/user.endpoint';
 
 // Local
 import { GetMessageFor } from './my-profile-picture-form.dictionary';
 import { MatIconButton } from '@angular/material/button';
+import { UserEndpointConfig } from '../../../../../../store/system/user';
 
 @Component({
   selector: 'app-my-profile-picture-form',
@@ -40,6 +43,18 @@ export class MyProfilePictureFormComponent {
 
   // Square avatar, 300x300 — the 'avatar' image category (see img.helpers.IMAGE_CATEGORIES).
   protected readonly avatarSpec: image_helpers.ImageSpec = image_helpers.IMAGE_CATEGORIES.avatar;
+
+  // Upload target for the profile picture: the file-set route .../files/users-pics/none
+  // (the server keys the avatar off the authenticated user, so bid is 'none').
+  protected profileUploadUrl(): string {
+    return string_helpers.format(
+      UserEndpointConfig.myPicture,
+      this.baseHrefInfo.domain,
+      this.baseHrefInfo.site,
+      this.baseHrefInfo.siteScope,
+      this.baseHrefInfo.language,
+    );
+  }
 
   private destroyRef = inject(DestroyRef);
   public componentAppStatus = signal<{
@@ -68,6 +83,14 @@ export class MyProfilePictureFormComponent {
       return;
     }
 
+    // The server already updated the user record when the file was uploaded, so the extra PUT
+    // is redundant. We only have the new FileRef here — patch just the store's profile_picture,
+    // merging with the current user because setUser replaces the whole `user` object.
+    // `userImg` is derived from the store, so this refreshes the displayed image.
+    this.appStore.setUser({ ...this.appStore.user(), profile_picture: event });
+    this.componentAppStatus.set({ status: 'success', description: GetMessageFor(200) });
+
+    /*
     this.userService
       .putHostUserProfilePicture(this.destroyRef, event)
       .then((resp) => {
@@ -89,5 +112,6 @@ export class MyProfilePictureFormComponent {
         console.error(semLogContext, `There was an error! ${error.status} - ${error}`);
         this.componentAppStatus.set({ status: 'error', description: GetMessageFor(error.status) });
       });
+    */
   }
 }

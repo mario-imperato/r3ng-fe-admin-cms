@@ -20,6 +20,8 @@ export const CardEndpointConfig = {
   putCardInfoGenerali: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/info-generali`,
   putCardTextContent: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/text-content`,
   putCardPicture: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/picture/{5}`,
+  postCardPicture: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/picture`,
+  postGalleryPicture: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/gallery-picture`,
 };
 
 export interface CardFormResponse extends FormResponse {

@@ -28,5 +28,44 @@
       }
       */
     }
+
+    // Full-width secondary action bar: a slim #f0f0f0 band under the header. Its actions
+    // are compact HORIZONTAL buttons (icon beside label), themed with the accent colour —
+    // distinct from the header variant's stacked tabs, reading as in-form action triggers.
+    &.sub {
+      background-color: #f0f0f0;
+      border-bottom: 1px solid #aaa;
+      padding: 0 8px;
+      min-height: 38px;
+      align-items: center; // vertically centre the action(s) in the band
+
+      .action {
+        flex-direction: row; // icon beside label, not stacked
+        gap: 6px;
+        min-width: 0; // don't force the 90px tab width
+        border-left: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+        }
+
+        .label {
+          text-align: left;
+          font: var(--mat-sys-label-large);
+        }
+
+        &.active {
+          color: var(--app-subheader-accent); // themed accent, matches the nav bar
+
+          &:hover {
+            background: color-mix(in srgb, var(--app-subheader-accent) 10%, transparent);
+          }
+        }
+      }
+    }
   }
 

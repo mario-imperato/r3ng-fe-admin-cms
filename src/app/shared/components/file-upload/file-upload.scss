@@ -1,0 +1,64 @@
+.app-file-upload {
+   margin: 0 2px 0 0;
+   display: flex;
+   flex-direction: column;
+
+   .app-drop-zone {
+     border: 2px dashed #ccc;
+     width: 100%;
+     min-height: 150px;
+     text-align: center;
+     cursor: pointer;
+
+     p {
+       margin: 0;
+       padding: 10px;
+       font-size: 18px;
+       color: #aaa;
+     }
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     flex-direction: column;
+
+     mat-icon {
+       transform: scale(2);
+     }
+     &.drop-zone-active {
+       border-color: #aaa;
+     }
+   }
+
+   .progress-canvas {
+     margin: 10px;
+
+     .progress-bar {
+       // width: 500px;
+       flex-grow: 4;
+       .progress-bar-span {
+         width: 100%;
+         background-color: #e0e0e0;
+         padding: 1px;
+         border-radius: 3px;
+         box-shadow: inset 0 1px 3px rgba(0, 0, 0, .2);
+
+         .progress-bar-fill {
+           display: block;
+           height: 5px;
+           background-color: var(--mat-sys-primary);
+           border-radius: 3px;
+           width: 0;
+           /* transition: width 500ms ease-in-out; */
+
+           &.error {
+             background-color: red;
+           }
+         }
+       }
+     }
+
+   }
+
+}
+

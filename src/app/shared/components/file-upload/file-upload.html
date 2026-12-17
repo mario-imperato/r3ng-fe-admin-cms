@@ -1,0 +1,36 @@
+<div class="app-file-upload">
+<div class="app-drop-zone" (appDropZone)="onDrop($event)">
+   <p>File Upload</p>
+  <p><mat-icon  matTooltip="file upload"  class="material-icons-outlined" fontIcon="file_upload"></mat-icon></p>
+</div>
+<div class="progress-canvas">
+  @for ( file of droppedFiles(); track $index) {
+  <div>
+    {{ file.name }} ({{ file.size }} bytes)
+    <span>{{ getUploadStatus(file.name) }}</span>
+
+    <div style="display: flex; flex-direction: row; align-items: center" >
+      <div class="progress-bar">
+        <div class="progress-bar-span">
+          @if (isUploadError(file.name)) {
+          <span class="progress-bar-fill error" [style.width]="getUploadProgress(file.name) + '%'"></span>
+          } @else {
+            <span class="progress-bar-fill" [style.width]="getUploadProgress(file.name) + '%'"></span>
+          }
+        </div>
+      </div>
+    <!--
+    <div class="progress-bar">
+      <mat-progress-bar mode="determinate" [value]="getProgress(file.name)"></mat-progress-bar>
+      <div class="progress-bar-span">
+        <span class="progress-bar-fill" [style.width]="uploadProgress().get(file.name) + '%'"></span>
+      </div>
+    </div>
+    -->
+    <mat-icon  matTooltip="remove"  (click)="deleteFile(file)" class="material-icons-outlined" style="cursor: pointer" fontIcon="delete"></mat-icon>
+    </div>
+  </div>
+  }
+</div>
+<button matButton="filled" color="primary" (click)="uploadFiles()" [disabled]="isUploadButtonDisabled()">Upload</button>
+</div>

@@ -59,27 +59,19 @@ export class FileSetEndpoint {
       );
   }
 
-  postFileByCategory(
+  // Parameterized upload: POST a FormData to an already-built URL, returning the created
+  // FileRef. Building the URL is the caller's responsibility — e.g. with
+  // `string_helpers.format(FileSetEndpointConfig.postByCategory, ..., category, bid)`.
+  postFile(
     destroyRef: DestroyRef | undefined,
-    category: string,
-    bid: string,
+    url: string,
     blob: FormData,
-    ...params: string[]
   ): Promise<FileRef> {
-    const semLogContext = 'file-endpoint::post';
-    const u = string_helpers.format(
-      FileSetEndpointConfig.postByCategory,
-      this.urlSiteInfo.domain,
-      this.urlSiteInfo.site,
-      this.urlSiteInfo.siteScope,
-      this.urlSiteInfo.language,
-      category,
-      bid,
-    );
+    const semLogContext = 'file-endpoint::post-file';
     const headers = { accept: 'application/json' /*, 'Content-type': 'multipart/form-data' */ };
     return firstValueFrom(
       this.http
-        .post<FileRef>(u, blob, {
+        .post<FileRef>(url, blob, {
           responseType: 'json',
           withCredentials: true,
           headers: headers,

@@ -17,6 +17,9 @@ import {PageBarAction} from "../page-bar-action";
 })
 export class StdBar {
   actions = input<PageBarAction[]>([]);
+  // 'header' = the detail-page sub-header tabs (default); 'sub' = the full-width #f0f0f0
+  // secondary action bar rendered under the header.
+  variant = input<'header' | 'sub'>('header');
   command = output<string>();
 
   exec(cmd: string): any {

@@ -1,5 +1,5 @@
 @if (editImg()) {
-    <app-image-crop-upload [category]="'card-pics'" [bid]="entity()._bid" [spec]="pictureSpec" [imageInfo]="imageInfo()" (uploadedFiles)="onUploadedFiles($event)"></app-image-crop-upload>
+    <app-image-crop-upload [url]="pictureUploadUrl()" [spec]="pictureSpec()" [imageInfo]="imageInfo()" (uploadedFiles)="onUploadedFiles($event)"></app-image-crop-upload>
 } @else {
     <app-api-message [message]="componentAppStatus().description"
                      [mood]="componentAppStatus().status"></app-api-message>

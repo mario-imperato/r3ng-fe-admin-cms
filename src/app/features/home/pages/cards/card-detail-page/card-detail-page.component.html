@@ -23,10 +23,23 @@
           <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
         </div>
       }
-        <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
+
+      @if (formDisplayed() == "gallery") {
+        <div>
+          <div class="title">Galleria</div>
+          <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
+        </div>
+      }
+       <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
 
     </div>
     <!-- @tpm-schematics:end-region("header") -->
+
+    @if (entity.hasValue() && activeSubActions().length) {
+      <app-std-bar variant="sub"
+                   [actions]="activeSubActions()"
+                   (command)="onSubCommand($event)"></app-std-bar>
+    }
 
 <!-- @tpm-schematics:start-region("canvas") -->
 <div class="canvas">
@@ -42,6 +55,10 @@
 
     @if (formDisplayed() == "picture") {
     <app-card-detail-picture-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-picture-form>
+    }
+
+    @if (formDisplayed() == "gallery") {
+    <app-card-detail-gallery-form [entity]="entity.value()" [command]="subCommand()" (entityModified)="entityModified($event)"></app-card-detail-gallery-form>
     }
   }
 

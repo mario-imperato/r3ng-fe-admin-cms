@@ -3,7 +3,7 @@ import * as app_globals from "../../../../../app.globals";
 import * as string_helpers from "../../../../../shared/helpers/string.helpers";
 import { Card, CardEndpointConfig } from '../../../../../store/cms/card';
 import { CardDetailGeneralFormComponent } from './card-detail-general-form/card-detail-general-form.component';
-import { PageBarAction } from '../../../../../shared/components/page-bars/page-bar-action';
+import { PageBarAction, SubBarCommand } from '../../../../../shared/components/page-bars/page-bar-action';
 import { StdBar } from '../../../../../shared/components/page-bars/std-bar/std-bar';
 import {
   CardDetailTextContentFormComponent
@@ -11,6 +11,9 @@ import {
 import {
   CardDetailPictureFormComponent
 } from './card-detail-picture-form/card-detail-picture-form.component';
+import {
+  CardDetailGalleryFormComponent
+} from './card-detail-gallery-form/card-detail-gallery-form.component';
 
 // @tpm-schematics:start-region("item-detail-page-component-file-imports")
 // @tpm-schematics:end-region("item-detail-page-component-file-imports")
@@ -22,6 +25,7 @@ import {
     StdBar,
     CardDetailTextContentFormComponent,
     CardDetailPictureFormComponent,
+    CardDetailGalleryFormComponent,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
   ],
@@ -40,6 +44,12 @@ export class CardDetailPageComponent {
     { icon: 'info_outline', label: 'Info generali', command: 'general-detail', status: 'active' },
     { icon: 'article_outline', label: 'Testo', command: 'text-content', status: 'active' },
     { icon: 'image_outline', label: 'Immagine', command: 'picture', status: 'active' },
+    {
+      icon: 'collections', label: 'Galleria', command: 'gallery', status: 'active',
+      subActions: [
+        { icon: 'upload', label: 'Upload', command: 'upload', status: 'active' },
+      ],
+    },
   ];
 
   appBarActions = computed((): PageBarAction[] => {
@@ -56,8 +66,22 @@ export class CardDetailPageComponent {
     return as;
   });
 
+  // Sub-actions of the currently displayed form (empty for forms without a sub-bar).
+  activeSubActions = computed<PageBarAction[]>(
+    () => this.#pageActions.find((a) => a.command === this.formDisplayed())?.subActions ?? [],
+  );
+
+  // Last sub-bar command, relayed to the active form. `seq` makes repeats distinct.
+  subCommand = signal<SubBarCommand | null>(null);
+  #subSeq = 0;
+
+  onSubCommand(cmd: string) {
+    this.subCommand.set({ cmd, seq: ++this.#subSeq });
+  }
+
   command(cmd: string) {
     this.formDisplayed.set(cmd);
+    this.subCommand.set(null); // drop any pending sub-command when switching forms
   }
 
   // @tpm-schematics:end-region("app-page-component-app-bar")
@@ -93,6 +117,9 @@ export class CardDetailPageComponent {
   entityModified(b: boolean) {
     const semLogContext = 'card-detail-page::entity-modified';
     console.log(semLogContext, b);
+    // Drop any pending sub-command before reloading: the reload re-creates the active form,
+    // and a stale command (e.g. 'upload') would otherwise be replayed and re-open its panel.
+    this.subCommand.set(null);
     this.entity.reload();
   }
 }

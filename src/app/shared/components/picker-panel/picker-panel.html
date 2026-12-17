@@ -1,0 +1,17 @@
+<div class="app-picker-panel" [class.shadowed]="shadowed()">
+  <div class="title" [class]="titleClass()">
+    <div class="title-text">
+      <h3>{{ title() }}</h3>
+      @if (summary()) {
+        <p class="summary">{{ summary() }}</p>
+      }
+    </div>
+    <button type="button" class="close" matTooltip="chiudi" aria-label="Chiudi" (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="body">
+    <ng-content />
+  </div>
+</div>

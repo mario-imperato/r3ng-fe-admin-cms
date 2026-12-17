@@ -40,6 +40,90 @@ export class ImageInfo {
     }
 }
 
+export async function fileToImageInfo(f: File, scaleTo?: number): Promise<ImageInfo> {
+  const fn = f.name.toUpperCase();
+
+  if (f.type == 'image/jpeg' || f.type == 'image/png') {
+    return await getImageInfo(f, scaleTo);
+  }
+
+  return new ImageInfo(f.name, f);
+}
+
+async function getImageInfo(f: File, maxSquare: number | undefined): Promise<ImageInfo> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+
+    img.onload = () => {
+      let newWidth = img.width;
+      let newHeight = img.height;
+      if (maxSquare && maxSquare > 0 && (img.width > maxSquare || img.height > maxSquare)) {
+        if (img.height > img.width) {
+          newHeight = maxSquare;
+          newWidth = (img.width / img.height) * maxSquare;
+        } else if (img.width >= img.width) {
+          newHeight = maxSquare;
+          newWidth = (img.height / img.width) * maxSquare;
+        }
+
+        let canvas = document.createElement('canvas');
+        canvas.width = newWidth;
+        canvas.height = newHeight;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.fillStyle = 'white';
+          ctx.fillRect(0, 0, newWidth, newHeight);
+          ctx.drawImage(img, 0, 0, newWidth, newHeight);
+
+          const resized = dataUrlToFile(canvas.toDataURL(f.type), `resized-${f.name}`);
+          if (resized) {
+            f = resized;
+          }
+        }
+      }
+
+      const imageInfo = new ImageInfo();
+      imageInfo.width = newWidth;
+      imageInfo.height = newHeight;
+      imageInfo.fileName = f.name;
+      imageInfo.size = f.size;
+      imageInfo.contentType = f.type;
+      imageInfo.fileObj = f;
+      resolve(imageInfo);
+    };
+
+    img.onerror = (error) => {
+      reject(error);
+    };
+
+    img.src = URL.createObjectURL(f);
+  });
+}
+
+function dataUrlToFile(data: string, filename: string) {
+  if (!Uint8Array || !File || !data) {
+    return;
+  } else if (data.indexOf(';base64,') === -1) {
+    const parts = data.split(',');
+    const contentType = parts[0].split(':')[1];
+    const raw = parts[1];
+
+    return new File([raw], filename, { type: contentType });
+  }
+
+  const parts = data.split(';base64,');
+  const contentType = parts[0].split(':')[1];
+  const raw = window.atob(parts[1]);
+  const rawLength = raw.length;
+  const uInt8Array = new Uint8Array(rawLength);
+
+  for (let i = 0; i < rawLength; ++i) {
+    uInt8Array[i] = raw.charCodeAt(i);
+  }
+
+  return new File([uInt8Array], filename, { type: contentType });
+}
+
 /**
  * One additional, smaller version of the uploaded image, produced on the client.
  * `name` is the FormData field it is appended under (e.g. 'icon'); `scale` is a

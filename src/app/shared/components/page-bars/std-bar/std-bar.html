@@ -1,4 +1,4 @@
-<div class="app-std-bar">
+<div class="app-std-bar" [class.sub]="variant() === 'sub'">
     @for (act of actions(); track act.command) {
       @if (act.status == 'active') {
         <div class="action {{act.status}}" (click)="exec(act.command)">

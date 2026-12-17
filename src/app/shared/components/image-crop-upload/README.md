@@ -2,8 +2,8 @@
 
 A thin wrapper around [`ngx-image-cropper`](https://www.npmjs.com/package/ngx-image-cropper)
 (`ImageCropUploadComponent`). Given an **already-selected image**, it shows a cropper
-with an **Upload / Close** action bar, uploads the cropped result to a file-set
-category on the server, and emits the resulting `FileRef`.
+with an **Upload / Close** action bar, uploads the cropped result to the server
+**URL it is given** (`[url]`), and emits the resulting `FileRef`.
 
 It does **not** pick the file itself — the parent owns the `<input type="file">`,
 builds an `ImageInfo` from the chosen file, and then renders this component.
@@ -29,8 +29,8 @@ on-screen canvas.
    (this also parses EXIF), and shows `<app-image-crop-upload>` passing that `imageInfo`.
 2. The cropper loads `imageInfo.fileObj`; the user crops.
 3. **Upload** → the cropped blob + metadata are POSTed via
-   `FileSetEndpoint.postFileByCategory(destroyRef, category, formData)`, and the
-   returned `FileRef` is emitted on `uploadedFiles`.
+   `FileSetEndpoint.postFile(destroyRef, url, formData)` to the parent-supplied `[url]`,
+   and the returned `FileRef` is emitted on `uploadedFiles`.
 4. **Close** → `uploadedFiles` emits with **no value** (cancel).
 
 ## Inputs
@@ -42,7 +42,7 @@ The component has just **three** inputs — all crop/resize/variant settings liv
 |-------|------|---------|---------|
 | `imageInfo` | `ImageInfo` | empty `ImageInfo` | **The image to crop.** Provided by the parent. `ImageInfo` carries `fileName`, `fileObj` (the `File`/`Blob` the cropper loads), `width`, `height`, and `exifInfo`. Without a real `fileObj` the cropper has nothing to show. |
 | `spec` | `ImageSpec` | `DEFAULT_IMAGE_SPEC` (4:3, 400×300, jpeg) | **All crop/resize/variant config:** `aspectRatio`, `maxWidth`/`maxHeight` bounds, `format`, optional `quality` / `onlyScaleDown`, and the client-generated `variants`. See [Spec & client-side variants](#spec--client-side-variants). |
-| `category` | `string` | `'any'` | **Server file-set bucket** the upload is filed under (passed to `postFileByCategory`). E.g. `'users-pics'`, `'cards-pics'`. |
+| `url` | `string` | **required** | **The upload endpoint.** The parent builds the full URL — typically `string_helpers.format(FileSetEndpointConfig.postByCategory, domain, site, siteScope, language, category, bid)` (e.g. category `'users-pics'` / `'card-pics'`) — and the cropped blob is POSTed there via `FileSetEndpoint.postFile`. |
 
 > Note: `maintainAspectRatio` (always `true`), `output="blob"` and `alignImage="center"`
 > are fixed in the template, not inputs.
@@ -124,7 +124,7 @@ heroSpec: ImageSpec = {
 };
 ```
 ```html
-<app-image-crop-upload [spec]="heroSpec" [category]="'cards-pics'"
+<app-image-crop-upload [spec]="heroSpec" [url]="heroUploadUrl()"
                        [imageInfo]="imageInfo()" (uploadedFiles)="onUploadedFiles($event)">
 </app-image-crop-upload>
 ```
@@ -135,7 +135,7 @@ heroSpec: ImageSpec = {
 
 ## Upload request (FormData)
 
-`upload()` POSTs `multipart/form-data` via `FileSetEndpoint.postFileByCategory`. Every
+`upload()` POSTs `multipart/form-data` to `[url]` via `FileSetEndpoint.postFile`. Every
 image part uses the same shape — the blob under `<name>` and its dimensions under
 `<name>-info` — and a `file-parts` CSV lists the parts in order.
 
@@ -174,7 +174,7 @@ onUploadedFiles(event: FileRef | undefined): void {
 @if (editImg()) {
   <app-image-crop-upload
       [imageInfo]="imageInfo()"
-      [category]="'cards-pics'"
+      [url]="pictureUploadUrl()"
       [spec]="pictureSpec"
       (uploadedFiles)="onUploadedFiles($event)">
   </app-image-crop-upload>
@@ -182,10 +182,18 @@ onUploadedFiles(event: FileRef | undefined): void {
 ```
 
 ```ts
-// Parent: one spec, plus build ImageInfo from the file input and show the cropper.
+// Parent: one spec, build the upload URL, build ImageInfo from the file input, show cropper.
 protected readonly pictureSpec: ImageSpec = {
   aspectRatio: 4 / 3, maxWidth: 400, maxHeight: 300, format: 'jpeg',
 };
+
+protected pictureUploadUrl(): string {
+  return string_helpers.format(
+    FileSetEndpointConfig.postByCategory,
+    this.baseHrefInfo.domain, this.baseHrefInfo.site, this.baseHrefInfo.siteScope,
+    this.baseHrefInfo.language, 'card-pics', this.entity()._bid,
+  );
+}
 
 fileChangeEvent(event: any): void {
   const fn = event.target?.value.split(/(\\|\/)/g).pop();
@@ -203,7 +211,7 @@ parents.
 ## Dependencies
 
 - `ngx-image-cropper` — the actual cropper (`<image-cropper>`).
-- `FileSetEndpoint.postFileByCategory` — the upload call (returns `FileRef`).
+- `FileSetEndpoint.postFile` — the upload call to `[url]` (returns `FileRef`).
 - `@angular/material/icon` — the Upload / Close action icons.
 
 ## Notes / caveats
