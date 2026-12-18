@@ -1,7 +1,7 @@
 # `app-image-crop-upload`
 
 A thin wrapper around [`ngx-image-cropper`](https://www.npmjs.com/package/ngx-image-cropper)
-(`ImageCropUploadComponent`). Given an **already-selected image**, it shows a cropper
+(`ImageCropUpload`). Given an **already-selected image**, it shows a cropper
 with an **Upload / Close** action bar, uploads the cropped result to the server
 **URL it is given** (`[url]`), and emits the resulting `UploadResponse`.
 
@@ -156,9 +156,9 @@ field `P` (blob) and `P-info` (dimensions). `contentType` is read from the actua
 
 | Output | Type | Emits |
 |--------|------|-------|
-| `uploadedFiles` | `EventEmitter<UploadResponse>` | On **successful upload**, the uploaded `UploadResponse` (`caption`, `info`, `ct`, `url`, `role`, `file_set_id`, `num_variants`). On **Close/cancel** it emits **with no payload**. |
+| `uploadedFiles` | `output<UploadResponse \| undefined>` | On **successful upload**, the uploaded `UploadResponse` (`caption`, `info`, `ct`, `url`, `role`, `file_set_id`, `num_variants`). On **Close/cancel** it emits **`undefined`**. |
 
-Because `close()` emits nothing, consumers receive `UploadResponse | undefined` and should
+Because `close()` emits `undefined`, consumers receive `UploadResponse | undefined` and should
 treat `undefined` as "cancelled / closed":
 
 ```ts
@@ -216,14 +216,14 @@ parents.
 
 ## Notes / caveats
 
-- Uses the legacy `@Input()` / `@Output()` decorators and `@ViewChild`, not signal
-  inputs. The `@ViewChild('inputFile')` refers to a commented-out template input and
-  is currently inert.
-- The output type is declared `EventEmitter<UploadResponse>` but the cancel path emits
-  `undefined`; the effective contract is `UploadResponse | undefined`.
+- Uses signal `input()` / `output()` and `inject()`; derived sizing is `computed()`.
+  Dependencies are the upload-only `UploadEndpoint` (via `inject()`) and nothing from the
+  `store/` persistence layer.
+- `uploadedFiles` is `output<UploadResponse | undefined>`: the upload path emits the
+  `UploadResponse`, the cancel path (`close()`) emits `undefined`.
 - EXIF metadata, when present on the `ImageInfo`, is sent as a `metadata` form field
   alongside the file.
-- `image-crop-upload.component.scss` contains stray rules not used by the current
+- `image-crop-upload.scss` contains stray rules not used by the current
   template — e.g. `.user-image { max-width: 400px }` and `.image-cropper-empty` — left
   over from an earlier markup. They do **not** constrain the cropper; ignore them (or
   delete them in a cleanup).

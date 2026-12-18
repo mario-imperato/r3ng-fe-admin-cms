@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 
 // App-internal
-import { ImageCropUploadComponent } from '../../../../../../shared/components/uploaders/image-crop-upload/image-crop-upload.component';
+import { ImageCropUpload } from '../../../../../../shared/components/uploaders/image-crop-upload/image-crop-upload';
 import { ApiMessageComponent } from '../../../../../../shared/components/api-message/api-message.component';
 import * as image_helpers from '../../../../../../shared/helpers/img.helpers';
 import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
@@ -20,7 +20,7 @@ import { GetMessageFor } from './card-detail-picture-form.dictionary';
 
 @Component({
   selector: 'app-card-detail-picture-form',
-  imports: [ImageCropUploadComponent, MatIconModule, ApiMessageComponent, MatIconButton],
+  imports: [ImageCropUpload, MatIconModule, ApiMessageComponent, MatIconButton],
   templateUrl: './card-detail-picture-form.component.html',
   styleUrl: './card-detail-picture-form.component.scss',
 })

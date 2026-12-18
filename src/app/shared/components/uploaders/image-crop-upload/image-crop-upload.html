@@ -1,0 +1,23 @@
+<div class="cropper-action-bar">
+    <mat-icon color='accent' (click)='upload()'>upload</mat-icon>
+    <mat-icon color='primary' (click)='close()'>close</mat-icon>
+</div>
+<image-cropper
+        [style.max-height.px]="canvasMaxHeightPx()"
+        [imageFile]="imageInfo().fileObj"
+        [maintainAspectRatio]="true"
+        [aspectRatio]="spec().aspectRatio"
+        [format]="spec().format"
+        [imageQuality]="spec().quality ?? 92"
+        [onlyScaleDown]="spec().onlyScaleDown ?? false"
+        [resizeToWidth]="spec().maxWidth"
+        [alignImage]="'center'"
+        [resizeToHeight]="spec().maxHeight"
+        (imageCropped)="imageCropped($event)"
+        (imageLoaded)="imageLoaded($event)"
+        (cropperReady)="cropperReady()"
+        (loadImageFailed)="loadImageFailed()"
+
+        output="blob"
+></image-cropper>
+
