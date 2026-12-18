@@ -17,7 +17,7 @@ import { Card, CardEndpointConfig } from '../../../../../../store/cms/card';
 import { FileRef } from '../../../../../../store/commons/file-ref';
 import { SubBarCommand } from '../../../../../../shared/components/page-bars/page-bar-action';
 import { PickerPanel } from '../../../../../../shared/components/picker-panel/picker-panel';
-import { FileUpload } from '../../../../../../shared/components/file-upload/file-upload';
+import { FileUpload } from '../../../../../../shared/components/uploaders/file-upload/file-upload';
 import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
 import * as app_globals from '../../../../../../app.globals';
 

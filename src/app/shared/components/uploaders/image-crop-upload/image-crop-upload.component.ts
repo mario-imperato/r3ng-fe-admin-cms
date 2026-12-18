@@ -4,13 +4,11 @@ import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
 //import {RequestState} from "../../../api/commons/services-types/request-state";
 import {DomSanitizer} from "@angular/platform-browser";
 import {MatIcon} from "@angular/material/icon";
-import * as img_helpers from "../../helpers/img.helpers";
+import * as img_helpers from "../../../helpers/img.helpers";
 
-import * as file_store from "../../../store/cms/file-set"
-import {FileRef} from "../../../store/commons/file-ref";
+import {UploadResponse} from "../upload-response";
 import { HttpErrorResponse } from '@angular/common/http';
-import { FileSetEndpoint } from '../../../store/cms/file-set.endpoint';
-import { FileSet } from '../../../store/cms/file-set';
+import { UploadEndpoint } from '../upload.endpoint';
 
 
 @Component({
@@ -56,11 +54,11 @@ export class ImageCropUploadComponent {
   // The single source of crop/resize/variant config. Defaults preserve the historical
   // behaviour; callers pass their own spec (see img.helpers.ImageSpec).
   @Input() spec: img_helpers.ImageSpec = img_helpers.DEFAULT_IMAGE_SPEC
-  @Output() uploadedFiles = new EventEmitter<FileRef>();
+  @Output() uploadedFiles = new EventEmitter<UploadResponse>();
 
   constructor(
       private domSanitizer: DomSanitizer,
-      private fileEndpoint: FileSetEndpoint,
+      private fileEndpoint: UploadEndpoint,
   ) {
     this.imageInfo = new img_helpers.ImageInfo()
   }

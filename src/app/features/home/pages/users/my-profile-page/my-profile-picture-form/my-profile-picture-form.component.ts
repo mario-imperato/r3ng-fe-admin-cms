@@ -4,7 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { MatIconModule } from '@angular/material/icon';
 
 // App-internal
-import { ImageCropUploadComponent } from '../../../../../../shared/components/image-crop-upload/image-crop-upload.component';
+import { ImageCropUploadComponent } from '../../../../../../shared/components/uploaders/image-crop-upload/image-crop-upload.component';
 import { ApiMessageComponent } from '../../../../../../shared/components/api-message/api-message.component';
 import * as image_helpers from '../../../../../../shared/helpers/img.helpers';
 import * as string_helpers from '../../../../../../shared/helpers/string.helpers';

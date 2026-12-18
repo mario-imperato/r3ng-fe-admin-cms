@@ -1,9 +1,9 @@
 import {Component, DestroyRef, inject, input, output, signal, Signal, ChangeDetectionStrategy} from '@angular/core';
-import {DropZone} from '../../directives/dd/drop-zone'
+import {DropZone} from '../../../directives/dd/drop-zone'
 import {MatIcon} from '@angular/material/icon';
 import {MatTooltip} from '@angular/material/tooltip';
-import * as string_helpers from '../../../shared/helpers/string.helpers';
-import * as app_globals from '../../../app.globals';
+import * as string_helpers from '../../../../shared/helpers/string.helpers';
+import * as app_globals from '../../../../app.globals';
 import {
   HttpClient,
   HttpDownloadProgressEvent,
@@ -12,10 +12,10 @@ import {
   HttpEventType,
   HttpHeaderResponse, HttpResponse, HttpUploadProgressEvent
 } from '@angular/common/http';
-import {LoaderService} from '../../loader/services/loader.service';
+import {LoaderService} from '../../../loader/services/loader.service';
 import {MatButton} from '@angular/material/button';
-import * as image_helpers from '../../../shared/helpers/img.helpers'
-import {FileRef} from '../../../store/commons/file-ref';
+import * as image_helpers from '../../../../shared/helpers/img.helpers'
+import {UploadResponse} from '../upload-response';
 
 class ProgressInfo {
   value : number = 0
@@ -38,8 +38,8 @@ class ProgressInfo {
 export class FileUpload {
 
   url = input.required<string>()
-  // Emitted with the server's FileRef for each file that finishes uploading.
-  uploaded = output<FileRef>()
+  // Emitted with the server's UploadResponse for each file that finishes uploading.
+  uploaded = output<UploadResponse>()
 
   droppedFiles = signal<File[]>([])
   uploadProgress = signal(new Map<string, ProgressInfo>());
@@ -250,7 +250,7 @@ export class FileUpload {
     this.loadingService.setDisabled(true)
     // this.post(NullStoreRequestStateUpdater, this.destroyRef, formData)
     this.httpClient
-      .post<FileRef>(this.url(), formData, {
+      .post<UploadResponse>(this.url(), formData, {
         responseType: 'json',
         withCredentials: true,
         headers: headers,
@@ -270,7 +270,7 @@ export class FileUpload {
             case HttpEventType.Response:
               console.log('Upload complete:', evt);
               this.setProgress(fn,  100, false, "") // Ensure progress reaches 100%
-              this.uploaded.emit((evt as HttpResponse<FileRef>).body!)
+              this.uploaded.emit((evt as HttpResponse<UploadResponse>).body!)
               setTimeout(() => {
                 this.isUploading = false; // Stop the progress indicator after a delay
                 // this.uploadProgress = 0; // Reset for the next upload

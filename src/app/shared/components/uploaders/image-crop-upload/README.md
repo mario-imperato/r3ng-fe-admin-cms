@@ -3,7 +3,7 @@
 A thin wrapper around [`ngx-image-cropper`](https://www.npmjs.com/package/ngx-image-cropper)
 (`ImageCropUploadComponent`). Given an **already-selected image**, it shows a cropper
 with an **Upload / Close** action bar, uploads the cropped result to the server
-**URL it is given** (`[url]`), and emits the resulting `FileRef`.
+**URL it is given** (`[url]`), and emits the resulting `UploadResponse`.
 
 It does **not** pick the file itself — the parent owns the `<input type="file">`,
 builds an `ImageInfo` from the chosen file, and then renders this component.
@@ -29,8 +29,8 @@ on-screen canvas.
    (this also parses EXIF), and shows `<app-image-crop-upload>` passing that `imageInfo`.
 2. The cropper loads `imageInfo.fileObj`; the user crops.
 3. **Upload** → the cropped blob + metadata are POSTed via
-   `FileSetEndpoint.postFile(destroyRef, url, formData)` to the parent-supplied `[url]`,
-   and the returned `FileRef` is emitted on `uploadedFiles`.
+   `UploadEndpoint.postFile(destroyRef, url, formData)` to the parent-supplied `[url]`,
+   and the returned `UploadResponse` is emitted on `uploadedFiles`.
 4. **Close** → `uploadedFiles` emits with **no value** (cancel).
 
 ## Inputs
@@ -42,7 +42,7 @@ The component has just **three** inputs — all crop/resize/variant settings liv
 |-------|------|---------|---------|
 | `imageInfo` | `ImageInfo` | empty `ImageInfo` | **The image to crop.** Provided by the parent. `ImageInfo` carries `fileName`, `fileObj` (the `File`/`Blob` the cropper loads), `width`, `height`, and `exifInfo`. Without a real `fileObj` the cropper has nothing to show. |
 | `spec` | `ImageSpec` | `DEFAULT_IMAGE_SPEC` (4:3, 400×300, jpeg) | **All crop/resize/variant config:** `aspectRatio`, `maxWidth`/`maxHeight` bounds, `format`, optional `quality` / `onlyScaleDown`, and the client-generated `variants`. See [Spec & client-side variants](#spec--client-side-variants). |
-| `url` | `string` | **required** | **The upload endpoint.** The parent builds the full URL — typically `string_helpers.format(FileSetEndpointConfig.postByCategory, domain, site, siteScope, language, category, bid)` (e.g. category `'users-pics'` / `'card-pics'`) — and the cropped blob is POSTed there via `FileSetEndpoint.postFile`. |
+| `url` | `string` | **required** | **The upload endpoint.** The parent builds the full URL — typically `string_helpers.format(FileSetEndpointConfig.postByCategory, domain, site, siteScope, language, category, bid)` (e.g. category `'users-pics'` / `'card-pics'`) — and the cropped blob is POSTed there via `UploadEndpoint.postFile`. |
 
 > Note: `maintainAspectRatio` (always `true`), `output="blob"` and `alignImage="center"`
 > are fixed in the template, not inputs.
@@ -135,7 +135,7 @@ heroSpec: ImageSpec = {
 
 ## Upload request (FormData)
 
-`upload()` POSTs `multipart/form-data` to `[url]` via `FileSetEndpoint.postFile`. Every
+`upload()` POSTs `multipart/form-data` to `[url]` via `UploadEndpoint.postFile`. Every
 image part uses the same shape — the blob under `<name>` and its dimensions under
 `<name>-info` — and a `file-parts` CSV lists the parts in order.
 
@@ -156,13 +156,13 @@ field `P` (blob) and `P-info` (dimensions). `contentType` is read from the actua
 
 | Output | Type | Emits |
 |--------|------|-------|
-| `uploadedFiles` | `EventEmitter<FileRef>` | On **successful upload**, the uploaded `FileRef` (`caption`, `info`, `ct`, `url`, `role`, `file_set_id`, `num_variants`). On **Close/cancel** it emits **with no payload**. |
+| `uploadedFiles` | `EventEmitter<UploadResponse>` | On **successful upload**, the uploaded `UploadResponse` (`caption`, `info`, `ct`, `url`, `role`, `file_set_id`, `num_variants`). On **Close/cancel** it emits **with no payload**. |
 
-Because `close()` emits nothing, consumers receive `FileRef | undefined` and should
+Because `close()` emits nothing, consumers receive `UploadResponse | undefined` and should
 treat `undefined` as "cancelled / closed":
 
 ```ts
-onUploadedFiles(event: FileRef | undefined): void {
+onUploadedFiles(event: UploadResponse | undefined): void {
   if (!event) { /* cancelled */ return; }
   // persist event.url / event.file_set_id ...
 }
@@ -211,7 +211,7 @@ parents.
 ## Dependencies
 
 - `ngx-image-cropper` — the actual cropper (`<image-cropper>`).
-- `FileSetEndpoint.postFile` — the upload call to `[url]` (returns `FileRef`).
+- `UploadEndpoint.postFile` — the upload call to `[url]` (returns `UploadResponse`).
 - `@angular/material/icon` — the Upload / Close action icons.
 
 ## Notes / caveats
@@ -219,8 +219,8 @@ parents.
 - Uses the legacy `@Input()` / `@Output()` decorators and `@ViewChild`, not signal
   inputs. The `@ViewChild('inputFile')` refers to a commented-out template input and
   is currently inert.
-- The output type is declared `EventEmitter<FileRef>` but the cancel path emits
-  `undefined`; the effective contract is `FileRef | undefined`.
+- The output type is declared `EventEmitter<UploadResponse>` but the cancel path emits
+  `undefined`; the effective contract is `UploadResponse | undefined`.
 - EXIF metadata, when present on the `ImageInfo`, is sent as a `metadata` form field
   alongside the file.
 - `image-crop-upload.component.scss` contains stray rules not used by the current
