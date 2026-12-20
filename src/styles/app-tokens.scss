@@ -26,4 +26,23 @@
   --app-subheader-bg: var(--mat-sys-tertiary-fixed-dim);
   --app-subheader-fg: var(--mat-sys-on-surface-variant);
   --app-subheader-accent: var(--mat-sys-on-tertiary-fixed);
+
+  // Picker-panel header band. The picker renders in TWO contexts with opposite
+  // needs, so it gets two token sets (unlike the single-axis toolbar):
+  //   * inline preview      -> a QUIET band; it already sits inside a themed page,
+  //                            so a strong colour (e.g. pi's yellow) is too much.
+  //   * full-window overlay -> a STRONG band; it must read as a header over the
+  //                            otherwise-white body (a white band would wash out).
+  // The component always reads --app-picker-header-*; .picker-overlay-surface
+  // (the overlay wrapper, in styles.scss) remaps those to the -overlay- set. A
+  // theme may override EITHER set (e.g. black-red makes the overlay band black ink).
+  //
+  // Inline / quiet — default = neutral surface (calm on any themed page).
+  --app-picker-header-bg: var(--mat-sys-surface);
+  --app-picker-header-fg: var(--mat-sys-on-surface);
+  --app-picker-header-accent: var(--mat-sys-on-surface-variant);
+  // Overlay / strong band — default = the tertiary "fixed-dim" band (today's look).
+  --app-picker-overlay-header-bg: var(--mat-sys-tertiary-fixed-dim);
+  --app-picker-overlay-header-fg: var(--mat-sys-on-surface-variant);
+  --app-picker-overlay-header-accent: var(--mat-sys-on-tertiary-fixed);
 }

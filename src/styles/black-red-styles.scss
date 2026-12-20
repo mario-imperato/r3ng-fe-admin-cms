@@ -53,6 +53,14 @@
     // would drift back toward the error-red reading we deepened #9e2b24 to avoid).
     --app-sidebar-start-bg: var(--mat-sys-primary);
     --app-sidebar-start-fg: var(--mat-sys-on-primary);
+    // black-red: the full-window picker overlay gets a BLACK ink band (like the toolbar).
+    // The default tertiary "fixed-dim" band is near-white on black-red's warm-white surface,
+    // so it would not read as a header. The inline preview keeps the quiet surface default.
+    --app-picker-overlay-header-bg: var(--mat-sys-on-surface);
+    --app-picker-overlay-header-fg: var(--mat-sys-surface);
+    // accent (hairline + close icon) = the light fg, like the toolbar colours its icons —
+    // red (primary) on the black band reads as dark-red and is barely visible.
+    --app-picker-overlay-header-accent: var(--mat-sys-surface);
 
     // ---- TOKEN BRIDGE (shared mixin): template tokens -> --mat-sys-* ----
     @include bridge.bridge();

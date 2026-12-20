@@ -1,0 +1,62 @@
+// "cob-sense" (CobolSense) theme — the CobolSense brand identity as an Angular Material 3 theme.
+// Backend returns the theme name "cob-sense" (like "pi" / "black-red"); ThemeService applies the
+// ".cob-sense" class and StyleManager swaps the sheet. Built to run ALONGSIDE pi and black-red,
+// so it carries the same features: Material color/typography/density, the shared squared shape,
+// the --app-* chrome tokens, and the template token bridge.
+//
+// Chromatism: primary = CobolSense blue, tertiary = CobolSense teal (see cob-sense-theme-colors).
+// Chrome mapping is left at the app.app() DEFAULTS because they already match the brand:
+//   - toolbar      = primary  -> the CobolSense blue bar
+//   - left rail    = tertiary -> the teal accent  (the brand's navy->teal pairing)
+//   - sub-header   = tertiary-fixed-dim -> a pale teal band
+// (documented here for parity; no overrides are needed, the same way pi needs none.)
+
+@use 'sass:map';
+@use '@angular/material' as mat;
+@use 'shape' as shape;
+@use 'app-tokens' as app;
+@use 'cob-sense-theme-colors' as cob;
+@use 'token-bridge' as bridge;
+
+@mixin theme() {
+  .cob-sense {
+    @include mat.theme((
+        color: (primary: cob.$primary-palette, tertiary: cob.$tertiary-palette, ),
+        typography: Roboto,
+        density: 0,
+    ));
+
+    // squared / flat — the editorial signature (shared by all themes)
+    @include shape.squared();
+    @include app.app();
+
+    // PROPOSAL: deeper navy toolbar (matches the CobolSense deck's dark nav bars) instead of
+    // the medium primary blue. Uses the primary ramp's tone 20 so it stays in-palette; the
+    // teal left rail (tertiary) and white toolbar text (on-primary) are unchanged.
+    --app-toolbar-bg: #{map.get(cob.$primary-palette, 20)};
+    --app-toolbar-fg: var(--mat-sys-on-primary);
+
+    // custom (non-Material) components follow this theme too
+    @include bridge.bridge();
+
+    .primary {
+      @include mat.theme((color: cob.$primary-palette));
+      @include shape.squared();
+    }
+
+    .secondary {
+      @include mat.theme((color: cob.$secondary-palette));
+      @include shape.squared();
+    }
+
+    .tertiary {
+      @include mat.theme((color: cob.$tertiary-palette));
+      @include shape.squared();
+    }
+
+    .error {
+      @include mat.theme((color: cob.$error-palette));
+      @include shape.squared();
+    }
+  }
+}

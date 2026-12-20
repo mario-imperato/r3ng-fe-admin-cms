@@ -1,0 +1,8 @@
+roots:
+  - id: cms
+    abs-path: /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-fe-admin-cms/src/styles
+  - id: cob-brw
+    abs-path: /Users/marioa.imperato/projects/tpm/game/cob-game-fe-browser/src/styles
+  - id: cob
+    abs-path: /Users/marioa.imperato/projects/tpm/game/cob-game-fe/src/styles
+

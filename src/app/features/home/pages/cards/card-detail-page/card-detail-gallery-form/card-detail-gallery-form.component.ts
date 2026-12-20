@@ -3,8 +3,6 @@ import {
   Component, DestroyRef, effect, inject, input, linkedSignal, output, signal,
   TemplateRef, ViewContainerRef, viewChild,
 } from '@angular/core';
-import { Overlay, OverlayRef } from '@angular/cdk/overlay';
-import { TemplatePortal } from '@angular/cdk/portal';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
@@ -17,6 +15,8 @@ import { Card, CardEndpointConfig } from '../../../../../../store/cms/card';
 import { FileRef } from '../../../../../../store/commons/file-ref';
 import { SubBarCommand } from '../../../../../../shared/components/page-bars/page-bar-action';
 import { PickerPanel } from '../../../../../../shared/components/picker-panel/picker-panel';
+import { OverlayPanelService } from '../../../../../../shared/components/overlay-panel/overlay-panel.service';
+import { OverlayPanelRef } from '../../../../../../shared/components/overlay-panel/overlay-panel-ref';
 import { FileUpload } from '../../../../../../shared/components/uploaders/file-upload/file-upload';
 import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
 import * as app_globals from '../../../../../../app.globals';
@@ -40,10 +40,11 @@ export class CardDetailGalleryFormComponent {
   // The upload surface, declared in the template but rendered only when attached to the overlay.
   private readonly uploadPanel = viewChild.required<TemplateRef<unknown>>('uploadPanel');
 
-  private readonly overlay = inject(Overlay);
+  private readonly overlayPanel = inject(OverlayPanelService);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly destroyRef = inject(DestroyRef);
-  private overlayRef?: OverlayRef;
+  // Handle to the open upload panel, or undefined when closed.
+  private panelRef?: OverlayPanelRef;
 
   // mat-table data source + client-side paginator. Galleries can be large.
   protected readonly dataSource = new MatTableDataSource<FileRef>([]);
@@ -66,8 +67,8 @@ export class CardDetailGalleryFormComponent {
     effect(() => {
       this.dataSource.paginator = this.paginator() ?? null;
     });
-    // Don't leak the overlay if the form is destroyed while the upload surface is open.
-    this.destroyRef.onDestroy(() => this.overlayRef?.dispose());
+    // Disposal if the form is destroyed while the panel is open is handled by the overlay
+    // panel service (see openUpload's `destroyRef` option), so no manual onDestroy here.
   }
 
   // The gallery rows: the card's gallery entries with role 'primary' only. Seeded from the
@@ -132,29 +133,18 @@ export class CardDetailGalleryFormComponent {
     this.pendingDeleteId.set(null);
   }
 
-  // Open the upload surface as a full-window CDK overlay. CDK (not a native popover) so it
-  // shares one stacking system with the global loader and every Material popup (mat-select,
-  // datepicker, …): those compose above the panel, and the html-rooted theme tokens apply.
+  // Open the upload surface as a full-window overlay panel. The overlay mechanics (create,
+  // Escape handling, scroll-block, destroy cleanup, portal attach) live in OverlayPanelService;
+  // the full-window defaults match what this form needs, so only the destroyRef is passed.
   protected openUpload(): void {
-    if (this.overlayRef) {
+    if (this.panelRef?.open()) {
       return; // already open
     }
     this.pendingDeleteId.set(null);
     this.previewItem.set(null); // close any open preview so closing upload returns to the table
-    this.overlayRef = this.overlay.create({
-      hasBackdrop: false, // no dim layer — the opaque panel itself covers toolbar + sidebar
-      width: '100%',
-      height: '100%',
-      positionStrategy: this.overlay.position().global().top('0').left('0'),
-      scrollStrategy: this.overlay.scrollStrategies.block(), // lock the page behind
-      panelClass: 'picker-overlay-surface', // opaque full-viewport background (global style)
+    this.panelRef = this.overlayPanel.open(this.uploadPanel(), this.viewContainerRef, {
+      destroyRef: this.destroyRef,
     });
-    this.overlayRef.keydownEvents().subscribe((e) => {
-      if (e.key === 'Escape') {
-        this.closeUpload();
-      }
-    });
-    this.overlayRef.attach(new TemplatePortal(this.uploadPanel(), this.viewContainerRef));
   }
 
   // Each file that finishes uploading emits its server FileRef (the authoritative record);
@@ -171,8 +161,8 @@ export class CardDetailGalleryFormComponent {
   }
 
   protected closeUpload(): void {
-    this.overlayRef?.dispose();
-    this.overlayRef = undefined;
+    this.panelRef?.close();
+    this.panelRef = undefined;
   }
 
   // Upload target: the card gallery-picture route (POST .../cards/{bid}/gallery-picture).

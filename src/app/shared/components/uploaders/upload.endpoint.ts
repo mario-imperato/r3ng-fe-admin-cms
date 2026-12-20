@@ -1,7 +1,7 @@
 import { DestroyRef, inject, Service } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { firstValueFrom, throwError, take } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { firstValueFrom, throwError } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { UploadResponse } from './upload-response';
@@ -31,9 +31,7 @@ export class UploadEndpoint {
           headers: headers,
         })
         .pipe(
-          map((response) => response),
           takeUntilDestroyed(destroyRef),
-          take(1),
           catchError((error: HttpErrorResponse) => {
             console.error(semLogContext, error);
             return throwError(() => error);

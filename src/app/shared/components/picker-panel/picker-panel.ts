@@ -19,6 +19,10 @@ export class PickerPanel {
   summary = input<string>('');
   shadowed = input<boolean>(false);
   titleClass = input<string>("");
+  // Whether the projected content area gets the default 16px padding. Default true keeps the
+  // panel self-padding for generic callers; set false when the content owns its own spacing
+  // (e.g. a full-bleed canvas or a viewer that pads itself).
+  bodyPadded = input<boolean>(true);
 
   onClose() {
     this.onPickerClose.emit(undefined);

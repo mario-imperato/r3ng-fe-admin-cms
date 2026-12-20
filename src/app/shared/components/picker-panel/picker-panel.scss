@@ -10,8 +10,9 @@
     border: 1px solid #888;
   }
 
-  // Header styled as the app's themed sub-header band (same tokens as the page .header),
-  // so a full-window picker reads as a "page within the page". Theme- and dark-mode-aware.
+  // Header band. Reads --app-picker-header-* (defined in app-tokens.scss). Those default to
+  // a QUIET neutral band for the inline/preview context; the full-window overlay wrapper
+  // (.picker-overlay-surface) remaps them to the STRONG -overlay- set. Theme- & dark-mode-aware.
   .title {
     display: flex;
     flex-direction: row;
@@ -21,9 +22,9 @@
     margin: 0;
     padding: 12px 16px;
 
-    background-color: var(--app-subheader-bg);
-    color: var(--app-subheader-fg);
-    border-bottom: 1px solid var(--app-subheader-accent);
+    background-color: var(--app-picker-header-bg);
+    color: var(--app-picker-header-fg);
+    border-bottom: 1px solid var(--app-picker-header-accent);
 
     .title-text {
       display: flex;
@@ -39,13 +40,13 @@
     .summary {
       margin: 2px 0 0;
       font: var(--mat-sys-body-small);
-      color: var(--app-subheader-fg);
+      color: var(--app-picker-header-fg);
       opacity: 0.8;
     }
 
     .close {
       margin-left: auto; // pin the close to the right edge of the band
-      color: var(--app-subheader-accent);
+      color: var(--app-picker-header-accent);
       background: none;
       border: 0;
       cursor: pointer;
@@ -55,17 +56,22 @@
       border-radius: 4px;
 
       &:hover {
-        background: color-mix(in srgb, var(--app-subheader-accent) 12%, transparent);
+        background: color-mix(in srgb, var(--app-picker-header-accent) 12%, transparent);
       }
     }
   }
 
-  // Projected content area. Padded (aligned to the header's 16px) so callers don't each
-  // have to add their own; fills the remaining height and scrolls when content overflows.
+  // Projected content area. Fills the remaining height and scrolls when content overflows.
+  // Padding is opt-in via the `padded` class (bodyPadded input, default on): aligned to the
+  // header's 16px so generic callers don't add their own, but off when the content owns its
+  // own spacing (full-bleed canvas, self-padding viewer, …).
   .body {
     flex: 1 1 auto;
     min-height: 0;
     overflow: auto;
-    padding: 16px;
+
+    &.padded {
+      padding: 16px;
+    }
   }
 }

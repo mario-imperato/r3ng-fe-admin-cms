@@ -1,0 +1,18 @@
+roots:
+  - id: cms
+    abs-path: /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-fe-admin-cms/src/app/shared
+  - id: cob-brw
+    abs-path: /Users/marioa.imperato/projects/tpm/game/cob-game-fe-browser/src/app/shared
+  - id: cob
+    abs-path: /Users/marioa.imperato/projects/tpm/game/cob-game-fe/src/app/shared
+excludes:
+  - /components/uploaders/image-crop-upload
+  - /components/profile-image
+  - /components/apps-palette
+  - img.helpers.ts
+  - /components/svg-viewer
+  - /components/markdown-viewer
+  - /components/counter-display
+  - /components/confirm-dialog
+  - /components/cobol-source-viewer
+  - /components/mermaid-viewer

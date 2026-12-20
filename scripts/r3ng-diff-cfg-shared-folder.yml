@@ -1,0 +1,11 @@
+roots:
+  - id: cms
+    abs-path: /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-fe-admin-cms/src/app/shared
+  - id: home
+    abs-path: /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-fe-admin-home/src/app/shared
+  - id: yc
+    abs-path: /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-fe-yc-home/src/app/shared
+  - id: gen
+    abs-path: /Users/marioa.imperato/projects/tpm/schematics/tpm-gong-schematics/gong-schematics-cli/cmds/newapp/ts/templates/src/app/shared
+excludes:
+  - /cms

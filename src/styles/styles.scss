@@ -11,10 +11,9 @@
 @use "crud-styles.scss" as crud-styles;
 @use "form-styles.scss" as form-styles;
 @use "greeneish-styles.scss" as greeneish-styles;
-@use "edenred-styles.scss" as edenred-styles;
 @use "pi-styles.scss" as pi-styles;
-@use "cyan-orange-styles.scss" as cyan-orange-styles;
 @use "black-red-styles.scss" as black-red-styles;
+@use "cob-sense-styles.scss" as cob-sense-styles;
 @use "rich-text.scss" as rich-text;
 
 html {
@@ -23,9 +22,8 @@ html {
 
 @include pi-styles.theme();
 @include greeneish-styles.theme();
-@include edenred-styles.theme();
-@include cyan-orange-styles.theme();
 @include black-red-styles.theme();
+@include cob-sense-styles.theme();
 
 
 
@@ -125,6 +123,13 @@ html { height: 100%; }
 // gallery-specific.
 .picker-overlay-surface {
   background: var(--mat-sys-surface, #fff);
+
+  // Full-window context: swap the picker header's QUIET tokens for the STRONG -overlay- band
+  // (both defined per theme in app-tokens.scss). The inline/preview picker keeps the quiet
+  // defaults because it is not wrapped in this surface.
+  --app-picker-header-bg: var(--app-picker-overlay-header-bg);
+  --app-picker-header-fg: var(--app-picker-overlay-header-fg);
+  --app-picker-header-accent: var(--app-picker-overlay-header-accent);
 
   .picker-overlay-panel {
     width: 100%;

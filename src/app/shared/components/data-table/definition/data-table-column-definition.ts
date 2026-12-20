@@ -1,6 +1,6 @@
 
 import {NoOpPipe} from "../../../pipes/no-op.pipe";
-type DataTableColumnType = 'simple' | 'action';
+type DataTableColumnType = 'simple' | 'action' | 'icon';
 
 export class DataTableColumnDefinition {
 
@@ -105,6 +105,52 @@ export interface DataTableCommand {
     tooltip?: string;
     className?: string
     onCondition?: (aBean: any) => boolean
+}
+
+export class DataTableColumnDefinitionIcon extends DataTableColumnDefinition {
+  constructor(aColId: string, aColHeader: string) {
+    super('icon', aColId, aColHeader);
+
+    this.columnCellClasses = 'datatable-column-icon-icons';
+    this.columnHeaderClasses = 'datatable-header-column-icon-icons';
+
+    // if ((this.columnHeader == null ||this.columnHeader.length <= 3) && this.actionIcon != null) {
+    // }
+  }
+
+  override lookup(k: string): string {
+    return this[k as keyof DataTableColumnDefinitionIcon];
+  }
+
+  withIcon(
+    actionIcon: string,
+    className?: string,
+    tooltip?: string,
+  ): DataTableColumnDefinitionIcon {
+    this.commands.push({
+      command: '',
+      actionIcon: actionIcon,
+      tooltip: tooltip,
+      className: className,
+    });
+    return this;
+  }
+
+  withConditionedIcon(
+    actionIcon: string,
+    condition: (aBean: any) => boolean,
+    className?: string,
+    tooltip?: string,
+  ): DataTableColumnDefinitionIcon {
+    this.commands.push({
+      onCondition: condition,
+      command: '',
+      actionIcon: actionIcon,
+      tooltip: tooltip,
+      className: className,
+    });
+    return this;
+  }
 }
 
 export class DataTableColumnDefinitionIconAction extends DataTableColumnDefinition {
