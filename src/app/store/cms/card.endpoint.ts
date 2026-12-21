@@ -99,6 +99,79 @@ export class CardEndpoint {
     );
   }
 
+  // DELETE .../cards/{bid}/gallery-picture/{fileSetId}. The backend returns a plain-text
+  // body on success (a string with no meaningful content), so the response is read as text
+  // and the resolved value is ignored by callers; a non-2xx surfaces as a rejected promise.
+  deleteGalleryPicture(
+    destroyRef: DestroyRef | undefined,
+    bid: string,
+    fileSetId: string,
+  ): Promise<string> {
+    const semLogContext = 'card-endpoint::delete-gallery-picture';
+    const u = stringHelpers.format(
+      CardEndpointConfig.deleteGalleryPicture,
+      this.urlSiteInfo.domain,
+      this.urlSiteInfo.site,
+      this.urlSiteInfo.siteScope,
+      this.urlSiteInfo.language,
+      bid,
+      fileSetId,
+    );
+    const headers = { accept: 'application/json' };
+    return firstValueFrom(
+      this.http
+        .delete(u, {
+          responseType: 'text',
+          withCredentials: true,
+          headers: headers,
+        })
+        .pipe(
+          map((response) => response),
+          takeUntilDestroyed(destroyRef),
+          take(1),
+          catchError((error: HttpErrorResponse) => {
+            console.error(semLogContext, error);
+            return throwError(() => error);
+          }),
+        ),
+    );
+  }
+
+  // DELETE .../cards/{bid}/gallery-picture (no file_set_id) — removes ALL gallery pictures of the
+  // card. Same contract as deleteGalleryPicture: plain-text body on success (ignored), non-2xx rejects.
+  deleteAllGalleryPictures(
+    destroyRef: DestroyRef | undefined,
+    bid: string,
+  ): Promise<string> {
+    const semLogContext = 'card-endpoint::delete-all-gallery-pictures';
+    const u = stringHelpers.format(
+      CardEndpointConfig.deleteAllGalleryPictures,
+      this.urlSiteInfo.domain,
+      this.urlSiteInfo.site,
+      this.urlSiteInfo.siteScope,
+      this.urlSiteInfo.language,
+      bid,
+    );
+    const headers = { accept: 'application/json' };
+    return firstValueFrom(
+      this.http
+        .delete(u, {
+          responseType: 'text',
+          withCredentials: true,
+          headers: headers,
+        })
+        .pipe(
+          map((response) => response),
+          takeUntilDestroyed(destroyRef),
+          take(1),
+          catchError((error: HttpErrorResponse) => {
+            console.error(semLogContext, error);
+            return throwError(() => error);
+          }),
+        ),
+    );
+  }
+
   // delete(
   //     destroyRef: DestroyRef | undefined,
   //     // ...params: any[]

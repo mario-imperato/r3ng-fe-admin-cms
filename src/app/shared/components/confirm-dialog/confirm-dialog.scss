@@ -1,0 +1,6 @@
+.confirm-dialog-icon {
+  vertical-align: middle;
+  margin-right: 8px;
+  // Colour is driven by the dialog's `tone` via a [style.color] binding in the template
+  // (danger => error token, primary => primary token), not hardwired here.
+}

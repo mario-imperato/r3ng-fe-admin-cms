@@ -1,8 +1,13 @@
 // Deprecated.
 // import {ExifData, ExifParserFactory, ExifTags} from "ts-exif-parser";
 
-import { OutputFormat } from 'ngx-image-cropper';
-import { FileRef } from '../../store/commons/file-ref';
+/**
+ * Output encoding for a produced image. Mirrors ngx-image-cropper's `OutputFormat` as a plain
+ * string union so this module depends on neither the cropper nor the store. The two unions are
+ * identical, so an `ImageSpec.format` still binds directly to the cropper's `[format]` input
+ * (and stays assignable even if the cropper later adds a format, since ours is then a subset).
+ */
+export type ImageOutputFormat = 'png' | 'jpeg' | 'bmp' | 'webp' | 'ico';
 
 const semLogContext = "image-info::"
 export class ImageInfo {
@@ -147,7 +152,7 @@ export interface ImageSpec {
     /** Max output height in px (`resizeToHeight`). Keep == maxWidth / aspectRatio so they agree. */
     maxHeight: number;
     /** Output encoding for the main image and every variant. */
-    format: OutputFormat;
+    format: ImageOutputFormat;
     /** Encode quality 0..100 (ngx-image-cropper scale). Defaults to ~92 when omitted. */
     quality?: number;
     /** When true, a crop smaller than the bounds is NOT upscaled. */
@@ -205,10 +210,14 @@ export const DEFAULT_IMAGE_SPEC: ImageSpec = {
  *               in-article figure, list thumbnail. 3:2, up to 1440 (the in-article figure, at
  *               720 CSS x 2, is the largest member — not the card, which alone would stop ~1200).
  *   - avatar  = the user profile picture. Square, small, no ladder (a single 300px output).
+ *   - gallery = card gallery images uploaded WITHOUT a crop step (app-file-upload /
+ *               single-file-upload). The image is fitted whole into a SQUARE 1600 box (aspect
+ *               ratio preserved, see {@link fitImageToSpec}), so the box caps the longest side for
+ *               any orientation. `aspectRatio` is unused here. Ladder 1600 / 800 / 400.
  * A photo needed in two places is uploaded twice (once per category), not shared across both.
  * =========================================================================== */
 
-export type ImageCategory = 'hero' | 'content' | 'avatar';
+export type ImageCategory = 'hero' | 'content' | 'avatar' | 'gallery';
 
 /**
  * Build the smaller rungs of a ladder from absolute target widths, expressed as scale factors
@@ -255,6 +264,20 @@ export const IMAGE_CATEGORIES: Record<ImageCategory, ImageSpec> = {
         variants: ladderVariants(1440, [768, 400]),
         canvasWidth: '70%',
         canvasMaxHeight: 460,
+    },
+    // Card gallery images, uploaded WITHOUT a crop step: the image is fitted whole into a square
+    // 1600 box (aspect ratio preserved), so the longest side is capped at 1600 for any orientation.
+    // `aspectRatio` is unused by the no-crop path (kept at 1 for documentation). Ladder 1600/800/400.
+    gallery: {
+        role: 'gallery',
+        aspectRatio: 1,
+        maxWidth: 1600,
+        maxHeight: 1600,
+        format: 'webp',
+        quality: 82,
+        onlyScaleDown: true,
+        recommendedMinSourceWidth: 1200,
+        variants: ladderVariants(1600, [800, 400]),
     },
     // User profile picture: square, single 300px output (no ladder). Was an inline spec on the
     // profile-picture form; moved here so every real crop is a named category.
@@ -304,11 +327,11 @@ export function sourceWidthWarning(role: ImageCategory, sourceWidth: number): st
 }
 
 /**
- * Canonical file extension (no leading dot) for an ngx-image-cropper `OutputFormat`.
+ * Canonical file extension (no leading dot) for an {@link ImageOutputFormat}.
  * The cropper re-encodes the crop to `image/<format>`, so the stored file's extension
  * must follow the actual bytes, not whatever the original upload was called.
  */
-export function extensionForFormat(format: OutputFormat): string {
+export function extensionForFormat(format: ImageOutputFormat): string {
     switch (format) {
         case 'jpeg':
             return 'jpg';
@@ -332,7 +355,7 @@ export function extensionForFormat(format: OutputFormat): string {
  *
  * e.g. fileNameForFormat('ref-race-ima.webp', 'jpeg') => 'ref-race-ima.jpg'
  */
-export function fileNameForFormat(fileName: string, format: OutputFormat): string {
+export function fileNameForFormat(fileName: string, format: ImageOutputFormat): string {
     const ext = extensionForFormat(format);
     const base = (fileName ?? '').replace(/\.[^./\\]+$/, '').trim();
     return `${base || 'image'}.${ext}`;
@@ -385,13 +408,106 @@ export async function scaleImageBlob(
     return { blob: scaledBlob, width: w, height: h };
 }
 
+/** A named produced image part — the main image ('file') or a variant — with its blob + size. */
+export interface ScaledImagePart {
+    name: string;
+    blob: Blob;
+    width: number;
+    height: number;
+}
+
+/**
+ * The contain-scale factor for fitting a `srcW` x `srcH` image inside `spec.maxWidth` x
+ * `spec.maxHeight`, preserving aspect ratio and never upscaling (capped at 1). The longest side
+ * relative to the box is the binding one. Pure (no canvas), so it is unit-testable; {@link
+ * fitImageToSpec} applies it. A non-positive source dimension yields 1 (no scaling).
+ */
+export function fitScale(srcW: number, srcH: number, spec: ImageSpec): number {
+    if (srcW <= 0 || srcH <= 0) {
+        return 1;
+    }
+    return Math.min(1, spec.maxWidth / srcW, spec.maxHeight / srcH);
+}
+
+/**
+ * Fit (contain) an image within `spec.maxWidth` x `spec.maxHeight`, preserving aspect ratio — NO
+ * cropping. The image is never upscaled (a source smaller than the box keeps its own size, so the
+ * `onlyScaleDown` flag is effectively always on here). The result is re-encoded to `spec.format`
+ * at `spec.quality`. This is the no-crop counterpart to what ngx-image-cropper produces for the
+ * crop uploader: it lets the plain file uploaders downsize an image without a user crop step.
+ */
+export async function fitImageToSpec(source: Blob, spec: ImageSpec): Promise<ScaledImage> {
+    const bitmap = await createImageBitmap(source);
+    const srcW = bitmap.width;
+    const srcH = bitmap.height;
+    const scale = fitScale(srcW, srcH, spec);
+    const w = Math.max(1, Math.round(srcW * scale));
+    const h = Math.max(1, Math.round(srcH * scale));
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        bitmap.close?.();
+        throw new Error('fitImageToSpec: no 2d canvas context');
+    }
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    bitmap.close?.();
+
+    const type = `image/${spec.format}`;
+    const quality = (spec.quality ?? 92) / 100;
+    const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+            (b) => (b ? resolve(b) : reject(new Error('fitImageToSpec: toBlob returned null'))),
+            type,
+            quality,
+        );
+    });
+    return { blob, width: w, height: h };
+}
+
+/**
+ * Build the spec's smaller variants from an already-produced main image blob: each variant is a
+ * downscale of `mainBlob` by its `scale` factor, re-encoded to `spec.format`. Shared by the crop
+ * uploader and the plain file uploaders so variant generation lives in one place.
+ */
+export async function scaleImageVariants(mainBlob: Blob, spec: ImageSpec): Promise<ScaledImagePart[]> {
+    const variants = spec.variants ?? [];
+    const type = `image/${spec.format}`;
+    const quality = (spec.quality ?? 92) / 100;
+    const out: ScaledImagePart[] = [];
+    for (const v of variants) {
+        const scaled = await scaleImageBlob(mainBlob, v.scale, type, quality);
+        out.push({ name: v.name, blob: scaled.blob, width: scaled.width, height: scaled.height });
+    }
+    return out;
+}
+
+/**
+ * Produce the full set of upload parts for an image from a source blob, per the spec: the main
+ * image fitted within the spec's box (part name 'file') plus each configured variant. No cropping;
+ * aspect ratio is preserved and the variants are consistent downscales of the main. This is the
+ * no-crop pipeline used by the file uploaders; the crop uploader builds its own 'file' part from
+ * the cropper and reuses {@link scaleImageVariants} for the rest.
+ */
+export async function scaleImageToSpecParts(source: Blob, spec: ImageSpec): Promise<ScaledImagePart[]> {
+    const main = await fitImageToSpec(source, spec);
+    const parts: ScaledImagePart[] = [
+        { name: 'file', blob: main.blob, width: main.width, height: main.height },
+    ];
+    parts.push(...(await scaleImageVariants(main.blob, spec)));
+    return parts;
+}
+
 /* ===========================================================================
  * Responsive variant selection
  *
- * A picture is a `FileRef` (single `url` + `file_set_id` + `num_variants`); its sized
- * copies live in the separately-fetched `FileSet.variants: FileInfo[]`, each carrying its
- * own `wd`/`ht`/`url`/`role`. These helpers pick the copy that fits a given on-screen slot
- * so phones don't download desktop-sized images.
+ * A picture is a single-URL reference (the store's `FileRef`: `url` + `file_set_id` +
+ * `num_variants`); its sized copies live in the separately-fetched `FileSet.variants`, each
+ * carrying its own `wd`/`ht`/`url`/`role`. These helpers pick the copy that fits a given
+ * on-screen slot so phones don't download desktop-sized images. They are typed structurally
+ * (see {@link SizedVariant} / {@link UrlRef}), so they do not depend on the store's types.
  *
  * Two independent axes:
  *   - role  = which CROP (e.g. a wide 'hero' crop vs a square 'thumb' crop). Filtered first.
@@ -405,15 +521,24 @@ export async function scaleImageBlob(
  */
 /**
  * The minimum an image record must expose for width-based selection: its pixel width, its URL,
- * and (optionally) a crop-role tag. Both {@link FileInfo} and {@link FileRef} satisfy it, so the
+ * and (optionally) a crop-role tag. The store's `FileInfo` and `FileRef` both satisfy it, so the
  * selectors below work on an inline `FileRef[]` ladder (a card's `pictures`, where the primary +
  * its downscaled copies arrive together) and on a separately-fetched `FileSet.variants`
- * (`FileInfo[]`) alike.
+ * (`FileInfo[]`) alike — without this module importing either type.
  */
 export interface SizedVariant {
     wd: number;
     url: string;
     role?: string;
+}
+
+/**
+ * Anything that carries a usable image URL — used as the untyped fallback for
+ * {@link bestVariantUrl}. A store `FileRef` (and a {@link SizedVariant}) satisfies it, so callers
+ * pass those directly, but this module stays independent of the store's concrete types.
+ */
+export interface UrlRef {
+    url: string;
 }
 
 export const MAX_PIXEL_RATIO = 2;
@@ -475,13 +600,14 @@ export function bestVariant(
 
 /**
  * The best variant URL for a slot. Pass the loaded `FileSet.variants` (or any `FileInfo[]`);
- * `fallback` (a `FileRef` or a plain URL) is used when variants are missing/empty — e.g. the
- * constants-first data here, or a file set not yet fetched. Returns '' if nothing is usable.
+ * `fallback` (any {@link UrlRef}, e.g. a store `FileRef`, or a plain URL string) is used when
+ * variants are missing/empty — e.g. the constants-first data here, or a file set not yet
+ * fetched. Returns '' if nothing is usable.
  */
 export function bestVariantUrl(
     variants: readonly SizedVariant[] | undefined | null,
     cssWidth: number,
-    fallback?: FileRef | string | null,
+    fallback?: UrlRef | string | null,
     opts?: BestVariantOptions,
 ): string {
     const v = bestVariant(variants, cssWidth, opts);

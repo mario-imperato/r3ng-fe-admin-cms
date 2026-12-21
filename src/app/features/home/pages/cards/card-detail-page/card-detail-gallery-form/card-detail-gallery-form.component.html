@@ -13,6 +13,9 @@
 
 <!-- Kept mounted (just hidden) while previewing, so table state + scroll survive. -->
 <div class="gallery-table-wrap" [class.is-hidden]="previewItem()">
+    @if (deleteError(); as err) {
+      <p class="error" role="alert">{{ err }}</p>
+    }
     @if (galleryItems().length === 0) {
       <p class="empty">Nessun elemento nella galleria.</p>
     } @else {
@@ -55,10 +58,12 @@
             @if (isPendingDelete(item)) {
               <span class="confirm">
                 <span class="confirm-label">Eliminare?</span>
-                <button mat-icon-button color="warn" (click)="confirmDelete(item)" aria-label="Conferma eliminazione">
+                <button mat-icon-button color="warn" (click)="confirmDelete(item)"
+                        [disabled]="isDeleting(item)" aria-label="Conferma eliminazione">
                   <mat-icon>check</mat-icon>
                 </button>
-                <button mat-icon-button (click)="cancelDelete()" aria-label="Annulla eliminazione">
+                <button mat-icon-button (click)="cancelDelete()"
+                        [disabled]="isDeleting(item)" aria-label="Annulla eliminazione">
                   <mat-icon>close</mat-icon>
                 </button>
               </span>
@@ -89,7 +94,8 @@
 <ng-template #uploadPanel>
   <div class="picker-overlay-panel" cdkTrapFocus>
     <app-picker-panel (onPickerClose)="closeUpload()" [title]="'Upload immagini'">
-      <app-file-upload [url]="galleryUploadUrl()" (uploaded)="onUploaded($event)"></app-file-upload>
+      <app-file-upload [url]="galleryUploadUrl()" [constraints]="uploadConstraints"
+                       [spec]="uploadSpec" (uploaded)="onUploaded($event)"></app-file-upload>
     </app-picker-panel>
   </div>
 </ng-template>

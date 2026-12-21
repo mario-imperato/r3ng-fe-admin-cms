@@ -3,6 +3,8 @@ import {
   Component, DestroyRef, effect, inject, input, linkedSignal, output, signal,
   TemplateRef, ViewContainerRef, viewChild,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
@@ -12,12 +14,15 @@ import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
 // App-internal
 import { Card, CardEndpointConfig } from '../../../../../../store/cms/card';
+import { CardEndpoint } from '../../../../../../store/cms/card.endpoint';
 import { FileRef } from '../../../../../../store/commons/file-ref';
 import { SubBarCommand } from '../../../../../../shared/components/page-bars/page-bar-action';
 import { PickerPanel } from '../../../../../../shared/components/picker-panel/picker-panel';
 import { OverlayPanelService } from '../../../../../../shared/components/overlay-panel/overlay-panel.service';
 import { OverlayPanelRef } from '../../../../../../shared/components/overlay-panel/overlay-panel-ref';
-import { FileUpload } from '../../../../../../shared/components/uploaders/file-upload/file-upload';
+import { FileUpload, FileUploadConstraints } from '../../../../../../shared/components/uploaders/file-upload/file-upload';
+import { ConfirmDialog, ConfirmDialogData } from '../../../../../../shared/components/confirm-dialog/confirm-dialog';
+import { IMAGE_CATEGORIES } from '../../../../../../shared/helpers/img.helpers';
 import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
 import * as app_globals from '../../../../../../app.globals';
 
@@ -40,6 +45,8 @@ export class CardDetailGalleryFormComponent {
   // The upload surface, declared in the template but rendered only when attached to the overlay.
   private readonly uploadPanel = viewChild.required<TemplateRef<unknown>>('uploadPanel');
 
+  private readonly cardEndpoint = inject(CardEndpoint);
+  private readonly dialog = inject(MatDialog);
   private readonly overlayPanel = inject(OverlayPanelService);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -57,6 +64,8 @@ export class CardDetailGalleryFormComponent {
       const c = this.command();
       if (c?.cmd === 'upload') {
         this.openUpload();
+      } else if (c?.cmd === 'delete-all-gallery') {
+        this.askDeleteAll();
       }
     });
     // Keep the table's data source in sync with the gallery signal.
@@ -86,6 +95,29 @@ export class CardDetailGalleryFormComponent {
   // Keyed by id, not row index, so it survives pagination/ordering.
   protected readonly pendingDeleteId = signal<string | null>(null);
 
+  // file_set_id of the item whose DELETE request is in flight, or null. Guards against a
+  // double-click on Confirm and drives the disabled/busy state of the confirm button.
+  protected readonly deletingId = signal<string | null>(null);
+
+  // Set when a delete request fails, so the table can show an inline error; cleared when a
+  // new delete is started or asked for. Shared by single-item and delete-all.
+  protected readonly deleteError = signal<string | null>(null);
+
+  // True while the "delete all" request is in flight (after the confirm dialog is accepted).
+  protected readonly deletingAll = signal<boolean>(false);
+
+  // Constraints for the gallery upload surface: images only, with a generous per-file cap.
+  // Tune here if the gallery should accept other types or a different size.
+  protected readonly uploadConstraints: FileUploadConstraints = {
+    accept: ['image/*'],
+    maxFileSize: 5 * 1024 * 1024, // 20 MB
+    maxFiles: 10,
+  };
+
+  // Scaling spec for gallery uploads: fit the whole image into a 1600 square box (no crop,
+  // aspect ratio preserved) and produce the 800/400 variants. See IMAGE_CATEGORIES.gallery.
+  protected readonly uploadSpec = IMAGE_CATEGORIES.gallery;
+
   // Stable identity for the table + the displayed row number ("#"), from file_set_id.
   protected readonly trackByFileSetId = (_: number, item: FileRef): string => item.file_set_id;
 
@@ -112,7 +144,12 @@ export class CardDetailGalleryFormComponent {
     return this.pendingDeleteId() === item.file_set_id;
   }
 
+  protected isDeleting(item: FileRef): boolean {
+    return this.deletingId() === item.file_set_id;
+  }
+
   protected askDelete(item: FileRef): void {
+    this.deleteError.set(null);
     this.pendingDeleteId.set(item.file_set_id);
   }
 
@@ -120,17 +157,77 @@ export class CardDetailGalleryFormComponent {
     this.pendingDeleteId.set(null);
   }
 
+  // Persist the deletion via DELETE .../gallery-picture/{file_set_id}. On success remove the
+  // row from the local view. We deliberately do NOT reload the card (same reasoning as
+  // onUploaded): a reload re-seeds galleryItems from entity().gallery and would wipe any
+  // uploads appended in this session that the backend has not yet linked into the gallery.
   protected confirmDelete(item: FileRef): void {
-    // TODO: no gallery-item DELETE endpoint exists yet (CardEndpointConfig has none and
-    // CardEndpoint.delete is commented out). For now this only removes the row from the
-    // local view — nothing is persisted. Once the backend route exists, call it here and,
-    // on success, emit entityModified(true) so the card reloads instead of editing locally.
-    this.galleryItems.update((items) => items.filter((i) => i.file_set_id !== item.file_set_id));
-    // If the removed item was being previewed, close the panel.
-    if (this.previewItem()?.file_set_id === item.file_set_id) {
-      this.previewItem.set(null);
+    if (this.deletingId()) {
+      return; // a delete is already in flight; ignore the repeated click
     }
-    this.pendingDeleteId.set(null);
+    this.deleteError.set(null);
+    this.deletingId.set(item.file_set_id);
+    this.cardEndpoint
+      .deleteGalleryPicture(this.destroyRef, this.entity()._bid, item.file_set_id)
+      .then(() => {
+        this.galleryItems.update((items) =>
+          items.filter((i) => i.file_set_id !== item.file_set_id),
+        );
+        // If the removed item was being previewed, close the panel.
+        if (this.previewItem()?.file_set_id === item.file_set_id) {
+          this.previewItem.set(null);
+        }
+        this.pendingDeleteId.set(null);
+        this.deletingId.set(null);
+      })
+      .catch((error: HttpErrorResponse) => {
+        console.error('card-detail-gallery-form::confirm-delete', error);
+        // Keep the row and the inline Confirm/Cancel so the user can retry, and surface why.
+        this.deletingId.set(null);
+        this.deleteError.set("Eliminazione non riuscita. Riprova.");
+      });
+  }
+
+  // Ask to delete the whole gallery (from the sub-bar 'delete-all-gallery' command): open a modal
+  // confirm dialog, and only delete if the user accepts. No-op when the gallery is already empty or
+  // a delete is already running.
+  protected askDeleteAll(): void {
+    if (this.galleryItems().length === 0 || this.deletingAll()) {
+      return;
+    }
+    this.deleteError.set(null);
+    const ref = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+      data: {
+        title: 'Elimina tutto',
+        message: 'Eliminare tutte le immagini della galleria? L’operazione non è reversibile.',
+        confirmText: 'Elimina tutto',
+        cancelText: 'Annulla',
+      },
+    });
+    ref.afterClosed().subscribe((confirmed) => {
+      if (confirmed) {
+        this.performDeleteAll();
+      }
+    });
+  }
+
+  // Persist the bulk deletion via DELETE .../gallery-picture (no file_set_id). On success clear
+  // the local view. Same no-reload reasoning as confirmDelete/onUploaded.
+  private performDeleteAll(): void {
+    this.deletingAll.set(true);
+    this.cardEndpoint
+      .deleteAllGalleryPictures(this.destroyRef, this.entity()._bid)
+      .then(() => {
+        this.galleryItems.set([]);
+        this.previewItem.set(null);
+        this.pendingDeleteId.set(null);
+        this.deletingAll.set(false);
+      })
+      .catch((error: HttpErrorResponse) => {
+        console.error('card-detail-gallery-form::delete-all', error);
+        this.deletingAll.set(false);
+        this.deleteError.set('Eliminazione della galleria non riuscita. Riprova.');
+      });
   }
 
   // Open the upload surface as a full-window overlay panel. The overlay mechanics (create,

@@ -1,0 +1,121 @@
+.app-single-file-upload {
+  display: flex;
+  flex-direction: column;
+
+  // The drop zone is a <button>; reset the native chrome and make it the dashed area.
+  .app-drop-zone {
+    appearance: none;
+    background: transparent;
+    font: inherit;
+    width: 100%;
+    min-height: 150px;
+    border: 2px dashed #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    color: #aaa;
+
+    mat-icon {
+      transform: scale(2);
+    }
+
+    .label {
+      font-size: 16px;
+    }
+
+    .drop-zone-hint {
+      font-size: 12px;
+      color: #999;
+    }
+
+    &:hover {
+      border-color: #aaa;
+    }
+
+    // appDropZone toggles this class while a drag is over the target.
+    &.drop-zone-active {
+      border-color: var(--mat-sys-primary);
+    }
+
+    // Keep a visible keyboard focus ring (accessibility).
+    &:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  .rejected {
+    margin: 8px 0;
+
+    .rejected-item {
+      margin: 2px 0;
+      font-size: 13px;
+      color: var(--mat-sys-error);
+    }
+  }
+
+  .selected {
+    margin: 10px 0;
+
+    .name {
+      font-size: 14px;
+    }
+
+    .selected-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .progress-bar {
+      flex-grow: 1;
+
+      .progress-bar-span {
+        width: 100%;
+        background-color: #e0e0e0;
+        padding: 1px;
+        border-radius: 3px;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+
+        .progress-bar-fill {
+          display: block;
+          height: 5px;
+          width: 0;
+          border-radius: 3px;
+          background-color: var(--mat-sys-primary);
+
+          &.error {
+            background-color: var(--mat-sys-error);
+          }
+        }
+      }
+    }
+
+    .error-msg {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--mat-sys-error);
+    }
+  }
+
+  // Keep the native input in the DOM (focusable target for .click()) but out of sight.
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

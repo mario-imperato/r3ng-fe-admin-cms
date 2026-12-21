@@ -1,0 +1,52 @@
+<div class="app-single-file-upload">
+  <!-- A real <button> so the drop zone is focusable and keyboard-operable (Enter/Space fire the
+       click, which opens the native picker). Dropping a file works too via appDropZone. -->
+  <button type="button" class="app-drop-zone" (appDropZone)="onDrop($event)" (click)="openPicker()"
+          [attr.aria-label]="constraintsHint() ? 'Carica un file · ' + constraintsHint() : 'Carica un file'">
+    <mat-icon class="material-icons-outlined" fontIcon="file_upload" aria-hidden="true"></mat-icon>
+    <span class="label">Trascina un file qui o fai clic per selezionarlo</span>
+    @if (constraintsHint(); as hint) {
+      <span class="drop-zone-hint">{{ hint }}</span>
+    }
+  </button>
+
+  <!-- Hidden picker, triggered programmatically by the button; the button is the a11y entry point. -->
+  <input #fileInput type="file" class="visually-hidden" [attr.accept]="acceptAttr()"
+         (change)="onPick($event)" tabindex="-1" aria-hidden="true" />
+
+  @if (rejectedFiles().length > 0) {
+    <div class="rejected" role="alert">
+      @for (r of rejectedFiles(); track r.file.name) {
+        <p class="rejected-item">{{ r.file.name }} — {{ r.reason }}</p>
+      }
+    </div>
+  }
+
+  @if (file(); as f) {
+    <div class="selected" aria-live="polite">
+      <span class="name">{{ f.name }} ({{ f.size }} bytes)</span>
+      <div class="selected-row">
+        <div class="progress-bar">
+          <div class="progress-bar-span">
+            <span class="progress-bar-fill" [class.error]="status() === 'error'"
+                  [style.width]="progress() + '%'"></span>
+          </div>
+        </div>
+        @switch (status()) {
+          @case ('error') {
+            <mat-icon matTooltip="errore" class="material-icons-outlined" fontIcon="error"></mat-icon>
+          }
+          @case ('done') {
+            <mat-icon matTooltip="caricato" class="material-icons-outlined" fontIcon="check_circle"></mat-icon>
+          }
+          @default {
+            <mat-icon matTooltip="caricamento" class="material-icons-outlined" fontIcon="cloud_upload"></mat-icon>
+          }
+        }
+      </div>
+      @if (errorMessage(); as msg) {
+        <p class="error-msg">{{ msg }}</p>
+      }
+    </div>
+  }
+</div>

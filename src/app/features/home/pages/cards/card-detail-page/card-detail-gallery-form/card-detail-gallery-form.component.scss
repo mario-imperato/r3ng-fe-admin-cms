@@ -28,6 +28,12 @@
   padding: 10px 0;
 }
 
+.error {
+  color: var(--mat-sys-error);
+  padding: 10px 0;
+}
+
+
 // mat-table: let Material own the base row/cell structure; only add the column-specific
 // tweaks. Selectors use `.gallery-table .x` so they out-specify Material's `.mat-mdc-cell`.
 .gallery-table {

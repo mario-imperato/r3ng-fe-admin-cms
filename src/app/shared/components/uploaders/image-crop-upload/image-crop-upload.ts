@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import * as img_helpers from '../../../helpers/img.helpers';
 import { UploadResponse } from '../upload-response';
 import { UploadEndpoint } from '../upload.endpoint';
+import { buildMultipartUploadFormData } from '../upload-form.helpers';
 
 @Component({
   selector: 'app-image-crop-upload',
@@ -79,46 +80,15 @@ export class ImageCropUpload {
     // JPEG was still being named `*.webp`).
     const fileName: string = img_helpers.fileNameForFormat(this.imageInfo().fileName, spec.format);
 
-    const formData = new FormData();
-
-    // Appends an image part uniformly: the blob under `name`, and its dimensions
-    // under `<name>-info` (so the main is `file` + `file-info`, a variant is
-    // `icon` + `icon-info`, etc.). Returns the part name for the `file-parts` list.
-    // `contentType` is read from the blob itself, so a `toBlob` format fallback is reflected.
-    const appendPart = (name: string, blob: Blob, width: number, height: number): string => {
-      formData.append(name, blob, name === 'file' ? fileName : `${name}_${fileName}`);
-      formData.append(`${name}-info`, JSON.stringify({
-        contentType: blob.type,
-        width: width || -1,
-        height: height || -1,
-      }));
-      return name;
-    };
-
-    const partNames: string[] = [];
-
-    // The "best" image, always part `file`.
-    partNames.push(appendPart('file', mainBlob, this.croppedImage!.width, this.croppedImage!.height));
-
-    // EXIF of the original, once (not per part).
-    const exifInfo = this.imageInfo().exifInfo;
-    if (exifInfo) {
-      formData.append('metadata', JSON.stringify(exifInfo));
-    }
-
-    // Client-produced scaled variants (e.g. an icon), per `spec.variants`.
-    // No variants => only the best image is sent (unchanged behaviour).
-    const variants = spec.variants ?? [];
-    const mime = `image/${spec.format}`;
-    const quality = (spec.quality ?? 92) / 100;
-    for (const v of variants) {
-      const scaled = await img_helpers.scaleImageBlob(mainBlob, v.scale, mime, quality);
-      partNames.push(appendPart(v.name, scaled.blob, scaled.width, scaled.height));
-    }
-
-    // Ordered CSV of the part field names ("file,icon,...") so the server can
-    // target each part (and its `<name>-info`) without guessing.
-    formData.append('file-parts', partNames.join(','));
+    // The "best" image is the cropper output (part `file`); the variants are scaled from it.
+    // No variants => only the best image is sent. The multipart assembly (each part + its
+    // `<name>-info`, the EXIF `metadata`, and the `file-parts` CSV) is shared with the file
+    // uploaders via buildMultipartUploadFormData.
+    const parts: img_helpers.ScaledImagePart[] = [
+      { name: 'file', blob: mainBlob, width: this.croppedImage!.width, height: this.croppedImage!.height },
+      ...(await img_helpers.scaleImageVariants(mainBlob, spec)),
+    ];
+    const formData = buildMultipartUploadFormData(fileName, parts, this.imageInfo().exifInfo);
 
     this.fileEndpoint.postFile(this.destroyRef, this.url(), formData)
       .then((resp) => {

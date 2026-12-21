@@ -1,0 +1,11 @@
+<h2 mat-dialog-title>
+  <mat-icon class="confirm-dialog-icon" [style.color]="iconColor">{{ icon }}</mat-icon>
+  {{ data.title }}
+</h2>
+<mat-dialog-content>
+  <p>{{ data.message }}</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton [mat-dialog-close]="false">{{ data.cancelText || 'Annulla' }}</button>
+  <button matButton="filled" [color]="confirmColor" [mat-dialog-close]="true">{{ data.confirmText || 'Conferma' }}</button>
+</mat-dialog-actions>

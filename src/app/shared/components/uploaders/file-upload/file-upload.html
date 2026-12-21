@@ -2,7 +2,17 @@
 <div class="app-drop-zone" (appDropZone)="onDrop($event)">
    <p>File Upload</p>
   <p><mat-icon  matTooltip="file upload"  class="material-icons-outlined" fontIcon="file_upload"></mat-icon></p>
+  @if (constraintsHint(); as hint) {
+    <p class="drop-zone-hint">{{ hint }}</p>
+  }
 </div>
+@if (rejectedFiles().length > 0) {
+  <div class="rejected" role="alert">
+    @for (r of rejectedFiles(); track r.file.name) {
+      <p class="rejected-item">{{ r.file.name }} — {{ r.reason }}</p>
+    }
+  </div>
+}
 <div class="progress-canvas">
   @for ( file of droppedFiles(); track $index) {
   <div>

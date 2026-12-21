@@ -48,6 +48,7 @@ export class CardDetailPageComponent {
       icon: 'collections', label: 'Galleria', command: 'gallery', status: 'active',
       subActions: [
         { icon: 'upload', label: 'Upload', command: 'upload', status: 'active' },
+        { icon: 'delete_sweep', label: 'Elimina tutto', command: 'delete-all-gallery', status: 'active' },
       ],
     },
   ];

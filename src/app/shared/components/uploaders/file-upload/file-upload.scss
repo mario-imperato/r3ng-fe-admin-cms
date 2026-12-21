@@ -28,6 +28,21 @@
      &.drop-zone-active {
        border-color: #aaa;
      }
+
+     .drop-zone-hint {
+       font-size: 12px;
+       color: #999;
+     }
+   }
+
+   .rejected {
+     margin: 8px 0;
+
+     .rejected-item {
+       margin: 2px 0;
+       font-size: 13px;
+       color: var(--mat-sys-error);
+     }
    }
 
    .progress-canvas {

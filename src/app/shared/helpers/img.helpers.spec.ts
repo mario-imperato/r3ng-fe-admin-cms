@@ -9,6 +9,7 @@ import {
   IMAGE_CATEGORIES,
   ladderWidthsForSource,
   sourceWidthWarning,
+  fitScale,
 } from './img.helpers';
 
 /** Minimal FileInfo factory — only the fields the selector reads. */
@@ -146,6 +147,50 @@ describe('IMAGE_CATEGORIES', () => {
     expect(sourceWidthWarning('hero', 1000)).toContain('1920');
     expect(sourceWidthWarning('content', 1200)).toBeNull();
     expect(sourceWidthWarning('content', 800)).toContain('1200');
+  });
+
+  it('encodes the gallery category: square 1600 box, ladder 1600 / 800 / 400 (no-crop)', () => {
+    const gallery = IMAGE_CATEGORIES.gallery;
+    expect(gallery.role).toBe('gallery');
+    expect(gallery.maxWidth).toBe(1600);
+    expect(gallery.maxHeight).toBe(1600); // square box: caps the longest side for any orientation
+    expect(gallery.format).toBe('webp');
+    expect(gallery.onlyScaleDown).toBe(true);
+    expect(ladderWidthsForSource('gallery', 4000)).toEqual([1600, 800, 400]);
+  });
+});
+
+describe('fitScale', () => {
+  const gallery = IMAGE_CATEGORIES.gallery; // square 1600 x 1600 box
+
+  it('scales a large landscape down by the width-binding ratio', () => {
+    // 4000x3000 into 1600 square -> width binds: 1600/4000 = 0.4 -> 1600x1200
+    expect(fitScale(4000, 3000, gallery)).toBeCloseTo(0.4, 5);
+    expect(Math.round(4000 * fitScale(4000, 3000, gallery))).toBe(1600);
+    expect(Math.round(3000 * fitScale(4000, 3000, gallery))).toBe(1200);
+  });
+
+  it('scales a large portrait down by the height-binding ratio', () => {
+    // 3000x4000 into 1600 square -> height binds: 1600/4000 = 0.4 -> 1200x1600
+    expect(fitScale(3000, 4000, gallery)).toBeCloseTo(0.4, 5);
+    expect(Math.round(3000 * fitScale(3000, 4000, gallery))).toBe(1200);
+    expect(Math.round(4000 * fitScale(3000, 4000, gallery))).toBe(1600);
+  });
+
+  it('never upscales a source smaller than the box (factor capped at 1)', () => {
+    expect(fitScale(800, 600, gallery)).toBe(1);
+    expect(fitScale(1600, 1600, gallery)).toBe(1); // exactly the box
+  });
+
+  it('honours a non-square box (content is 1440 x 960)', () => {
+    const content = IMAGE_CATEGORIES.content;
+    // 3000x3000 square source -> height binds at 960: 960/3000 = 0.32
+    expect(fitScale(3000, 3000, content)).toBeCloseTo(0.32, 5);
+  });
+
+  it('returns 1 for non-positive dimensions (degenerate input)', () => {
+    expect(fitScale(0, 0, gallery)).toBe(1);
+    expect(fitScale(-10, 500, gallery)).toBe(1);
   });
 });
 

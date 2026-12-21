@@ -1,21 +1,26 @@
-import {Component, DestroyRef, inject, input, output, signal, Signal, ChangeDetectionStrategy} from '@angular/core';
+import {Component, DestroyRef, computed, inject, input, output, signal, Signal, ChangeDetectionStrategy} from '@angular/core';
 import {DropZone} from '../../../directives/dd/drop-zone'
 import {MatIcon} from '@angular/material/icon';
 import {MatTooltip} from '@angular/material/tooltip';
 import * as string_helpers from '../../../../shared/helpers/string.helpers';
 import * as app_globals from '../../../../app.globals';
-import {
-  HttpClient,
-  HttpDownloadProgressEvent,
-  HttpErrorResponse,
-  HttpEvent,
-  HttpEventType,
-  HttpHeaderResponse, HttpResponse, HttpUploadProgressEvent
-} from '@angular/common/http';
+import {HttpErrorResponse} from '@angular/common/http';
 import {LoaderService} from '../../../loader/services/loader.service';
 import {MatButton} from '@angular/material/button';
 import * as image_helpers from '../../../../shared/helpers/img.helpers'
 import {UploadResponse} from '../upload-response';
+import {UploadEndpoint} from '../upload.endpoint';
+import {buildFileUploadFormData} from '../upload-form.helpers';
+import {
+  FileUploadConstraints,
+  RejectedFile,
+  constraintsHintText,
+  rejectionReason,
+} from '../upload-constraints.helpers';
+
+// Re-exported so existing consumers can keep importing these from the component. The canonical
+// home is ../upload-constraints.helpers (shared with the other uploader components).
+export type { FileUploadConstraints, RejectedFile } from '../upload-constraints.helpers';
 
 class ProgressInfo {
   value : number = 0
@@ -38,8 +43,23 @@ class ProgressInfo {
 export class FileUpload {
 
   url = input.required<string>()
+  // Optional size / type limits applied on drop. Defaults to {} => every file accepted.
+  constraints = input<FileUploadConstraints>({})
+  // Optional image-scaling spec. When set and a dropped file is an image, it is fitted within the
+  // spec's box (aspect ratio preserved, no crop) and uploaded with its variants; null => upload
+  // the original bytes unchanged. Non-image files always upload unchanged.
+  spec = input<image_helpers.ImageSpec | null>(null)
   // Emitted with the server's UploadResponse for each file that finishes uploading.
   uploaded = output<UploadResponse>()
+  // Emitted (once per drop) with the files rejected by `constraints`, if any.
+  rejected = output<RejectedFile[]>()
+
+  // Files rejected on the most recent drop, shown inline so the user sees why. Replaced on
+  // each drop (so a clean drop clears stale messages).
+  rejectedFiles = signal<RejectedFile[]>([])
+
+  // One-line summary of the active constraints for the drop-zone hint ('' when unconstrained).
+  constraintsHint = computed<string>(() => constraintsHintText(this.constraints()))
 
   droppedFiles = signal<File[]>([])
   uploadProgress = signal(new Map<string, ProgressInfo>());
@@ -102,18 +122,58 @@ export class FileUpload {
   }
 
   onDrop(files : File[]) {
+    // Enforce the configured constraints first: accepted files continue through the existing
+    // read/queue flow; rejected files are reported (inline + via the `rejected` output) and
+    // never queued. With no constraints configured, rejectionReason() is null for all, so
+    // `accepted` === `files` and behaviour is unchanged.
+    const rejections : RejectedFile[] = []
+    let accepted : File[] = []
+    for (const file of files) {
+      const reason = rejectionReason(this.constraints(), file)
+      if (reason) {
+        rejections.push({ file, reason })
+      } else {
+        accepted.push(file)
+      }
+    }
+
+    // Enforce the max-file count across what is already queued + this drop. A per-file check
+    // can't do this (it has no count/order), so it runs here. Duplicates of files already
+    // queued are dropped first (the queue loop skips them anyway) so they don't consume a slot.
+    // maxFiles <= 0 => unlimited.
+    const maxFiles = this.constraints().maxFiles ?? 0
+    if (maxFiles > 0) {
+      const queuedNames = new Set(this.droppedFiles().map((f) => f.name))
+      accepted = accepted.filter((f) => !queuedNames.has(f.name))
+      const remaining = Math.max(0, maxFiles - this.droppedFiles().length)
+      if (accepted.length > remaining) {
+        const overflow = accepted.slice(remaining)
+        accepted = accepted.slice(0, remaining)
+        const reason =
+          maxFiles === 1 ? 'è consentito un solo file' : `numero massimo di file consentiti: ${maxFiles}`
+        for (const file of overflow) {
+          rejections.push({ file, reason })
+        }
+      }
+    }
+
+    this.rejectedFiles.set(rejections)
+    if (rejections.length > 0) {
+      this.rejected.emit(rejections)
+    }
+
     let result : File[] = []
     let dones : number = 0
 
     const progressInterval = setInterval(() => {
-         if (dones == files.length) {
+         if (dones == accepted.length) {
            clearInterval(progressInterval);
            console.log("result", result)
            this.droppedFiles.update((files : File[]) => { result.push(...files); return new Array(...result)} )
          }
         }, 100);
 
-    for (const file of files) {
+    for (const file of accepted) {
 
       let alreadyThere = false
       for (const droppedFile of this.droppedFiles()) {
@@ -200,7 +260,7 @@ export class FileUpload {
   loadingService = inject(LoaderService)
 
   urlSiteInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage)
-  httpClient = inject(HttpClient)
+  uploadEndpoint = inject(UploadEndpoint)
 
   uploadFile(fileNumber : number): void {
     if (this.droppedFiles().length <= fileNumber) {
@@ -233,77 +293,39 @@ export class FileUpload {
 
   doUpload(fileNumber : number, fn : string, blob: Blob): void {
     const semLogContext = "file-upload::do-upload"
-    const info = this.fileInfos.get(fn)
-    const formData = new FormData();
-    // Align with the postByCategory server machinery (same shape image-crop-upload sends):
-    // the `file` part + its `file-info`, and a `file-parts` CSV naming the parts.
-    formData.append('file', blob, fn);
-    formData.append('file-info', JSON.stringify({
-      contentType: info?.contentType || blob.type || 'application/octet-stream',
-      width: Math.round(info?.width ?? 0) || -1,
-      height: Math.round(info?.height ?? 0) || -1,
-    }))
-    formData.append('file-parts', 'file')
-
-    const headers = { accept: 'application/json' };
-
     this.loadingService.setDisabled(true)
-    // this.post(NullStoreRequestStateUpdater, this.destroyRef, formData)
-    this.httpClient
-      .post<UploadResponse>(this.url(), formData, {
-        responseType: 'json',
-        withCredentials: true,
-        headers: headers,
-        reportProgress: true,
-        observe: 'events',
-      })
+    // Build the body (scaling the image into main + variants when a spec is set and the file is an
+    // image; otherwise the original bytes as one part), then POST it. The POST + progress plumbing
+    // lives in UploadEndpoint (shared with image-crop-upload); this component only translates its
+    // events into the per-file progress map and the `uploaded` output.
+    buildFileUploadFormData(this.droppedFiles()[fileNumber], blob, this.fileInfos.get(fn), this.spec())
+      .then((formData) => this.uploadEndpoint
+      .postFileWithProgress(this.destroyRef, this.url(), formData)
       .subscribe({
         next: (evt) => {
-          switch (evt.type) {
-            case HttpEventType.UploadProgress:
-              const evtUploadProgress = evt as HttpUploadProgressEvent;
-              console.log("uploadProgress",evtUploadProgress)
-              if (evtUploadProgress.total) {
-                this.setProgress(fn, Math.round((100 * evtUploadProgress.loaded) / evtUploadProgress.total), false,"");
-              }
-              break;
-            case HttpEventType.Response:
-              console.log('Upload complete:', evt);
-              this.setProgress(fn,  100, false, "") // Ensure progress reaches 100%
-              this.uploaded.emit((evt as HttpResponse<UploadResponse>).body!)
-              setTimeout(() => {
-                this.isUploading = false; // Stop the progress indicator after a delay
-                // this.uploadProgress = 0; // Reset for the next upload
-              }, 1000); // Optional delay for smoother UX
-              break;
-            case HttpEventType.ResponseHeader:
-              const evtHeaderResponse = evt as HttpHeaderResponse
-              console.log('header response:', evtHeaderResponse.status, evtHeaderResponse);
-              break;
-            case HttpEventType.DownloadProgress:
-              const evtDownloadProgress = evt as HttpDownloadProgressEvent
-              console.log('download progress:', evtDownloadProgress);
-              break;
-            default:
-              console.log('default branch:', evt);
+          if (evt.kind === 'progress') {
+            this.setProgress(fn, evt.percent, false, "")
+          } else {
+            this.setProgress(fn, 100, false, "") // Ensure progress reaches 100%
+            this.uploaded.emit(evt.response)
+            setTimeout(() => {
+              this.isUploading = false; // Stop the progress indicator after a delay
+            }, 1000); // Optional delay for smoother UX
           }
         },
-        error: (err) => {
-          const evtError = err as HttpErrorResponse;
-          console.log("error response: ", evtError.status, evtError.error);
-          this.setProgress(fn,  100, true, evtError.error)
+        error: (err: HttpErrorResponse) => {
+          console.log(semLogContext, "error response: ", err.status, err.error);
+          this.setProgress(fn, 100, true, err.error)
           setTimeout(() => {
             this.isUploading = false; // Stop the progress indicator after a delay
-            // this.uploadProgress = 0; // Reset for the next upload
           }, 1000); // Optional delay for smoother UX
           this.loadingService.setDisabled(false)
         },
         complete: () => {
-          console.log("---", "complete")
           this.loadingService.setDisabled(false)
           this.uploadFile(fileNumber+1)
         }
-      });
+      }));
   }
 
 }

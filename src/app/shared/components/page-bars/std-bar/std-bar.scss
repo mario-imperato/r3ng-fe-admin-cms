@@ -38,8 +38,10 @@
       padding: 0 8px;
       min-height: 38px;
       align-items: center; // vertically centre the action(s) in the band
+      gap: 10px; // room between actions for the separator (see below)
 
       .action {
+        position: relative; // anchor for the separator pseudo-element
         flex-direction: row; // icon beside label, not stacked
         gap: 6px;
         min-width: 0; // don't force the 90px tab width
@@ -47,10 +49,9 @@
         padding: 5px 10px;
         border-radius: 4px;
 
+        // Experiment: sub-actions show the label only (no icon).
         mat-icon {
-          font-size: 20px;
-          width: 20px;
-          height: 20px;
+          display: none;
         }
 
         .label {
@@ -65,6 +66,20 @@
             background: color-mix(in srgb, var(--app-subheader-accent) 10%, transparent);
           }
         }
+      }
+
+      // Experiment: separate adjacent sub-actions with a pipe. The sub variant drops the
+      // header's border-left divider, so add a thin separator between consecutive actions.
+      // It is positioned absolutely in the inter-action gap (half of the 10px container gap),
+      // OUTSIDE each action's box, so an action's hover highlight does not cover the separator.
+      .action:not(:first-child)::before {
+        content: '|';
+        position: absolute;
+        left: -5px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none; // not part of the button; no hover/click target
+        color: color-mix(in srgb, var(--mat-sys-on-surface) 30%, transparent);
       }
     }
   }
