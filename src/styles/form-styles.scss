@@ -105,9 +105,13 @@
     display: flex;
     flex-direction: column;
     row-gap: 10px;
-    // A touch of space above detaches the group from the field above, while the
-    // tighter row-gap below keeps the label visually bound to its own tiles.
-    margin: 4px 0 12px;
+    // No top margin. A sibling `mat-form-field` in the same grid row starts its
+    // outlined control box at the cell top (Material form fields carry no top
+    // margin), so zeroing it here makes the first tile's top edge line up with
+    // that box top. Keep a bottom margin for vertical rhythm when fields stack
+    // (mobile / single column). This is the general rule for any custom control
+    // wrapper sharing a row with Material form fields: no top offset.
+    margin: 0 0 12px;
 
     .field-radio-group-label {
       font-size: 13px;
@@ -134,8 +138,14 @@
       // (not just the circle + text).
       .mat-internal-form-field {
         width: 100%;
+        // Pin the tile to a Material outline form-field's box height (56px) so a
+        // tile and an input in the same row match in height, not just at the top.
+        // 54px here + the tile's 1px top/bottom borders = 56px total. Vertical
+        // centering now comes from the fixed height, so the old 8px top/bottom
+        // padding (which made the tile ~2px too tall) is dropped.
+        min-height: 54px;
         align-items: center;
-        padding: 8px 14px 8px 2px;
+        padding: 0 14px 0 2px;
         box-sizing: border-box;
       }
 
@@ -152,6 +162,18 @@
     mat-radio-button.mat-mdc-radio-checked {
       border-color: var(--mat-sys-primary);
       background: color-mix(in srgb, var(--mat-sys-primary) 7%, var(--mat-sys-surface));
+    }
+
+    // Validation errors. A raw <mat-error> standing outside a mat-form-field
+    // gets the error colour but NOT the subscript wrapper's metrics (the 0 16px
+    // side padding and small caption type Material applies below a field). We
+    // restore them here so a radio group's error reads like an outline field's
+    // error in the same row: same text start (16px in) and same type scale.
+    // `row-gap: 10px` above already supplies the gap under the tiles.
+    mat-error {
+      padding: 0 16px;
+      font: var(--mat-sys-body-small);
+      color: var(--mat-sys-error);
     }
   }
 

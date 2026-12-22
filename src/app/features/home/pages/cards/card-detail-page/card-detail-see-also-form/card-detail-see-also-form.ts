@@ -1,238 +1,276 @@
+// Angular / framework
+import {
+  Component, DestroyRef, effect, inject, input, linkedSignal, output, signal,
+  TemplateRef, ViewContainerRef, viewChild,
+} from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { MatIcon } from '@angular/material/icon';
+import { MatIconButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
+import { MatTableModule, MatTableDataSource } from '@angular/material/table';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 
-
-import {Component, computed, DestroyRef, EventEmitter, inject, Input, input, OnInit, Output, resource, signal, effect} from '@angular/core';
-import {CommonModule,Location} from '@angular/common';
-
-import {MatButton} from "@angular/material/button";
-
-import {HttpClient, HttpErrorResponse} from "@angular/common/http";
-import {ApiMessageComponent} from "../../../../../../shared/components/api-message/api-message.component";
-import {Card,CardEndpointConfig} from "../../../../../../store/cms/card";
-
-import * as dictionary from "./card-detail-see-also-form.dictionary";
-
-import * as app_globals from "../../../../../../app.globals";
-import * as string_helpers from "../../../../../../shared/helpers/string.helpers";
-import * as form_helpers from "../../../../../../shared/helpers/form.helpers";
-
-import * as form_definition from "./card-detail-see-also-form.model";
-// import { SubBarCommand } from "../../../../../../shared/components/page-bars/page-bar-action";
-import {FieldTree, FormField, FieldState, form, WithFieldTree, ValidationError} from "@angular/forms/signals";
-
-// @tpm-schematics:start-region("import-section-region")
-/* TODO: organize imports. Extra imports go here.
-import {CacheKVPService} from "../../../../../../store/system/key-value-cache";
-import * as key_value_store from "../../../../../../store/system/key-value";
-*/
-import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
-import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
-import {MatRadioButton, MatRadioGroup} from "@angular/material/radio";
-import { MatOption, MatSelect } from '@angular/material/select';
-// @tpm-schematics:end-region("import-section-region")
+// App-internal
+import { Card, CardEndpointConfig } from '../../../../../../store/cms/card';
+import { CardEndpoint } from '../../../../../../store/cms/card.endpoint';
+import { FileRef } from '../../../../../../store/commons/file-ref';
+import { SubBarCommand } from '../../../../../../shared/components/page-bars/page-bar-action';
+import { PickerPanel } from '../../../../../../shared/components/picker-panel/picker-panel';
+import { OverlayPanelService } from '../../../../../../shared/components/overlay-panel/overlay-panel.service';
+import { OverlayPanelRef } from '../../../../../../shared/components/overlay-panel/overlay-panel-ref';
+import { FileUpload, FileUploadConstraints } from '../../../../../../shared/components/uploaders/file-upload/file-upload';
+import { ConfirmDialog, ConfirmDialogData } from '../../../../../../shared/components/confirm-dialog/confirm-dialog';
+import { IMAGE_CATEGORIES } from '../../../../../../shared/helpers/img.helpers';
+import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
+import * as app_globals from '../../../../../../app.globals';
 
 @Component({
   selector: 'app-card-detail-see-also-form',
-  standalone: true,
-  imports: [
-    CommonModule,
-    ApiMessageComponent,
-    MatButton,
-
-    // @tpm-schematics:start-region("component-import-section-region")
-    // TODO: Uncomment and add
-    FormField,
-    MatFormField,
-    MatLabel,
-    MatError,
-    MatInput,
-    MatRadioGroup,
-    MatRadioButton,
-    MatSelect,
-    MatOption,
-    // @tpm-schematics:end-region("component-import-section-region")
-  ],
+  imports: [PickerPanel, FileUpload, MatIcon, MatIconButton, MatTooltip, CdkTrapFocus, MatTableModule, MatPaginatorModule],
   templateUrl: './card-detail-see-also-form.html',
-  styleUrls: ['./card-detail-see-also-form.scss'],
+  styleUrl: './card-detail-see-also-form.scss',
 })
-export class CardDetailSeeAlsoForm implements OnInit {
-  // @tpm-schematics:start-region("class-body-head-section-region")
-  // @tpm-schematics:end-region("class-body-head-section-region")
-
-  public componentAppStatus: {
-    status: 'success' | 'error' | 'none' | 'warn';
-    description: string;
-  } = { status: 'none', description: '' };
-
-  baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
-  #location = inject(Location);
-  // kvCache = inject(CacheKVPService)
-  private destroyRef = inject(DestroyRef);
-
-  protected readonly cardDetailSeeAlsoFormModel =
-    signal<form_definition.CardDetailSeeAlsoFormFormData>(
-      form_definition.CardDetailSeeAlsoFormFormDataInitialState,
-    );
-  protected readonly cardDetailSeeAlsoForm = form(
-    this.cardDetailSeeAlsoFormModel,
-    form_definition.CardDetailSeeAlsoFormFormSchema,
-  );
+export class CardDetailSeeAlsoForm {
+  // The card to edit, passed by card-detail-page (same pattern as the sibling forms).
   entity = input.required<Card>();
-  @Output() entityModified = new EventEmitter<boolean>();
+  // Emitted on a successful save so card-detail-page reloads the card.
+  entityModified = output<boolean>();
+  // Sub-bar command relayed from the page. Each distinct `seq` is a fresh click.
+  command = input<SubBarCommand | null>(null);
 
-  // If this form is shown in a detail page with a secondary action bar (sub-bar), the page relays
-  // each sub-bar click here. To use it: uncomment this input and the effect in the constructor,
-  // add `effect` to the @angular/core import, and import SubBarCommand (see import region).
-  // Child forms have no sub-bar, so they don't need this.
-  // command = input<SubBarCommand | null>(null);
+  urlSiteInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
 
-  // pwdCrossValidationMatcher = new FormValidatorsHelpers.CrossFieldErrorStateMatcher('passwordMismatch')
+  // The upload surface, declared in the template but rendered only when attached to the overlay.
+  private readonly uploadPanel = viewChild.required<TemplateRef<unknown>>('uploadPanel');
+
+  private readonly cardEndpoint = inject(CardEndpoint);
+  private readonly dialog = inject(MatDialog);
+  private readonly overlayPanel = inject(OverlayPanelService);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly destroyRef = inject(DestroyRef);
+  // Handle to the open upload panel, or undefined when closed.
+  private panelRef?: OverlayPanelRef;
+
+  // mat-table data source + client-side paginator. Galleries can be large.
+  protected readonly dataSource = new MatTableDataSource<FileRef>([]);
+  protected readonly displayedColumns = ['num', 'caption', 'ct', 'dim', 'variants', 'fileSetId', 'actions'];
+  private readonly paginator = viewChild(MatPaginator);
 
   constructor() {
-    // @tpm-schematics:start-region("constructor-region")
-    // Sub-bar relay (pairs with the `command` input above): react to the page's secondary
-    // action-bar clicks without re-creating the form.
-    // effect(() => {
-    //   const c = this.command();
-    //   if (c?.cmd === 'your-command') { /* e.g. open an overlay, switch a view */ }
-    // });
-    // @tpm-schematics:end-region("constructor-region")
-  }
-
-  ngOnInit(): void {
-    // @tpm-schematics:start-region("ng-on-init-section-region")
-    const formBean = this.entity();
-    this.initForm(formBean);
-    // @tpm-schematics:end-region("ng-on-init-section-region")
-  }
-  // @tpm-schematics:start-region("init-form-region")
-  initForm(bean: Card) {
-    /*
-    this.cardDetailSeeAlsoForm.caption().value.set(bean.caption || "")
-    this.cardDetailSeeAlsoForm.mode().value.set(bean.mode || "")
-    this.cardDetailSeeAlsoForm.url().value.set(bean.url || "")
-    this.cardDetailSeeAlsoForm.page_bid().value.set(bean.page_bid || "")
-     */
-  }
-  // @tpm-schematics:end-region("init-form-region")
-
-  // @tpm-schematics:start-region("class-body-middle-section-region")
-  // @tpm-schematics:end-region("class-body-middle-section-region")
-
-  /*
-   * field methods ----------------------------------------------------------
-   */
-  // @tpm-schematics:start-region("form-field-caption-region")
-  // @tpm-schematics:end-region("form-field-caption-region")
-
-  // @tpm-schematics:start-region("form-field-mode-region")
-  onModeChange(evt: any) {
-    console.log('on change', JSON.stringify(evt.value));
-    // TODO: onModeChange
-  }
-  // @tpm-schematics:end-region("form-field-mode-region")
-
-  // @tpm-schematics:start-region("form-field-url-region")
-  // @tpm-schematics:end-region("form-field-url-region")
-
-  // @tpm-schematics:start-region("form-field-page-bid-region")
-  // @tpm-schematics:end-region("form-field-page-bid-region")
-
-  /*
-   * form methods ----------------------------------------------------------
-   */
-
-  onSubmitAction(evt: any): void {
-    evt.preventDefault();
-    this.doSubmit();
-  }
-
-  onClearAction(): void {
-    this.onResetAction();
-  }
-
-  onResetAction(): void {
-    this.cardDetailSeeAlsoFormModel.set(form_definition.CardDetailSeeAlsoFormFormDataInitialState);
-    this.cardDetailSeeAlsoForm().reset(form_definition.CardDetailSeeAlsoFormFormDataInitialState);
-  }
-
-  private http = inject(HttpClient);
-
-  doSubmit(): void {
-    const semLogContext = 'card-detail-see-also-form::do-submit';
-    const jf = JSON.stringify(this.cardDetailSeeAlsoForm().value());
-    console.log(semLogContext, jf);
-
-    // @tpm-schematics:start-region("form-section-do-submit-region")
-    /* Sample Snippet
-    const u = string_helpers.format(
-            CardEndpointConfig.post,
-            this.baseHrefInfo.domain, this.baseHrefInfo.site, this.baseHrefInfo.siteScope, this.baseHrefInfo.language, // this.entity()._id, ...
-    );
-
-    form_helpers.submitForm(
-        this.http,
-        "POST",
-        u,
-        this.cardDetailSeeAlsoForm,
-        {
-          onResponse: (response: form_helpers.FormResponse, f?:FieldTree<form_definition.CardDetailSeeAlsoFormFormData>) : WithFieldTree<ValidationError>[] | undefined => {
-            if (response.status == 200) {
-              this.componentAppStatus.status = 'success';
-              this.componentAppStatus.description = dictionary.GetMessageFor(200)
-              this.onResetAction()
-              this.entityModified.emit(true)
-            } else {
-              this.componentAppStatus.status = 'none';
-              return form_definition.mapFieldErrors2FieldTree(response,f)
-            }
-
-            return undefined
-          },
-          onHttpError: (error: HttpErrorResponse) : void => {
-            this.componentAppStatus.status = 'error';
-            this.componentAppStatus.description = dictionary.GetMessageFor(error.status)
-          },
-
-        },
-        this.destroyRef)
-
-    */
-    // @tpm-schematics:end-region("form-section-do-submit-region")
-  }
-
-  /*
-   * Convenience methods ----------------------------------------------------------
-   */
-
-  selectStaticLUT(ctrlName: string): form_definition.FieldDefinitionSelectOption[] {
-    for (var fdef of form_definition.CardDetailSeeAlsoFormFieldOptions) {
-      if (fdef.field == ctrlName) {
-        return fdef.selectOptions || [];
+    // React to sub-bar commands from the page's secondary action bar.
+    effect(() => {
+      const c = this.command();
+      if (c?.cmd === 'upload') {
+        this.openUpload();
+      } else if (c?.cmd === 'delete-all-gallery') {
+        this.askDeleteAll();
       }
+    });
+    // Keep the table's data source in sync with the gallery signal.
+    effect(() => {
+      this.dataSource.data = this.galleryItems();
+    });
+    // Wire the paginator once the view provides it (the table lives behind an @if).
+    effect(() => {
+      this.dataSource.paginator = this.paginator() ?? null;
+    });
+    // Disposal if the form is destroyed while the panel is open is handled by the overlay
+    // panel service (see openUpload's `destroyRef` option), so no manual onDestroy here.
+  }
+
+  // The gallery rows: the card's gallery entries with role 'primary' only. Seeded from the
+  // card input and re-seeded whenever the card reloads, while still allowing optimistic
+  // local edits (e.g. the delete stub and the upload append).
+  protected readonly galleryItems = linkedSignal<FileRef[]>(
+    () => (this.entity().gallery ?? []).filter((f) => f.role === 'primary'),
+  );
+
+  // The gallery item currently shown in the read-only preview panel, or null when closed.
+  // The image is created only while a preview is open, so pictures are fetched on demand.
+  protected readonly previewItem = signal<FileRef | null>(null);
+
+  // file_set_id of the item awaiting delete confirmation (inline Confirm/Cancel), or null.
+  // Keyed by id, not row index, so it survives pagination/ordering.
+  protected readonly pendingDeleteId = signal<string | null>(null);
+
+  // file_set_id of the item whose DELETE request is in flight, or null. Guards against a
+  // double-click on Confirm and drives the disabled/busy state of the confirm button.
+  protected readonly deletingId = signal<string | null>(null);
+
+  // Set when a delete request fails, so the table can show an inline error; cleared when a
+  // new delete is started or asked for. Shared by single-item and delete-all.
+  protected readonly deleteError = signal<string | null>(null);
+
+  // True while the "delete all" request is in flight (after the confirm dialog is accepted).
+  protected readonly deletingAll = signal<boolean>(false);
+
+  // Constraints for the gallery upload surface: images only, with a generous per-file cap.
+  // Tune here if the gallery should accept other types or a different size.
+  protected readonly uploadConstraints: FileUploadConstraints = {
+    accept: ['image/*'],
+    maxFileSize: 5 * 1024 * 1024, // 20 MB
+    maxFiles: 10,
+  };
+
+  // Scaling spec for gallery uploads: fit the whole image into a 1600 square box (no crop,
+  // aspect ratio preserved) and produce the 800/400 variants. See IMAGE_CATEGORIES.gallery.
+  protected readonly uploadSpec = IMAGE_CATEGORIES.gallery;
+
+  // Stable identity for the table + the displayed row number ("#"), from file_set_id.
+  protected readonly trackByFileSetId = (_: number, item: FileRef): string => item.file_set_id;
+
+  protected rowNumber(item: FileRef): number {
+    return this.galleryItems().findIndex((i) => i.file_set_id === item.file_set_id) + 1;
+  }
+
+  protected openPreview(item: FileRef): void {
+    this.previewItem.set(item);
+  }
+
+  protected closePreview(): void {
+    this.previewItem.set(null);
+  }
+
+  // Subtitle for the preview panel: content type + source dimensions.
+  protected previewSummary(item: FileRef): string {
+    return [item.ct, item.wd && item.ht ? `${item.wd}×${item.ht}` : null]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  protected isPendingDelete(item: FileRef): boolean {
+    return this.pendingDeleteId() === item.file_set_id;
+  }
+
+  protected isDeleting(item: FileRef): boolean {
+    return this.deletingId() === item.file_set_id;
+  }
+
+  protected askDelete(item: FileRef): void {
+    this.deleteError.set(null);
+    this.pendingDeleteId.set(item.file_set_id);
+  }
+
+  protected cancelDelete(): void {
+    this.pendingDeleteId.set(null);
+  }
+
+  // Persist the deletion via DELETE .../gallery-picture/{file_set_id}. On success remove the
+  // row from the local view. We deliberately do NOT reload the card (same reasoning as
+  // onUploaded): a reload re-seeds galleryItems from entity().gallery and would wipe any
+  // uploads appended in this session that the backend has not yet linked into the gallery.
+  protected confirmDelete(item: FileRef): void {
+    if (this.deletingId()) {
+      return; // a delete is already in flight; ignore the repeated click
     }
-
-    return [];
+    this.deleteError.set(null);
+    this.deletingId.set(item.file_set_id);
+    this.cardEndpoint
+      .deleteGalleryPicture(this.destroyRef, this.entity()._bid, item.file_set_id)
+      .then(() => {
+        this.galleryItems.update((items) =>
+          items.filter((i) => i.file_set_id !== item.file_set_id),
+        );
+        // If the removed item was being previewed, close the panel.
+        if (this.previewItem()?.file_set_id === item.file_set_id) {
+          this.previewItem.set(null);
+        }
+        this.pendingDeleteId.set(null);
+        this.deletingId.set(null);
+      })
+      .catch((error: HttpErrorResponse) => {
+        console.error('card-detail-gallery-form::confirm-delete', error);
+        // Keep the row and the inline Confirm/Cancel so the user can retry, and surface why.
+        this.deletingId.set(null);
+        this.deleteError.set("Eliminazione non riuscita. Riprova.");
+      });
   }
 
-  /*
-selectKVLUT(pkgName :string) : key_value_store.KeyValue[] {
-  const kvp = this.kvCache.getPackage(pkgName)
-  if (kvp) {
-    return kvp.properties
+  // Ask to delete the whole gallery (from the sub-bar 'delete-all-gallery' command): open a modal
+  // confirm dialog, and only delete if the user accepts. No-op when the gallery is already empty or
+  // a delete is already running.
+  protected askDeleteAll(): void {
+    if (this.galleryItems().length === 0 || this.deletingAll()) {
+      return;
+    }
+    this.deleteError.set(null);
+    const ref = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+      data: {
+        title: 'Elimina tutto',
+        message: 'Eliminare tutte le immagini della galleria? L’operazione non è reversibile.',
+        confirmText: 'Elimina tutto',
+        cancelText: 'Annulla',
+      },
+    });
+    ref.afterClosed().subscribe((confirmed) => {
+      if (confirmed) {
+        this.performDeleteAll();
+      }
+    });
   }
 
-  return []
-}
-*/
-
-  protected formError(fieldState: FieldState<string, string>): string[] {
-    return form_helpers.formError(fieldState);
+  // Persist the bulk deletion via DELETE .../gallery-picture (no file_set_id). On success clear
+  // the local view. Same no-reload reasoning as confirmDelete/onUploaded.
+  private performDeleteAll(): void {
+    this.deletingAll.set(true);
+    this.cardEndpoint
+      .deleteAllGalleryPictures(this.destroyRef, this.entity()._bid)
+      .then(() => {
+        this.galleryItems.set([]);
+        this.previewItem.set(null);
+        this.pendingDeleteId.set(null);
+        this.deletingAll.set(false);
+      })
+      .catch((error: HttpErrorResponse) => {
+        console.error('card-detail-gallery-form::delete-all', error);
+        this.deletingAll.set(false);
+        this.deleteError.set('Eliminazione della galleria non riuscita. Riprova.');
+      });
   }
 
-  protected formDateError(fieldState: FieldState<Date, string>): string[] {
-    return form_helpers.formDateError(fieldState);
+  // Open the upload surface as a full-window overlay panel. The overlay mechanics (create,
+  // Escape handling, scroll-block, destroy cleanup, portal attach) live in OverlayPanelService;
+  // the full-window defaults match what this form needs, so only the destroyRef is passed.
+  protected openUpload(): void {
+    if (this.panelRef?.open()) {
+      return; // already open
+    }
+    this.pendingDeleteId.set(null);
+    this.previewItem.set(null); // close any open preview so closing upload returns to the table
+    this.panelRef = this.overlayPanel.open(this.uploadPanel(), this.viewContainerRef, {
+      destroyRef: this.destroyRef,
+    });
   }
 
-  // @tpm-schematics:start-region("class-body-tail-section-region")
-  // @tpm-schematics:end-region("class-body-tail-section-region")
+  // Each file that finishes uploading emits its server FileRef (the authoritative record);
+  // append it so the table shows the new item. We deliberately do NOT reload the card on
+  // close: the reload re-seeds galleryItems from entity().gallery, which would wipe these
+  // appends whenever the backend hasn't (yet) linked the upload into the card's gallery array.
+  protected onUploaded(fileRef: FileRef): void {
+    // Enforce the same 'primary'-role filter the table uses (the server returns primary,
+    // but keep the append consistent with the source filter).
+    if (!fileRef || fileRef.role !== 'primary') {
+      return;
+    }
+    this.galleryItems.update((items) => [...items, fileRef]);
+  }
+
+  protected closeUpload(): void {
+    this.panelRef?.close();
+    this.panelRef = undefined;
+  }
+
+  // Upload target: the card gallery-picture route (POST .../cards/{bid}/gallery-picture).
+  protected galleryUploadUrl(): string {
+    return string_helpers.format(
+      CardEndpointConfig.postGalleryPicture,
+      this.urlSiteInfo.domain,
+      this.urlSiteInfo.site,
+      this.urlSiteInfo.siteScope,
+      this.urlSiteInfo.language,
+      this.entity()._bid,
+    );
+  }
 }

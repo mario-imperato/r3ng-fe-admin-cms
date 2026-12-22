@@ -36,7 +36,7 @@ forms:
         field-type: text
         name: url
         place-holder: URL
-        col-span: 1
+        col-span: 2
         validators:
           - id: required
           - id: max-length

@@ -16,6 +16,7 @@ import {
 } from './card-detail-gallery-form/card-detail-gallery-form.component';
 import { CardDetailSeeAlsoForm } from './card-detail-see-also-form/card-detail-see-also-form';
 
+
 // @tpm-schematics:start-region("item-detail-page-component-file-imports")
 // @tpm-schematics:end-region("item-detail-page-component-file-imports")
 
@@ -61,7 +62,20 @@ export class CardDetailPageComponent {
         },
       ],
     },
-    { icon: 'link', label: 'See Also', command: 'see-also', status: 'active' },
+    {
+      icon: 'link',
+      label: 'See Also',
+      command: 'see-also',
+      status: 'active',
+      subActions: [
+        {
+          icon: 'new_item',
+          label: 'Nuovo Link',
+          command: 'new-link',
+          status: 'active',
+        },
+      ],
+    },
   ];
 
   appBarActions = computed((): PageBarAction[] => {
