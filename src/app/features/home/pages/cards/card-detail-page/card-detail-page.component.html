@@ -30,6 +30,13 @@
           <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
         </div>
       }
+
+      @if (formDisplayed() == "see-also") {
+        <div>
+          <div class="title">See Also</div>
+          <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
+        </div>
+      }
        <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
 
     </div>
@@ -59,6 +66,10 @@
 
     @if (formDisplayed() == "gallery") {
     <app-card-detail-gallery-form [entity]="entity.value()" [command]="subCommand()" (entityModified)="entityModified($event)"></app-card-detail-gallery-form>
+    }
+
+    @if (formDisplayed() == "see-also") {
+      <app-card-detail-see-also-form [entity]="entity.value()"  (entityModified)="entityModified($event)"></app-card-detail-see-also-form>
     }
   }
 

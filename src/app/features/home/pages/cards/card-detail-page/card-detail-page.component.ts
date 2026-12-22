@@ -14,6 +14,7 @@ import {
 import {
   CardDetailGalleryFormComponent
 } from './card-detail-gallery-form/card-detail-gallery-form.component';
+import { CardDetailSeeAlsoForm } from './card-detail-see-also-form/card-detail-see-also-form';
 
 // @tpm-schematics:start-region("item-detail-page-component-file-imports")
 // @tpm-schematics:end-region("item-detail-page-component-file-imports")
@@ -26,6 +27,7 @@ import {
     CardDetailTextContentFormComponent,
     CardDetailPictureFormComponent,
     CardDetailGalleryFormComponent,
+    CardDetailSeeAlsoForm,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
   ],
@@ -45,12 +47,21 @@ export class CardDetailPageComponent {
     { icon: 'article_outline', label: 'Testo', command: 'text-content', status: 'active' },
     { icon: 'image_outline', label: 'Immagine', command: 'picture', status: 'active' },
     {
-      icon: 'collections', label: 'Galleria', command: 'gallery', status: 'active',
+      icon: 'collections',
+      label: 'Galleria',
+      command: 'gallery',
+      status: 'active',
       subActions: [
         { icon: 'upload', label: 'Upload', command: 'upload', status: 'active' },
-        { icon: 'delete_sweep', label: 'Elimina tutto', command: 'delete-all-gallery', status: 'active' },
+        {
+          icon: 'delete_sweep',
+          label: 'Elimina tutto',
+          command: 'delete-all-gallery',
+          status: 'active',
+        },
       ],
     },
+    { icon: 'link', label: 'See Also', command: 'see-also', status: 'active' },
   ];
 
   appBarActions = computed((): PageBarAction[] => {

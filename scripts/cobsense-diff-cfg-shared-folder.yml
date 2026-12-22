@@ -13,6 +13,5 @@ excludes:
   - /components/svg-viewer
   - /components/markdown-viewer
   - /components/counter-display
-  - /components/confirm-dialog
   - /components/cobol-source-viewer
   - /components/mermaid-viewer

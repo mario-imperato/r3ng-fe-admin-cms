@@ -1,0 +1,105 @@
+
+
+/* @tpm-schematics:start-region("top-file-region") */
+/* @tpm-schematics:end-region("top-file-region") */
+
+.app-card-detail-see-also-form {
+/* @tpm-schematics:start-region("form-region") */
+/* @tpm-schematics:end-region("form-region") */
+.app-card-detail-see-also-form-layout {
+section {
+   mat-divider {
+     margin-bottom: 10px;
+   }
+}
+
+
+
+
+       .field-re-captcha {
+          margin-bottom: 20px
+      }
+
+      /* .action-bar is styled globally in src/styles/form-styles.scss */
+
+
+        display: grid;
+        grid-template-columns:  1fr  1fr ;
+        column-gap: 10px;
+        row-gap: 12px;
+        grid-template-rows: auto;
+        /* Don't stretch cells to the tallest item in the row: that was inflating
+           the Id field's outline (to match the taller radio group) and breaking
+           row 2's alignment (the datepicker's hint made its field taller than
+           Profilo). Top-aligning keeps each field its natural height. */
+        align-items: start;
+        /* @tpm-schematics:start-region("card-detail-see-also-form-grid-class-name-region") */
+        /* @tpm-schematics:end-region("card-detail-see-also-form-grid-class-name-region") */
+
+
+      
+          .col1-span1 {
+               grid-column-start: 1;
+               grid-column-end: 2;
+          }
+      
+          .col1-span2 {
+               grid-column-start: 1;
+               grid-column-end: 3;
+          }
+      
+          .col2-span1 {
+               grid-column-start: 2;
+               grid-column-end: 3;
+          }
+      
+
+       @media screen and (max-width: 992px) {
+
+           display: flex;
+           flex-direction: column;
+           column-gap: 10px;
+           /* Re-assert stretch: the grid above uses `align-items: start`, which
+              would otherwise leak here and collapse each field to its natural
+              (narrow) width instead of filling the column. */
+           align-items: stretch;
+       }
+
+}
+}
+
+/*
+.card-detail-see-also-form-checkbox-group {
+  display: flex;
+  // flex-direction: row;
+  align-items: flex-start;
+  flex-flow: row wrap;
+
+  margin-bottom: 22px;
+  border-bottom: 1px solid black;
+  background-color: #f5f5f5;
+}
+
+.card-detail-see-also-form-checkbox-group-checkbox {
+  padding: 8px 10px 8px 0;
+}
+*/
+
+
+/* @tpm-schematics:start-region("bottom-file-region") */
+
+/*
+:host ::ng-deep .mdc-text-field--outlined .mdc-notched-outline__leading {
+     border-color: var(--mat-sys-surface) !important;
+}
+
+:host ::ng-deep .mdc-text-field--outlined  .mdc-notched-outline__notch {
+  border-color: var(--mat-sys-surface) !important;
+}
+
+:host ::ng-deep .mdc-text-field--outlined    .mdc-notched-outline__trailing {
+  border-color: var(--mat-sys-surface) !important;
+}
+*/
+
+/* @tpm-schematics:end-region("bottom-file-region") */

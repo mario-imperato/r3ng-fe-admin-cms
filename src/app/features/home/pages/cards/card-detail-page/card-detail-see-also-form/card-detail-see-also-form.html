@@ -1,0 +1,96 @@
+
+
+<div class="app-card-detail-see-also-form">
+
+<app-api-message [message]="componentAppStatus.description"
+                 [mood]="componentAppStatus.status"></app-api-message>
+
+<!-- @tpm-schematics:start-region("card-detail-see-also-form-component-html-head") -->
+<!-- @tpm-schematics:end-region("card-detail-see-also-form-component-html-head") -->
+<form (submit)="onSubmitAction($event)">
+<div class="app-card-detail-see-also-form-layout">
+    <!-- @tpm-schematics:start-region("card-detail-see-also-form-component-html-bof-layout") -->
+    <!-- @tpm-schematics:end-region("card-detail-see-also-form-component-html-bof-layout") -->
+    <mat-form-field appearance="outline"  class="col1-span1">
+        <mat-label>Titolo</mat-label>
+        <input  matInput [formField]="cardDetailSeeAlsoForm.caption" placeholder="Titolo" />
+        @for (error of formError(cardDetailSeeAlsoForm.caption()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-caption-region") -->
+        <!-- @tpm-schematics:end-region("form-field-caption-region") -->
+
+    </mat-form-field>
+
+    <div class="field-radio-group col2-span1">
+        <mat-radio-group [formField]="cardDetailSeeAlsoForm.mode" aria-labelledby="mode-radio-label"
+                (change)="onModeChange($event)"
+        >
+           <!-- @tpm-schematics:start-region("form-field-mode-options-region") -->
+           @for (lutItem of selectStaticLUT("mode"); track lutItem) {
+              <mat-radio-button [value]="lutItem.value">{{lutItem.text}}</mat-radio-button>
+           }
+           <!-- @tpm-schematics:end-region("form-field-mode-options-region") -->
+
+        </mat-radio-group>
+        @for (error of formError(cardDetailSeeAlsoForm.mode()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+        <!-- @tpm-schematics:start-region("form-field-mode-region") -->
+        <!-- @tpm-schematics:end-region("form-field-mode-region") -->
+
+    </div>
+    <mat-form-field appearance="outline"  class="col1-span1">
+        <mat-label>URL</mat-label>
+        <input  matInput [formField]="cardDetailSeeAlsoForm.url" placeholder="URL" />
+        @for (error of formError(cardDetailSeeAlsoForm.url()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-url-region") -->
+        <!-- @tpm-schematics:end-region("form-field-url-region") -->
+
+    </mat-form-field>
+
+    <mat-form-field appearance="outline"  class="col2-span1">
+        <mat-label>Page. id</mat-label>
+        <mat-select [formField]="cardDetailSeeAlsoForm.page_bid"
+        >
+           <!-- @tpm-schematics:start-region("form-field-page_bid-options-region") -->
+           @for (lutItem of selectStaticLUT("page_bid"); track lutItem) {
+              <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
+           }
+           <!-- @tpm-schematics:end-region("form-field-page_bid-options-region") -->
+
+        </mat-select>
+        @for (error of formError(cardDetailSeeAlsoForm.page_bid()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+        <!-- @tpm-schematics:start-region("form-field-page_bid-region") -->
+        <!-- @tpm-schematics:end-region("form-field-page_bid-region") -->
+
+    </mat-form-field>
+
+
+<!-- @tpm-schematics:start-region("form-action-bar-region") -->
+<div class="action-bar  col1-span2" >
+<button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button>
+<button mat-flat-button color="primary" type="submit" [disabled]="cardDetailSeeAlsoForm().invalid() || cardDetailSeeAlsoForm().submitting()">
+   @if (cardDetailSeeAlsoForm().submitting()) {
+      Saving...
+   } @else {
+      Save
+   }
+</button>
+</div>
+<!-- @tpm-schematics:end-region("form-action-bar-region") -->
+
+    <!-- @tpm-schematics:start-region("card-detail-see-also-form-component-html-eof-layout") -->
+    <!-- @tpm-schematics:end-region("card-detail-see-also-form-component-html-eof-layout") -->
+</div>
+</form>
+
+<!-- @tpm-schematics:start-region("card-detail-see-also-form-component-html-tail") -->
+<!-- @tpm-schematics:end-region("card-detail-see-also-form-component-html-tail") -->
+</div>

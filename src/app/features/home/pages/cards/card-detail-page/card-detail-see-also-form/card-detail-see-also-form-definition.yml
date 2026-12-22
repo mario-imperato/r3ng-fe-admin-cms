@@ -1,0 +1,56 @@
+forms:
+  - name: card-detail-see-also-form
+    main: true
+    # supported values: grid, column, row
+    layout: grid
+    columns: 2
+    objs:
+      - type: field
+        appearance: outline
+        field-type: text
+        name: caption
+        place-holder: Titolo
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 80
+
+      - type: field
+        field-type: radio
+        name: mode
+        label: Tipo Link
+        col-span: 1
+        events:
+          - change               # => (change)="onContactMethodChange($event)"
+        select-options:
+          - value: external
+            text: Esterno
+          - value: internal
+            text: Interno
+        validators:
+          - id: required
+
+      - type: field
+        appearance: outline
+        field-type: text
+        name: url
+        place-holder: URL
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 256
+
+      - type: field
+        appearance: outline
+        field-type: select
+        name: page_bid
+        place-holder: Page. id
+        col-span: 1
+        select-options:
+          - value: "page-1"
+            text: "Pagina 1"
+          - value: "page-2"
+            text: "Pagina 2"
+
