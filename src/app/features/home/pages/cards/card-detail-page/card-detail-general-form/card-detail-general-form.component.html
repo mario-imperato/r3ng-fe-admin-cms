@@ -11,6 +11,9 @@
 <div class="app-card-detail-general-form-layout">
     <!-- @tpm-schematics:start-region("card-detail-general-form-component-html-bof-layout") -->
     <!-- @tpm-schematics:end-region("card-detail-general-form-component-html-bof-layout") -->
+
+
+
     <mat-form-field appearance="outline"  class="col1-span1">
         <mat-label>Id.</mat-label>
         <input  matInput [formField]="cardDetailGeneralForm._bid" placeholder="Id." appInputToUpperCase />
@@ -23,27 +26,8 @@
 
     </mat-form-field>
 
-    <div class="field-radio-group col2-span1">
-      <!--
-      <label class="field-radio-group-label" id="sys_info_status-radio-label">Visibilita'</label>
-      -->
-      <mat-radio-group [formField]="cardDetailGeneralForm.sys_info_status" aria-labelledby="sys_info_status-radio-label"
-                       (change)="onSysInfoStatusChange($event)"
-      >
-        <!-- @tpm-schematics:start-region("form-field-sys_info_status-options-region") -->
-        @for (lutItem of selectStaticLUT("sys_info_status"); track lutItem) {
-          <mat-radio-button [value]="lutItem.value">{{lutItem.text}}</mat-radio-button>
-        }
-        <!-- @tpm-schematics:end-region("form-field-sys_info_status-options-region") -->
 
-      </mat-radio-group>
-      @for (error of formError(cardDetailGeneralForm.sys_info_status()); track $index) {
-        <mat-error><span>{{ error }}</span></mat-error>
-      }
-      <!-- @tpm-schematics:start-region("form-field-sys_info_status-region") -->
-      <!-- @tpm-schematics:end-region("form-field-sys_info_status-region") -->
 
-    </div>
 
 
     <mat-form-field appearance="outline"  class="col1-span1">
@@ -71,22 +55,6 @@
 
       </mat-form-field>
 
-    <mat-form-field appearance="outline"  class="col2-span1">
-        <mat-label>Data di riferimento</mat-label>
-        <input  matInput
-                [matDatepicker]="ref_date_picker"
-                placeholder="gg/mm/aaaa"
-                [formField]="cardDetailGeneralForm.ref_date"
-        /><mat-hint>Formato gg/mm/aaaa</mat-hint>
-        <mat-datepicker-toggle matIconSuffix [for]="ref_date_picker"></mat-datepicker-toggle>
-        <mat-datepicker #ref_date_picker  ></mat-datepicker>
-        @for (error of formDateError(cardDetailGeneralForm.ref_date()); track $index) {
-          <mat-error><span>{{ error }}</span></mat-error>
-        }
-        <!-- @tpm-schematics:start-region("form-field-birthDate-region") -->
-        <!-- @tpm-schematics:end-region("form-field-birthDate-region") -->
-
-      </mat-form-field>
 
       <mat-form-field appearance="outline"  class="col1-span2">
         <mat-label>Titolo</mat-label>
@@ -100,6 +68,44 @@
 
     </mat-form-field>
 
+  <div class="field-radio-group col1-span1">
+    <!--
+    <label class="field-radio-group-label" id="sys_info_status-radio-label">Visibilita'</label>
+    -->
+    <mat-radio-group [formField]="cardDetailGeneralForm.sys_info_status" aria-labelledby="sys_info_status-radio-label"
+                     (change)="onSysInfoStatusChange($event)"
+    >
+      <!-- @tpm-schematics:start-region("form-field-sys_info_status-options-region") -->
+      @for (lutItem of selectStaticLUT("sys_info_status"); track lutItem) {
+        <mat-radio-button [value]="lutItem.value">{{lutItem.text}}</mat-radio-button>
+      }
+      <!-- @tpm-schematics:end-region("form-field-sys_info_status-options-region") -->
+
+    </mat-radio-group>
+    @for (error of formError(cardDetailGeneralForm.sys_info_status()); track $index) {
+      <mat-error><span>{{ error }}</span></mat-error>
+    }
+    <!-- @tpm-schematics:start-region("form-field-sys_info_status-region") -->
+    <!-- @tpm-schematics:end-region("form-field-sys_info_status-region") -->
+
+  </div>
+
+  <mat-form-field appearance="outline"  class="col2-span1">
+    <mat-label>Data di riferimento</mat-label>
+    <input  matInput
+            [matDatepicker]="ref_date_picker"
+            placeholder="gg/mm/aaaa"
+            [formField]="cardDetailGeneralForm.ref_date"
+    /><mat-hint>Formato gg/mm/aaaa</mat-hint>
+    <mat-datepicker-toggle matIconSuffix [for]="ref_date_picker"></mat-datepicker-toggle>
+    <mat-datepicker #ref_date_picker  ></mat-datepicker>
+    @for (error of formDateError(cardDetailGeneralForm.ref_date()); track $index) {
+      <mat-error><span>{{ error }}</span></mat-error>
+    }
+    <!-- @tpm-schematics:start-region("form-field-birthDate-region") -->
+    <!-- @tpm-schematics:end-region("form-field-birthDate-region") -->
+
+  </mat-form-field>
 
 <!-- @tpm-schematics:start-region("form-action-bar-region") -->
 <div class="action-bar col1-span2" >
