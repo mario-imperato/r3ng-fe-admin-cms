@@ -1,0 +1,27 @@
+forms:
+  - name: card-detail-attachments-fileref-form
+    main: true
+    # supported values: grid, column, row
+    layout: grid
+    columns: 2
+    objs:
+      - type: field
+        appearance: outline
+        field-type: text
+        name: caption
+        place-holder: Titolo
+        col-span: 1
+        validators:
+          - id: required
+          - id: max-length
+            param: 80
+      - type: field
+        appearance: outline
+        field-type: text
+        name: info
+        place-holder: Informazioni
+        col-span: 1
+        validators:
+          - id: max-length
+            param: 80
+

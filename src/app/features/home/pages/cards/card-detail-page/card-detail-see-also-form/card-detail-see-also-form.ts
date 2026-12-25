@@ -1,276 +1,179 @@
 // Angular / framework
-import {
-  Component, DestroyRef, effect, inject, input, linkedSignal, output, signal,
-  TemplateRef, ViewContainerRef, viewChild,
-} from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, linkedSignal, output, signal, untracked } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MatDialog } from '@angular/material/dialog';
-import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
 import { MatTooltip } from '@angular/material/tooltip';
-import { MatTableModule, MatTableDataSource } from '@angular/material/table';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatTableModule } from '@angular/material/table';
 
 // App-internal
-import { Card, CardEndpointConfig } from '../../../../../../store/cms/card';
+import { Card } from '../../../../../../store/cms/card';
 import { CardEndpoint } from '../../../../../../store/cms/card.endpoint';
-import { FileRef } from '../../../../../../store/commons/file-ref';
+import { Href } from '../../../../../../store/commons/href';
 import { SubBarCommand } from '../../../../../../shared/components/page-bars/page-bar-action';
-import { PickerPanel } from '../../../../../../shared/components/picker-panel/picker-panel';
-import { OverlayPanelService } from '../../../../../../shared/components/overlay-panel/overlay-panel.service';
-import { OverlayPanelRef } from '../../../../../../shared/components/overlay-panel/overlay-panel-ref';
-import { FileUpload, FileUploadConstraints } from '../../../../../../shared/components/uploaders/file-upload/file-upload';
-import { ConfirmDialog, ConfirmDialogData } from '../../../../../../shared/components/confirm-dialog/confirm-dialog';
-import { IMAGE_CATEGORIES } from '../../../../../../shared/helpers/img.helpers';
-import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
-import * as app_globals from '../../../../../../app.globals';
+import { CardDetailSeeAlsoHrefForm } from './card-detail-see-also-href-form/card-detail-see-also-href-form';
+
+// The inline editor's mode: adding a new link, or editing an existing one at `index`.
+interface EditorState {
+  mode: 'add' | 'edit';
+  item: Href | null;
+  index: number | null;
+}
 
 @Component({
   selector: 'app-card-detail-see-also-form',
-  imports: [PickerPanel, FileUpload, MatIcon, MatIconButton, MatTooltip, CdkTrapFocus, MatTableModule, MatPaginatorModule],
+  imports: [CardDetailSeeAlsoHrefForm, MatIcon, MatIconButton, MatTooltip, MatTableModule],
   templateUrl: './card-detail-see-also-form.html',
   styleUrl: './card-detail-see-also-form.scss',
 })
 export class CardDetailSeeAlsoForm {
   // The card to edit, passed by card-detail-page (same pattern as the sibling forms).
   entity = input.required<Card>();
-  // Emitted on a successful save so card-detail-page reloads the card.
+  // Emitted on a successful save so card-detail-page can react. We deliberately do NOT emit it
+  // on see_also mutations: the table re-renders from each endpoint's returned array, so a card
+  // reload (which the page does on this event) is unnecessary and would reset the inline editor.
   entityModified = output<boolean>();
   // Sub-bar command relayed from the page. Each distinct `seq` is a fresh click.
   command = input<SubBarCommand | null>(null);
 
-  urlSiteInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
-
-  // The upload surface, declared in the template but rendered only when attached to the overlay.
-  private readonly uploadPanel = viewChild.required<TemplateRef<unknown>>('uploadPanel');
-
   private readonly cardEndpoint = inject(CardEndpoint);
-  private readonly dialog = inject(MatDialog);
-  private readonly overlayPanel = inject(OverlayPanelService);
-  private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly destroyRef = inject(DestroyRef);
-  // Handle to the open upload panel, or undefined when closed.
-  private panelRef?: OverlayPanelRef;
 
-  // mat-table data source + client-side paginator. Galleries can be large.
-  protected readonly dataSource = new MatTableDataSource<FileRef>([]);
-  protected readonly displayedColumns = ['num', 'caption', 'ct', 'dim', 'variants', 'fileSetId', 'actions'];
-  private readonly paginator = viewChild(MatPaginator);
+  // The see_also rows. Seeded from the card input and re-seeded whenever the card reloads, while
+  // still allowing local updates: every mutation replaces this from the server-returned array.
+  protected readonly items = linkedSignal<Href[]>(() => this.entity().see_also ?? []);
+
+  // The inline add/edit editor, or null when closed.
+  protected readonly editor = signal<EditorState | null>(null);
+
+  // Columns for the see_also table.
+  protected readonly displayedColumns = ['num', 'caption', 'mode', 'target', 'actions'];
+
+  // Index of the row awaiting delete confirmation (inline Confirm/Cancel), or null.
+  protected readonly pendingDeleteIndex = signal<number | null>(null);
+
+  // True while a full-array mutation (delete or reorder) is in flight. Guards against
+  // double-clicks and drives the disabled/busy state of the row buttons.
+  protected readonly busy = signal<boolean>(false);
+
+  // Set when a delete/reorder request fails, so the table can show an inline error.
+  protected readonly actionError = signal<string | null>(null);
 
   constructor() {
-    // React to sub-bar commands from the page's secondary action bar.
+    // React to sub-bar commands from the page's secondary action bar. The effect must depend ONLY
+    // on command() — each distinct `seq` is one click. openAdd() reads no signals today, so this is
+    // not strictly required now, but running the handler in untracked() keeps the effect from ever
+    // acquiring an unintended dependency (and re-firing for the same command) if a tracked read is
+    // later added to the handler. Matches the gallery/attachments forms.
     effect(() => {
       const c = this.command();
-      if (c?.cmd === 'upload') {
-        this.openUpload();
-      } else if (c?.cmd === 'delete-all-gallery') {
-        this.askDeleteAll();
-      }
+      untracked(() => {
+        if (c?.cmd === 'new-link') {
+          this.openAdd();
+        }
+      });
     });
-    // Keep the table's data source in sync with the gallery signal.
-    effect(() => {
-      this.dataSource.data = this.galleryItems();
-    });
-    // Wire the paginator once the view provides it (the table lives behind an @if).
-    effect(() => {
-      this.dataSource.paginator = this.paginator() ?? null;
-    });
-    // Disposal if the form is destroyed while the panel is open is handled by the overlay
-    // panel service (see openUpload's `destroyRef` option), so no manual onDestroy here.
   }
 
-  // The gallery rows: the card's gallery entries with role 'primary' only. Seeded from the
-  // card input and re-seeded whenever the card reloads, while still allowing optimistic
-  // local edits (e.g. the delete stub and the upload append).
-  protected readonly galleryItems = linkedSignal<FileRef[]>(
-    () => (this.entity().gallery ?? []).filter((f) => f.role === 'primary'),
-  );
+  // Stable identity + displayed row number for the table.
+  protected readonly trackByIndex = (index: number): number => index;
 
-  // The gallery item currently shown in the read-only preview panel, or null when closed.
-  // The image is created only while a preview is open, so pictures are fetched on demand.
-  protected readonly previewItem = signal<FileRef | null>(null);
-
-  // file_set_id of the item awaiting delete confirmation (inline Confirm/Cancel), or null.
-  // Keyed by id, not row index, so it survives pagination/ordering.
-  protected readonly pendingDeleteId = signal<string | null>(null);
-
-  // file_set_id of the item whose DELETE request is in flight, or null. Guards against a
-  // double-click on Confirm and drives the disabled/busy state of the confirm button.
-  protected readonly deletingId = signal<string | null>(null);
-
-  // Set when a delete request fails, so the table can show an inline error; cleared when a
-  // new delete is started or asked for. Shared by single-item and delete-all.
-  protected readonly deleteError = signal<string | null>(null);
-
-  // True while the "delete all" request is in flight (after the confirm dialog is accepted).
-  protected readonly deletingAll = signal<boolean>(false);
-
-  // Constraints for the gallery upload surface: images only, with a generous per-file cap.
-  // Tune here if the gallery should accept other types or a different size.
-  protected readonly uploadConstraints: FileUploadConstraints = {
-    accept: ['image/*'],
-    maxFileSize: 5 * 1024 * 1024, // 20 MB
-    maxFiles: 10,
-  };
-
-  // Scaling spec for gallery uploads: fit the whole image into a 1600 square box (no crop,
-  // aspect ratio preserved) and produce the 800/400 variants. See IMAGE_CATEGORIES.gallery.
-  protected readonly uploadSpec = IMAGE_CATEGORIES.gallery;
-
-  // Stable identity for the table + the displayed row number ("#"), from file_set_id.
-  protected readonly trackByFileSetId = (_: number, item: FileRef): string => item.file_set_id;
-
-  protected rowNumber(item: FileRef): number {
-    return this.galleryItems().findIndex((i) => i.file_set_id === item.file_set_id) + 1;
+  // Human label for the link mode.
+  protected modeLabel(item: Href): string {
+    switch (item.mode) {
+      case 'internal':
+        return 'Interno';
+      case 'external':
+        return 'Esterno';
+      default:
+        return item.mode || '—';
+    }
   }
 
-  protected openPreview(item: FileRef): void {
-    this.previewItem.set(item);
+  protected openAdd(): void {
+    this.actionError.set(null);
+    this.pendingDeleteIndex.set(null);
+    this.editor.set({ mode: 'add', item: null, index: null });
   }
 
-  protected closePreview(): void {
-    this.previewItem.set(null);
+  protected openEdit(item: Href, index: number): void {
+    this.actionError.set(null);
+    this.pendingDeleteIndex.set(null);
+    this.editor.set({ mode: 'edit', item, index });
   }
 
-  // Subtitle for the preview panel: content type + source dimensions.
-  protected previewSummary(item: FileRef): string {
-    return [item.ct, item.wd && item.ht ? `${item.wd}×${item.ht}` : null]
-      .filter(Boolean)
-      .join(' · ');
+  protected closeEditor(): void {
+    this.editor.set(null);
   }
 
-  protected isPendingDelete(item: FileRef): boolean {
-    return this.pendingDeleteId() === item.file_set_id;
+  // The child form saved one link and handed back the full, updated see_also array. Re-render
+  // the table from it and close the editor.
+  protected onSaved(seeAlso: Href[]): void {
+    this.items.set(seeAlso);
+    this.editor.set(null);
   }
 
-  protected isDeleting(item: FileRef): boolean {
-    return this.deletingId() === item.file_set_id;
+  protected isPendingDelete(index: number): boolean {
+    return this.pendingDeleteIndex() === index;
   }
 
-  protected askDelete(item: FileRef): void {
-    this.deleteError.set(null);
-    this.pendingDeleteId.set(item.file_set_id);
+  protected askDelete(index: number): void {
+    this.actionError.set(null);
+    this.closeEditor(); // indices shift on delete; don't leave a stale editor open
+    this.pendingDeleteIndex.set(index);
   }
 
   protected cancelDelete(): void {
-    this.pendingDeleteId.set(null);
+    this.pendingDeleteIndex.set(null);
   }
 
-  // Persist the deletion via DELETE .../gallery-picture/{file_set_id}. On success remove the
-  // row from the local view. We deliberately do NOT reload the card (same reasoning as
-  // onUploaded): a reload re-seeds galleryItems from entity().gallery and would wipe any
-  // uploads appended in this session that the backend has not yet linked into the gallery.
-  protected confirmDelete(item: FileRef): void {
-    if (this.deletingId()) {
-      return; // a delete is already in flight; ignore the repeated click
-    }
-    this.deleteError.set(null);
-    this.deletingId.set(item.file_set_id);
-    this.cardEndpoint
-      .deleteGalleryPicture(this.destroyRef, this.entity()._bid, item.file_set_id)
-      .then(() => {
-        this.galleryItems.update((items) =>
-          items.filter((i) => i.file_set_id !== item.file_set_id),
-        );
-        // If the removed item was being previewed, close the panel.
-        if (this.previewItem()?.file_set_id === item.file_set_id) {
-          this.previewItem.set(null);
-        }
-        this.pendingDeleteId.set(null);
-        this.deletingId.set(null);
-      })
-      .catch((error: HttpErrorResponse) => {
-        console.error('card-detail-gallery-form::confirm-delete', error);
-        // Keep the row and the inline Confirm/Cancel so the user can retry, and surface why.
-        this.deletingId.set(null);
-        this.deleteError.set("Eliminazione non riuscita. Riprova.");
-      });
+  // Delete a row by removing it from the array and POSTing the full remaining list
+  // (replaceSeeAlso). On success re-render from the server's returned array.
+  protected confirmDelete(index: number): void {
+    const next = this.items().filter((_, i) => i !== index);
+    this.replace(next);
   }
 
-  // Ask to delete the whole gallery (from the sub-bar 'delete-all-gallery' command): open a modal
-  // confirm dialog, and only delete if the user accepts. No-op when the gallery is already empty or
-  // a delete is already running.
-  protected askDeleteAll(): void {
-    if (this.galleryItems().length === 0 || this.deletingAll()) {
+  // Reorder: move a row up/down and POST the full reordered array (replaceSeeAlso).
+  protected moveUp(index: number): void {
+    if (index <= 0) {
       return;
     }
-    this.deleteError.set(null);
-    const ref = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
-      data: {
-        title: 'Elimina tutto',
-        message: 'Eliminare tutte le immagini della galleria? L’operazione non è reversibile.',
-        confirmText: 'Elimina tutto',
-        cancelText: 'Annulla',
-      },
-    });
-    ref.afterClosed().subscribe((confirmed) => {
-      if (confirmed) {
-        this.performDeleteAll();
-      }
-    });
+    this.swapAndReplace(index, index - 1);
   }
 
-  // Persist the bulk deletion via DELETE .../gallery-picture (no file_set_id). On success clear
-  // the local view. Same no-reload reasoning as confirmDelete/onUploaded.
-  private performDeleteAll(): void {
-    this.deletingAll.set(true);
-    this.cardEndpoint
-      .deleteAllGalleryPictures(this.destroyRef, this.entity()._bid)
-      .then(() => {
-        this.galleryItems.set([]);
-        this.previewItem.set(null);
-        this.pendingDeleteId.set(null);
-        this.deletingAll.set(false);
-      })
-      .catch((error: HttpErrorResponse) => {
-        console.error('card-detail-gallery-form::delete-all', error);
-        this.deletingAll.set(false);
-        this.deleteError.set('Eliminazione della galleria non riuscita. Riprova.');
-      });
-  }
-
-  // Open the upload surface as a full-window overlay panel. The overlay mechanics (create,
-  // Escape handling, scroll-block, destroy cleanup, portal attach) live in OverlayPanelService;
-  // the full-window defaults match what this form needs, so only the destroyRef is passed.
-  protected openUpload(): void {
-    if (this.panelRef?.open()) {
-      return; // already open
-    }
-    this.pendingDeleteId.set(null);
-    this.previewItem.set(null); // close any open preview so closing upload returns to the table
-    this.panelRef = this.overlayPanel.open(this.uploadPanel(), this.viewContainerRef, {
-      destroyRef: this.destroyRef,
-    });
-  }
-
-  // Each file that finishes uploading emits its server FileRef (the authoritative record);
-  // append it so the table shows the new item. We deliberately do NOT reload the card on
-  // close: the reload re-seeds galleryItems from entity().gallery, which would wipe these
-  // appends whenever the backend hasn't (yet) linked the upload into the card's gallery array.
-  protected onUploaded(fileRef: FileRef): void {
-    // Enforce the same 'primary'-role filter the table uses (the server returns primary,
-    // but keep the append consistent with the source filter).
-    if (!fileRef || fileRef.role !== 'primary') {
+  protected moveDown(index: number): void {
+    if (index >= this.items().length - 1) {
       return;
     }
-    this.galleryItems.update((items) => [...items, fileRef]);
+    this.swapAndReplace(index, index + 1);
   }
 
-  protected closeUpload(): void {
-    this.panelRef?.close();
-    this.panelRef = undefined;
+  private swapAndReplace(a: number, b: number): void {
+    const next = [...this.items()];
+    [next[a], next[b]] = [next[b], next[a]];
+    this.replace(next);
   }
 
-  // Upload target: the card gallery-picture route (POST .../cards/{bid}/gallery-picture).
-  protected galleryUploadUrl(): string {
-    return string_helpers.format(
-      CardEndpointConfig.postGalleryPicture,
-      this.urlSiteInfo.domain,
-      this.urlSiteInfo.site,
-      this.urlSiteInfo.siteScope,
-      this.urlSiteInfo.language,
-      this.entity()._bid,
-    );
+  // Shared tail for delete/reorder: POST the full array, then re-render from the response.
+  private replace(next: Href[]): void {
+    if (this.busy()) {
+      return;
+    }
+    this.actionError.set(null);
+    this.busy.set(true);
+    this.closeEditor();
+    this.cardEndpoint
+      .replaceSeeAlso(this.destroyRef, this.entity()._bid, next)
+      .then((response) => {
+        this.items.set(response.see_also ?? next);
+        this.pendingDeleteIndex.set(null);
+        this.busy.set(false);
+      })
+      .catch((error: HttpErrorResponse) => {
+        console.error('card-detail-see-also-form::replace', error);
+        this.busy.set(false);
+        this.actionError.set('Operazione non riuscita. Riprova.');
+      });
   }
 }

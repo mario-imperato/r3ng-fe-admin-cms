@@ -1,5 +1,5 @@
 forms:
-  - name: card-detail-see-also-form
+  - name: card-detail-see-also-href-form
     main: true
     # supported values: grid, column, row
     layout: grid

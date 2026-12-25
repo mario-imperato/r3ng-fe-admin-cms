@@ -1,0 +1,78 @@
+@use '@angular/material' as mat;
+
+.attachments-table-wrap {
+  padding: 0 5px;
+
+  // Hidden (not removed) while the editor is open — keeps the table in the DOM so its scroll
+  // position and any transient state are preserved when the editor closes.
+  &.is-hidden {
+    display: none;
+  }
+}
+
+// Inline metadata editor hosting the fileref child form. Sits above the table.
+.attachments-editor {
+  margin: 0 5px 16px;
+  padding-bottom: 12px;
+
+  .attachments-editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .attachments-editor-title {
+    font-weight: 600;
+    color: var(--mat-sys-primary);
+  }
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+  padding: 10px 0;
+}
+
+.error {
+  color: var(--mat-sys-error);
+  padding: 10px 0;
+}
+
+
+// mat-table: let Material own the base row/cell structure; only add the column-specific
+// tweaks. Selectors use `.attachments-table .x` so they out-specify Material's `.mat-mdc-cell`.
+.attachments-table {
+  width: 100%;
+
+  // Themed (red) headers, matching the app's data-table (app-simple-data-table).
+  @include mat.table-overrides((
+    header-headline-color: var(--mat-sys-primary),
+  ));
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .mono {
+    font-family: Courier, monospace;
+    font-size: 0.8rem;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .confirm-label {
+    font-size: 0.8rem;
+    color: var(--mat-sys-error);
+  }
+}

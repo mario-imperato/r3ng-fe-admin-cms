@@ -1,0 +1,112 @@
+<!-- The Upload trigger lives in the page-level secondary action bar (std-bar, variant 'sub');
+     it opens the #uploadPanel template below as a full-window CDK overlay. -->
+
+<!-- Inline metadata editor: hosts the fileref child form. Shown only while editing a row.
+     Edit-only — new attachments are added through the upload surface. -->
+@if (editItem(); as item) {
+  <div class="attachments-editor">
+    <div class="attachments-editor-head">
+      <span class="attachments-editor-title">Modifica allegato</span>
+      <button mat-icon-button (click)="closeEdit()" aria-label="Chiudi editor">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+    <app-card-detail-attachments-fileref-form
+      [cardBid]="entity()._bid"
+      [entity]="item"
+      (attachmentSaved)="onSaved($event)"></app-card-detail-attachments-fileref-form>
+  </div>
+}
+
+<!-- Kept mounted (just hidden) while the editor is open, so table state + scroll survive. -->
+<div class="attachments-table-wrap" [class.is-hidden]="editItem()">
+    @if (deleteError(); as err) {
+      <p class="error" role="alert">{{ err }}</p>
+    }
+    @if (attachmentItems().length === 0) {
+      <p class="empty">Nessun allegato.</p>
+    } @else {
+      <table mat-table [dataSource]="dataSource" [trackBy]="trackByFileSetId"
+             class="attachments-table" aria-label="Allegati">
+
+        <ng-container matColumnDef="num">
+          <th mat-header-cell *matHeaderCellDef class="num">#</th>
+          <td mat-cell *matCellDef="let item" class="num">{{ rowNumber(item) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="caption">
+          <th mat-header-cell *matHeaderCellDef>Caption</th>
+          <td mat-cell *matCellDef="let item">{{ item.caption || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="ct">
+          <th mat-header-cell *matHeaderCellDef>Tipo</th>
+          <td mat-cell *matCellDef="let item">{{ item.ct || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="dim">
+          <th mat-header-cell *matHeaderCellDef>Dim.</th>
+          <td mat-cell *matCellDef="let item">{{ item.wd }}&times;{{ item.ht }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="variants">
+          <th mat-header-cell *matHeaderCellDef class="num">Varianti</th>
+          <td mat-cell *matCellDef="let item" class="num">{{ item.num_variants }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fileSetId">
+          <th mat-header-cell *matHeaderCellDef>File set id</th>
+          <td mat-cell *matCellDef="let item" class="mono">{{ item.file_set_id || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions">Azioni</th>
+          <td mat-cell *matCellDef="let item" class="actions">
+            @if (isPendingDelete(item)) {
+              <span class="confirm">
+                <span class="confirm-label">Eliminare?</span>
+                <button mat-icon-button color="warn" (click)="confirmDelete(item)"
+                        [disabled]="isDeleting(item)" aria-label="Conferma eliminazione">
+                  <mat-icon>check</mat-icon>
+                </button>
+                <button mat-icon-button (click)="cancelDelete()"
+                        [disabled]="isDeleting(item)" aria-label="Annulla eliminazione">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </span>
+            } @else {
+              <button mat-icon-button matTooltip="Scarica" (click)="downloadAttachment(item)"
+                      aria-label="Scarica allegato">
+                <mat-icon>download</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Modifica" (click)="openEdit(item)"
+                      aria-label="Modifica allegato"
+                      [attr.aria-pressed]="editItem() === item">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Elimina" (click)="askDelete(item)" aria-label="Elimina elemento">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+
+      <mat-paginator [pageSize]="10" [pageSizeOptions]="[10, 25, 50]"
+                     aria-label="Pagina degli allegati"></mat-paginator>
+    }
+</div>
+
+<!-- Attached to a full-window CDK overlay by openUpload(); not rendered inline.
+     cdkTrapFocus keeps keyboard focus inside the panel while the chrome behind is covered. -->
+<ng-template #uploadPanel>
+  <div class="picker-overlay-panel" cdkTrapFocus>
+    <app-picker-panel (onPickerClose)="closeUpload()" [title]="'Upload allegati'">
+      <app-file-upload [url]="attachmentUploadUrl()" [constraints]="uploadConstraints"
+                       (uploaded)="onUploaded($event)"></app-file-upload>
+    </app-picker-panel>
+  </div>
+</ng-template>

@@ -31,6 +31,13 @@
         </div>
       }
 
+      @if (formDisplayed() == "attachments") {
+        <div>
+          <div class="title">Allegati</div>
+          <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
+        </div>
+      }
+
       @if (formDisplayed() == "see-also") {
         <div>
           <div class="title">See Also</div>
@@ -68,8 +75,12 @@
     <app-card-detail-gallery-form [entity]="entity.value()" [command]="subCommand()" (entityModified)="entityModified($event)"></app-card-detail-gallery-form>
     }
 
+    @if (formDisplayed() == "attachments") {
+    <app-card-detail-attachments-form [entity]="entity.value()" [command]="subCommand()" (entityModified)="entityModified($event)"></app-card-detail-attachments-form>
+    }
+
     @if (formDisplayed() == "see-also") {
-      <app-card-detail-see-also-form [entity]="entity.value()"  (entityModified)="entityModified($event)"></app-card-detail-see-also-form>
+      <app-card-detail-see-also-form [entity]="entity.value()" [command]="subCommand()" (entityModified)="entityModified($event)"></app-card-detail-see-also-form>
     }
   }
 

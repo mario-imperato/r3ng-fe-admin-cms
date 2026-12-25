@@ -1,0 +1,57 @@
+
+
+<div class="app-card-detail-attachments-fileref-form">
+
+<app-api-message [message]="componentAppStatus.description"
+                 [mood]="componentAppStatus.status"></app-api-message>
+
+<!-- @tpm-schematics:start-region("card-detail-attachments-fileref-form-component-html-head") -->
+<!-- @tpm-schematics:end-region("card-detail-attachments-fileref-form-component-html-head") -->
+<form (submit)="onSubmitAction($event)">
+<div class="app-card-detail-attachments-fileref-form-layout">
+    <!-- @tpm-schematics:start-region("card-detail-attachments-fileref-form-component-html-bof-layout") -->
+    <!-- @tpm-schematics:end-region("card-detail-attachments-fileref-form-component-html-bof-layout") -->
+    <mat-form-field appearance="outline"  class="col1-span1">
+        <mat-label>Titolo</mat-label>
+        <input  matInput [formField]="cardDetailAttachmentsFilerefForm.caption" placeholder="Titolo" />
+        @for (error of formError(cardDetailAttachmentsFilerefForm.caption()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-caption-region") -->
+        <!-- @tpm-schematics:end-region("form-field-caption-region") -->
+
+    </mat-form-field>
+    <mat-form-field appearance="outline"  class="col2-span1">
+        <mat-label>Informazioni</mat-label>
+        <input  matInput [formField]="cardDetailAttachmentsFilerefForm.info" placeholder="Informazioni" />
+        @for (error of formError(cardDetailAttachmentsFilerefForm.info()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-info-region") -->
+        <!-- @tpm-schematics:end-region("form-field-info-region") -->
+
+    </mat-form-field>
+
+
+<!-- @tpm-schematics:start-region("form-action-bar-region") -->
+<div class="action-bar  col1-span2" >
+<button mat-flat-button color="primary" type="submit" [disabled]="cardDetailAttachmentsFilerefForm().invalid() || cardDetailAttachmentsFilerefForm().submitting()">
+   @if (cardDetailAttachmentsFilerefForm().submitting()) {
+      Saving...
+   } @else {
+      Save
+   }
+</button>
+</div>
+<!-- @tpm-schematics:end-region("form-action-bar-region") -->
+
+    <!-- @tpm-schematics:start-region("card-detail-attachments-fileref-form-component-html-eof-layout") -->
+    <!-- @tpm-schematics:end-region("card-detail-attachments-fileref-form-component-html-eof-layout") -->
+</div>
+</form>
+
+<!-- @tpm-schematics:start-region("card-detail-attachments-fileref-form-component-html-tail") -->
+<!-- @tpm-schematics:end-region("card-detail-attachments-fileref-form-component-html-tail") -->
+</div>

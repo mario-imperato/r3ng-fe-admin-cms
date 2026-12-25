@@ -13,7 +13,7 @@ gong-schematics-cli gen form  \
     --form-def ./card-detail-see-also-href-form-definition.yml
 ```
 
-and output written in `src/app/features/home/pages/cards/card-detail-page/card-detail-see-also-form`
+and output written in `src/app/features/home/pages/cards/card-detail-page/card-detail-see-also-form/card-detail-see-also-href-form`
 
 <!-- @tpm-schematics:start-region("bottom-file-section") -->
 <!-- @tpm-schematics:end-region("bottom-file-section") -->

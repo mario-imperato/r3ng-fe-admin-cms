@@ -1,7 +1,7 @@
 // Angular / framework
 import {
   Component, DestroyRef, effect, inject, input, linkedSignal, output, signal,
-  TemplateRef, ViewContainerRef, viewChild,
+  TemplateRef, untracked, ViewContainerRef, viewChild,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
@@ -59,14 +59,21 @@ export class CardDetailGalleryFormComponent {
   private readonly paginator = viewChild(MatPaginator);
 
   constructor() {
-    // React to sub-bar commands from the page's secondary action bar.
+    // React to sub-bar commands from the page's secondary action bar. The effect must depend ONLY
+    // on command() — each distinct `seq` is one click, so it should fire once per click. The
+    // handlers read other signals (askDeleteAll reads galleryItems()/deletingAll()); running them
+    // in untracked() keeps those out of the effect's dependencies, so a later change to that state
+    // (e.g. deletingAll toggling back on the delete-all catch path) can't re-run the effect and
+    // re-open the dialog for the same command.
     effect(() => {
       const c = this.command();
-      if (c?.cmd === 'upload') {
-        this.openUpload();
-      } else if (c?.cmd === 'delete-all-gallery') {
-        this.askDeleteAll();
-      }
+      untracked(() => {
+        if (c?.cmd === 'upload') {
+          this.openUpload();
+        } else if (c?.cmd === 'delete-all-gallery') {
+          this.askDeleteAll();
+        }
+      });
     });
     // Keep the table's data source in sync with the gallery signal.
     effect(() => {

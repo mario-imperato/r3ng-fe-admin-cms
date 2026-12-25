@@ -24,10 +24,37 @@ export const CardEndpointConfig = {
   postGalleryPicture: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/gallery-pictures`,
   deleteGalleryPicture: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/gallery-pictures/{5}`,
   deleteAllGalleryPictures: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/gallery-pictures`,
+  // see_also (Href[]) endpoints. The ?op query param declares the payload shape so the backend
+  // never has to infer it:
+  //  - postSeeAlso (op=new): body is a single Href object; appended as a new link.
+  //  - putSeeAlso: body is a single Href object; updates the link at the 0-based ordinal ({5}).
+  //  - replaceSeeAlso (op=replace): body is the full Href[] array (used for delete and reorder).
+  // Every one of these returns the full, updated see_also array (see HrefsFormResponse).
+  postSeeAlso: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/see-also?op=new`,
+  putSeeAlso: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/see-also/{5}`,
+  replaceSeeAlso: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/see-also?op=replace`,
+  postAttachment: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/attachments`,
+  deleteAttachment: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/attachments/{5}`,
+  deleteAllAttachments: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/attachments`,
+  putAttachment: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/attachments/{5}`,
 };
 
 export interface CardFormResponse extends FormResponse {
   document: Partial<Card>;
+}
+
+// Response for every see_also mutation (add / update / replace / delete / reorder): the
+// backend echoes the full, authoritative see_also array so the client re-renders from it
+// instead of guessing the resulting order.
+export interface HrefsFormResponse extends FormResponse {
+  see_also: Href[];
+}
+
+// Response for an attachment edit (PUT .../attachments/{file_set_id}): the backend echoes the
+// full, authoritative attachments array so the client re-renders the table from it instead of
+// guessing the result — exactly like the see_also mutations above.
+export interface AttachmentsFormResponse extends FormResponse {
+  attachments: FileRef[];
 }
 
 // @tpm-schematics:end-region("endpoint-config-section")

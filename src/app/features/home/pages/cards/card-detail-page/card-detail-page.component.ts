@@ -14,6 +14,9 @@ import {
 import {
   CardDetailGalleryFormComponent
 } from './card-detail-gallery-form/card-detail-gallery-form.component';
+import {
+  CardDetailAttachmentsFormComponent
+} from './card-detail-attachments-form/card-detail-attachments-form.component';
 import { CardDetailSeeAlsoForm } from './card-detail-see-also-form/card-detail-see-also-form';
 
 
@@ -28,6 +31,7 @@ import { CardDetailSeeAlsoForm } from './card-detail-see-also-form/card-detail-s
     CardDetailTextContentFormComponent,
     CardDetailPictureFormComponent,
     CardDetailGalleryFormComponent,
+    CardDetailAttachmentsFormComponent,
     CardDetailSeeAlsoForm,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
@@ -58,6 +62,21 @@ export class CardDetailPageComponent {
           icon: 'delete_sweep',
           label: 'Elimina tutto',
           command: 'delete-all-gallery',
+          status: 'active',
+        },
+      ],
+    },
+    {
+      icon: 'attach_file',
+      label: 'Allegati',
+      command: 'attachments',
+      status: 'active',
+      subActions: [
+        { icon: 'upload', label: 'Upload', command: 'upload', status: 'active' },
+        {
+          icon: 'delete_sweep',
+          label: 'Elimina tutto',
+          command: 'delete-all-attachments',
           status: 'active',
         },
       ],
