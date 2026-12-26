@@ -11,6 +11,17 @@
         <mat-icon>close</mat-icon>
       </button>
     </div>
+    <!-- Full, read-only metadata (the values the table truncates/drops on narrow screens). -->
+    <dl class="attachments-editor-meta">
+      @if (item.ct) {
+        <dt>Tipo</dt>
+        <dd>{{ item.ct }}</dd>
+      }
+      @if (item.file_set_id) {
+        <dt>File set id</dt>
+        <dd class="mono">{{ item.file_set_id }}</dd>
+      }
+    </dl>
     <app-card-detail-attachments-fileref-form
       [cardBid]="entity()._bid"
       [entity]="item"
@@ -41,12 +52,12 @@
 
         <ng-container matColumnDef="ct">
           <th mat-header-cell *matHeaderCellDef>Tipo</th>
-          <td mat-cell *matCellDef="let item">{{ item.ct || '—' }}</td>
-        </ng-container>
-
-        <ng-container matColumnDef="dim">
-          <th mat-header-cell *matHeaderCellDef>Dim.</th>
-          <td mat-cell *matCellDef="let item">{{ item.wd }}&times;{{ item.ht }}</td>
+          <!-- Full on desktop; truncated to 20 chars (leading ellipsis) on narrow screens. Both are
+               rendered and toggled by media query (see the SCSS); title always holds the full value. -->
+          <td mat-cell *matCellDef="let item" [attr.title]="item.ct">
+            <span class="tipo-full">{{ item.ct || '—' }}</span>
+            <span class="tipo-short">{{ item.ct ? (item.ct | truncateStart:20) : '—' }}</span>
+          </td>
         </ng-container>
 
         <ng-container matColumnDef="variants">

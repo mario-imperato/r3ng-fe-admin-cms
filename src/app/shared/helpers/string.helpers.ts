@@ -12,6 +12,19 @@ export function sprintf(format: string, ...args: string[]) {
 }
 
 /**
+ * Truncate `value` to its last `limit` characters, prefixed with `ellipsis`, when it is longer —
+ * e.g. truncateStart('6b2979d6d7fcb77e4f45868167', 10) => '…4f45868167'. Keeps the TAIL of the
+ * string (useful for ids/paths shown in a narrow cell, where a leading ellipsis signals "there's
+ * more at the start"). Shorter/empty values are returned unchanged.
+ */
+export function truncateStart(value: string | null | undefined, limit = 10, ellipsis = '…'): string {
+    if (!value) {
+        return '';
+    }
+    return value.length <= limit ? value : ellipsis + value.slice(value.length - limit);
+}
+
+/**
  * Returns the visible text of an HTML fragment: tags removed and HTML entities
  * decoded (e.g. "<p>a&amp;b</p>" -> "a&b"). Used to count/validate rich-text
  * content by what the user actually sees, not the raw HTML markup length.

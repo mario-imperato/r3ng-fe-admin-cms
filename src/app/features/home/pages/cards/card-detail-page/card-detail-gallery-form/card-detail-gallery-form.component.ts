@@ -18,6 +18,7 @@ import { CardEndpoint } from '../../../../../../store/cms/card.endpoint';
 import { FileRef } from '../../../../../../store/commons/file-ref';
 import { SubBarCommand } from '../../../../../../shared/components/page-bars/page-bar-action';
 import { PickerPanel } from '../../../../../../shared/components/picker-panel/picker-panel';
+import { CopyField } from '../../../../../../shared/components/copy-field/copy-field';
 import { OverlayPanelService } from '../../../../../../shared/components/overlay-panel/overlay-panel.service';
 import { OverlayPanelRef } from '../../../../../../shared/components/overlay-panel/overlay-panel-ref';
 import { FileUpload, FileUploadConstraints } from '../../../../../../shared/components/uploaders/file-upload/file-upload';
@@ -28,7 +29,7 @@ import * as app_globals from '../../../../../../app.globals';
 
 @Component({
   selector: 'app-card-detail-gallery-form',
-  imports: [PickerPanel, FileUpload, MatIcon, MatIconButton, MatTooltip, CdkTrapFocus, MatTableModule, MatPaginatorModule],
+  imports: [PickerPanel, CopyField, FileUpload, MatIcon, MatIconButton, MatTooltip, CdkTrapFocus, MatTableModule, MatPaginatorModule],
   templateUrl: './card-detail-gallery-form.component.html',
   styleUrl: './card-detail-gallery-form.component.scss',
 })
@@ -140,9 +141,11 @@ export class CardDetailGalleryFormComponent {
     this.previewItem.set(null);
   }
 
-  // Subtitle for the preview panel: content type + source dimensions.
+  // Subtitle for the preview panel: content type + source dimensions + file_set_id. The id is shown
+  // here unconditionally so it stays reachable even on narrow screens, where its table column is
+  // dropped (see the table's responsive styles).
   protected previewSummary(item: FileRef): string {
-    return [item.ct, item.wd && item.ht ? `${item.wd}×${item.ht}` : null]
+    return [item.ct, item.wd && item.ht ? `${item.wd}×${item.ht}` : null, item.file_set_id || null]
       .filter(Boolean)
       .join(' · ');
   }

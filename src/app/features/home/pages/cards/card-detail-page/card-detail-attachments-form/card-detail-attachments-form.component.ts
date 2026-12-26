@@ -23,13 +23,14 @@ import { OverlayPanelRef } from '../../../../../../shared/components/overlay-pan
 import { FileUpload, FileUploadConstraints } from '../../../../../../shared/components/uploaders/file-upload/file-upload';
 import { ConfirmDialog, ConfirmDialogData } from '../../../../../../shared/components/confirm-dialog/confirm-dialog';
 import { CardDetailAttachmentsFilerefForm } from './card-detail-attachments-fileref-form/card-detail-attachments-fileref-form';
+import { TruncateStartPipe } from '../../../../../../shared/pipes/truncate-start.pipe';
 import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
 import * as download_helpers from '../../../../../../shared/helpers/download.helpers';
 import * as app_globals from '../../../../../../app.globals';
 
 @Component({
   selector: 'app-card-detail-attachments-form',
-  imports: [PickerPanel, FileUpload, MatIcon, MatIconButton, MatTooltip, CdkTrapFocus, MatTableModule, MatPaginatorModule, CardDetailAttachmentsFilerefForm],
+  imports: [PickerPanel, FileUpload, MatIcon, MatIconButton, MatTooltip, CdkTrapFocus, MatTableModule, MatPaginatorModule, CardDetailAttachmentsFilerefForm, TruncateStartPipe],
   templateUrl: './card-detail-attachments-form.component.html',
   styleUrl: './card-detail-attachments-form.component.scss',
 })
@@ -56,7 +57,9 @@ export class CardDetailAttachmentsFormComponent {
 
   // mat-table data source + client-side paginator. Attachment lists can be large.
   protected readonly dataSource = new MatTableDataSource<FileRef>([]);
-  protected readonly displayedColumns = ['num', 'caption', 'ct', 'dim', 'variants', 'fileSetId', 'actions'];
+  // 'dim' is intentionally omitted: attachments are rarely images (images belong in the gallery),
+  // so the dimensions column is almost always empty here.
+  protected readonly displayedColumns = ['num', 'caption', 'ct', 'variants', 'fileSetId', 'actions'];
   private readonly paginator = viewChild(MatPaginator);
 
   constructor() {

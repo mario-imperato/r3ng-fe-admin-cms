@@ -18,12 +18,12 @@ import * as form_definition from "./new-card-form.model";
 import {FieldTree, FormField, FieldState, form, WithFieldTree, ValidationError} from "@angular/forms/signals";
 
 // @tpm-schematics:start-region("import-section-region")
-/* TODO: organize imports. Extra imports go here.
+/* TODO: organize imports. Extra imports go here. */
 import {CacheKVPService} from "../../../../../../store/system/key-value-cache";
 import * as key_value_store from "../../../../../../store/system/key-value";
-*/
+
 import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
-import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
+
 import { MatOption, MatSelect } from '@angular/material/select';
 import { UpperCaseDirective } from '../../../../../../shared/directives/forms/upper-case.directive';
 import { CardEndpointConfig } from '../../../../../../store/cms/card';
@@ -63,7 +63,7 @@ export class NewCardFormComponent implements OnInit {
 
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
   #location = inject(Location);
-  // kvCache = inject(CacheKVPService)
+  kvCache = inject(CacheKVPService)
   private destroyRef = inject(DestroyRef);
 
   protected readonly newCardFormModel = signal<form_definition.NewCardFormFormData>(
@@ -181,7 +181,6 @@ export class NewCardFormComponent implements OnInit {
     return [];
   }
 
-  /*
   selectKVLUT(pkgName :string) : key_value_store.KeyValue[] {
     const kvp = this.kvCache.getPackage(pkgName)
     if (kvp) {
@@ -190,7 +189,6 @@ export class NewCardFormComponent implements OnInit {
 
     return []
   }
-  */
 
   protected formError(fieldState: FieldState<string, string>): string[] {
     return form_helpers.formError(fieldState);

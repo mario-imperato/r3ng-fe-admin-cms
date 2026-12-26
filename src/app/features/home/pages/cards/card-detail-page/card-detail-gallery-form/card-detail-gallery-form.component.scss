@@ -2,6 +2,9 @@
 
 .gallery-table-wrap {
   padding: 0 5px;
+  // Contain any residual overflow to the table on very narrow screens (e.g. phone landscape),
+  // so the table scrolls locally instead of giving the whole page a horizontal scrollbar.
+  overflow-x: auto;
 
   // Hidden (not removed) during preview — keeps the table in the DOM so its scroll
   // position and any transient state are preserved when the preview closes.
@@ -13,6 +16,12 @@
 // Inline read-only preview panel (reuses app-picker-panel as a framed view container).
 .gallery-preview {
   margin: 0 5px 16px;
+
+  // The shared copy-field (full image URL) sits above the image; it owns no margin, so space it here.
+  .preview-url {
+    display: block;
+    margin: 0 0 12px;
+  }
 
   .preview-img {
     display: block;
@@ -49,9 +58,21 @@
     white-space: nowrap;
   }
 
+  // Index column (first column, a short number): keep it compact and left-anchored so it hugs the
+  // table's left edge instead of floating in a wide, right-aligned cell and unbalancing the layout.
+  // min-width:0 lets the flex cell shrink to its content; alignment is set both ways since mat cells
+  // align via justify-content (flexbox) and text-align.
+  .mat-column-num {
+    flex: 0 0 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
   .mono {
     font-family: Courier, monospace;
     font-size: 0.8rem;
+    white-space: nowrap;   // keep the id on one line; it's dropped on narrow screens (see below)
   }
 
   .actions {
@@ -68,5 +89,18 @@
   .confirm-label {
     font-size: 0.8rem;
     color: var(--mat-sys-error);
+  }
+}
+
+// On narrow screens (phone landscape and small windows) drop the least-useful / widest columns so
+// the table fits without a horizontal scrollbar. Caption is often an auto-generated sequence name
+// and is shown in the preview anyway; the File set id is long and rarely needed at a glance. Both
+// the header and body cells carry the generated `.mat-column-<name>` class, so they hide together.
+@media (max-width: 960px) {
+  .gallery-table {
+    .mat-column-caption,
+    .mat-column-fileSetId {
+      display: none;
+    }
   }
 }

@@ -41,6 +41,24 @@
         <!-- @tpm-schematics:end-region("form-field-profile-region") -->
 
     </mat-form-field>
+  <mat-form-field appearance="outline" >
+    <mat-label>TAG</mat-label>
+    <mat-select [formField]="newCardForm.tag"
+    >
+      <!-- @tpm-schematics:start-region("form-field-tag-options-region") -->
+      @for (lutItem of selectKVLUT("card-tag"); track lutItem) {
+        <mat-option [value]="lutItem.value">{{lutItem.key}}</mat-option>
+      }
+      <!-- @tpm-schematics:end-region("form-field-tag-options-region") -->
+
+    </mat-select>
+    @for (error of formError(newCardForm.tag()); track $index) {
+      <mat-error><span>{{ error }}</span></mat-error>
+    }
+    <!-- @tpm-schematics:start-region("form-field-tag-region") -->
+    <!-- @tpm-schematics:end-region("form-field-tag-region") -->
+
+  </mat-form-field>
     <mat-form-field appearance="outline" >
         <mat-label>Titolo</mat-label>
         <input  matInput [formField]="newCardForm.sys_title" placeholder="Titolo" />

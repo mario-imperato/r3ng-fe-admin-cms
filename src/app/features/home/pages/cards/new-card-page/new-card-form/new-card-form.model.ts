@@ -19,6 +19,7 @@ import {
 
 import * as form_helpers from "../../../../../../shared/helpers/form.helpers";
 
+
 export interface FieldDefinitionSelectOption {
   value: string;
   text: string;
@@ -27,12 +28,14 @@ export interface FieldDefinitionSelectOption {
 export interface NewCardFormFormData {
     _bid: string
     profile: string
+    tag: string
     sys_title: string
 }
 
 export const NewCardFormFormDataInitialState: NewCardFormFormData = {
     _bid: "",
     profile: "",
+    tag: "",
     sys_title: "",
 }
 
@@ -58,6 +61,11 @@ pattern(schemaPath._bid, /[A-Za-z0-9_]{1,15}/i, { message: "L'identificativo amm
 
 required(schemaPath.profile, { message: "il profilo e' obbligatorio" })
 // @tpm-schematics:end-region("model-schema-section-profile-region")
+
+// @tpm-schematics:start-region("model-schema-section-tag-region")
+ readonly(schemaPath.tag);
+required(schemaPath.tag, { message: "il tag e' obbligatorio" })
+// @tpm-schematics:end-region("model-schema-section-tag-region")
 
 // @tpm-schematics:start-region("model-schema-section-sys-title-region")
   required(schemaPath.sys_title, { message: "il titolo e' obbligatorio" });
@@ -109,6 +117,21 @@ export const NewCardFormFieldOptions : NewCardFormFieldDefinitionOptions[] = [
   x_former_args: []
 },
 {
+  field: 'tag',
+  placeHolder : 'TAG',
+  cssClass: '<%=o.cssClass%>',
+  hidden: false,
+  required: true,
+  readOnly: true,
+  disabled: false,
+  selectOptions: [
+         { value: "general", text: "Generale"},
+         { value: "carousel", text: "Carousel"},
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
+{
   field: 'sys_title',
   placeHolder : 'Titolo',
   cssClass: '<%=o.cssClass%>',
@@ -144,6 +167,14 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
       if (error.field == "profile") {
         errors.push({
           fieldTree: f.profile,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "tag") {
+        errors.push({
+          fieldTree: f.tag,
           kind: 'server',
           message: error.message,
         })

@@ -2,6 +2,9 @@
 
 .attachments-table-wrap {
   padding: 0 5px;
+  // Contain any residual overflow to the table on very narrow screens, so the table scrolls
+  // locally instead of giving the whole page a horizontal scrollbar.
+  overflow-x: auto;
 
   // Hidden (not removed) while the editor is open — keeps the table in the DOM so its scroll
   // position and any transient state are preserved when the editor closes.
@@ -19,12 +22,38 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 8px;
+    margin-bottom: 2px;   // keep the subtitle metadata tight under the title
   }
 
   .attachments-editor-title {
     font-weight: 600;
     color: var(--mat-sys-primary);
+  }
+
+  // Full, read-only metadata (content type + file_set_id): subtitles sitting tight under the title,
+  // then a divider + space that clearly separates this header block from the edit fields below.
+  .attachments-editor-meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+    margin: 0 0 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    font-size: 0.8rem;
+
+    dt {
+      font-weight: 600;
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    dd {
+      margin: 0;
+      word-break: break-all;   // long content type / id wrap instead of overflowing
+
+      &.mono {
+        font-family: Courier, monospace;
+      }
+    }
   }
 }
 
@@ -55,9 +84,25 @@
     white-space: nowrap;
   }
 
+  // Index column (first column, a short number): keep it compact and left-anchored so it hugs the
+  // table's left edge instead of floating in a wide, right-aligned cell and unbalancing the layout.
+  // min-width:0 lets the flex cell shrink to its content; alignment is set both ways since mat cells
+  // align via justify-content (flexbox) and text-align.
+  .mat-column-num {
+    flex: 0 0 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
   .mono {
     font-family: Courier, monospace;
     font-size: 0.8rem;
+  }
+
+  // Tipo shows its full value by default; the truncated variant is revealed on narrow (see @media).
+  .tipo-short {
+    display: none;
   }
 
   .actions {
@@ -74,5 +119,24 @@
   .confirm-label {
     font-size: 0.8rem;
     color: var(--mat-sys-error);
+  }
+}
+
+// On narrow screens (phone landscape and small windows): drop the File set id column, and swap the
+// content-type to its truncated variant (full on desktop). (Dim is dropped at every size.) Header
+// and body cells carry the generated `.mat-column-fileSetId` class, so they hide together.
+@media (max-width: 960px) {
+  .attachments-table {
+    .mat-column-fileSetId {
+      display: none;
+    }
+
+    .tipo-full {
+      display: none;
+    }
+
+    .tipo-short {
+      display: inline;
+    }
   }
 }

@@ -5,4 +5,6 @@
 }
 
 /* @tpm-schematics:start-region("bottom-file-region") */
+// Column widths are declared in the component's table definition via .withWidth(...) — no per-column
+// ::ng-deep rules needed here. sys_title is left without a width so it flexes to fill the row.
 /* @tpm-schematics:end-region("bottom-file-region") */

@@ -10,5 +10,10 @@
             <mat-icon>photo_camera</mat-icon>
         </button>
     </div>
+    <!-- Full image URL (copyable) under the image — only when the card actually has a picture. -->
+    @if (pictureUrl(); as url) {
+        <app-copy-field class="picture-url" [value]="url"
+                        copyTooltip="Copia URL" ariaLabel="Copia URL immagine"></app-copy-field>
+    }
     <input type="file" style="display: none" #inputFile (change)="fileChangeEvent($event)" />
 }

@@ -7,6 +7,7 @@ import { MatIconButton } from '@angular/material/button';
 // App-internal
 import { ImageCropUpload } from '../../../../../../shared/components/uploaders/image-crop-upload/image-crop-upload';
 import { ApiMessageComponent } from '../../../../../../shared/components/api-message/api-message.component';
+import { CopyField } from '../../../../../../shared/components/copy-field/copy-field';
 import * as image_helpers from '../../../../../../shared/helpers/img.helpers';
 import * as string_helpers from '../../../../../../shared/helpers/string.helpers';
 import * as app_globals from '../../../../../../app.globals';
@@ -20,7 +21,7 @@ import { GetMessageFor } from './card-detail-picture-form.dictionary';
 
 @Component({
   selector: 'app-card-detail-picture-form',
-  imports: [ImageCropUpload, MatIconModule, ApiMessageComponent, MatIconButton],
+  imports: [ImageCropUpload, MatIconModule, ApiMessageComponent, MatIconButton, CopyField],
   templateUrl: './card-detail-picture-form.component.html',
   styleUrl: './card-detail-picture-form.component.scss',
 })
@@ -63,6 +64,10 @@ export class CardDetailPictureFormComponent {
     const url = this.entity().pictures?.[0]?.url;
     return url ?? `${app_globals.APP_CONFIG_CONST.assetsBaseUrl}/console/icon-avatar.png`;
   });
+
+  // The stored URL of the card's picture, or null when none is set. Drives the copy field, which
+  // is shown only when a real picture exists (not for the placeholder avatar above).
+  protected readonly pictureUrl = computed<string | null>(() => this.entity().pictures?.[0]?.url ?? null);
 
   editImg = signal<boolean>(false);
   imageInfo = signal<image_helpers.ImageInfo>(new image_helpers.ImageInfo());

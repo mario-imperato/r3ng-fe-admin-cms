@@ -18,6 +18,7 @@ import {
   CardDetailAttachmentsFormComponent
 } from './card-detail-attachments-form/card-detail-attachments-form.component';
 import { CardDetailSeeAlsoForm } from './card-detail-see-also-form/card-detail-see-also-form';
+import { CardDetailYtVideosForm } from './card-detail-yt-videos-form/card-detail-yt-videos-form';
 
 
 // @tpm-schematics:start-region("item-detail-page-component-file-imports")
@@ -33,6 +34,7 @@ import { CardDetailSeeAlsoForm } from './card-detail-see-also-form/card-detail-s
     CardDetailGalleryFormComponent,
     CardDetailAttachmentsFormComponent,
     CardDetailSeeAlsoForm,
+    CardDetailYtVideosForm,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
   ],
@@ -95,6 +97,7 @@ export class CardDetailPageComponent {
         },
       ],
     },
+    { icon: 'smart_display', label: 'Video', command: 'yt-videos', status: 'active' },
   ];
 
   appBarActions = computed((): PageBarAction[] => {

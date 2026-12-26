@@ -10,6 +10,11 @@ export class DataTableColumnDefinition {
     columnHeader: string;
     columnHeaderClasses : string = 'no-class';
     columnCellClasses : string = 'no-class';
+    // Optional fixed column width, e.g. '120px'. When set, the column is pinned to this width
+    // (flex: 0 0 <width>) on both header and body cells; when unset the column keeps the table's
+    // default flex (it grows to share the remaining space). Prefer giving fixed widths to the
+    // content columns and leaving the one free-text column unset so it absorbs the slack.
+    columnWidth?: string;
     dtoPropertyName: string[] | undefined;
     pipeTransformer : any = NoOpPipe;
     pipeTransformerArgs : string[]= [];
@@ -87,6 +92,19 @@ export class DataTableColumnDefinition {
     withClass(c : string) : SimpleColumnDefinition {
         this.columnCellClasses = c
         return this
+    }
+
+    withWidth(w : string) : DataTableColumnDefinition {
+        this.columnWidth = w
+        return this
+    }
+
+    // The `flex` shorthand for this column's cells: a fixed basis when a width is set, otherwise
+    // null (no inline style) so the table's default flex applies and the column grows. A flex
+    // table keeps a column aligned only when its header and body cells share this value, so the
+    // template binds it on both.
+    get flexStyle() : string | null {
+        return this.columnWidth ? `0 0 ${this.columnWidth}` : null
     }
 }
 

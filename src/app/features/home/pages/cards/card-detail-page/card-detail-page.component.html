@@ -44,6 +44,13 @@
           <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
         </div>
       }
+
+      @if (formDisplayed() == "yt-videos") {
+        <div>
+          <div class="title">Video</div>
+          <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
+        </div>
+      }
        <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
 
     </div>
@@ -81,6 +88,10 @@
 
     @if (formDisplayed() == "see-also") {
       <app-card-detail-see-also-form [entity]="entity.value()" [command]="subCommand()" (entityModified)="entityModified($event)"></app-card-detail-see-also-form>
+    }
+
+    @if (formDisplayed() == "yt-videos") {
+      <app-card-detail-yt-videos-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-yt-videos-form>
     }
   }
 

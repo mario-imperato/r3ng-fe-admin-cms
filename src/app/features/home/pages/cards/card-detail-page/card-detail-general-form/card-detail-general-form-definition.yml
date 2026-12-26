@@ -21,20 +21,6 @@ forms:
             param: '/[A-Za-z0-9_]{1,15}/i'
             msg: L'identificativo ammette solo caratteri numerici, alfabetici e l'underscore
       - type: field
-        field-type: radio
-        name: sys_info_status
-        label: Visibilita'
-        col-span: 1
-        events:
-          - change               # => (change)="onContactMethodChange($event)"
-        select-options:
-          - value: enabled
-            text: Abilitata
-          - value: disabled
-            text: Disabilitata
-        validators:
-          - id: required
-      - type: field
         appearance: outline
         field-type: select
         name: profile
@@ -51,13 +37,19 @@ forms:
         validators:
           - id: required
       - type: field
-        field-type: date
-        name: ref_date
-        label: Data di riferimento
-        place-holder: gg/mm/aaaa
         appearance: outline
-        hint: Formato gg/mm/aaaa      # <mat-hint> — only this field-type uses it
+        field-type: select
+        name: tag
+        place-holder: TAG
         col-span: 1
+        read-only: true
+        # css-class: field-status
+        # Le select options non sono attive in quanto sosituite con un accesso a LUT.
+        select-options:
+          - value: "general"
+            text: "Generale"
+          - value: "carousel"
+            text: "Carousel"
         validators:
           - id: required
       - type: field
@@ -70,6 +62,30 @@ forms:
           - id: required
           - id: max-length
             param: 40
+      - type: field
+        field-type: radio
+        name: sys_info_status
+        label: Visibilita'
+        col-span: 1
+        events:
+          - change               # => (change)="onContactMethodChange($event)"
+        select-options:
+          - value: enabled
+            text: Abilitata
+          - value: disabled
+            text: Disabilitata
+        validators:
+          - id: required
+      - type: field
+        field-type: date
+        name: ref_date
+        label: Data di riferimento
+        place-holder: gg/mm/aaaa
+        appearance: outline
+        hint: Formato gg/mm/aaaa      # <mat-hint> — only this field-type uses it
+        col-span: 1
+        validators:
+          - id: required
 
 
 # supported types: text, password, recaptcha

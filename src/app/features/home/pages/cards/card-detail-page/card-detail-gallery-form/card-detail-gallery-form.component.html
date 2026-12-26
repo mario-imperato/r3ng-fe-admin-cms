@@ -6,6 +6,9 @@
   <div class="gallery-preview">
     <app-picker-panel [title]="item.caption || 'Anteprima'" [summary]="previewSummary(item)"
                       [shadowed]="true" (onPickerClose)="closePreview()">
+      <!-- Full image URL as a fenced code block with a copy-to-clipboard button. -->
+      <app-copy-field class="preview-url" [value]="item.url"
+                      copyTooltip="Copia URL" ariaLabel="Copia URL immagine"></app-copy-field>
       <img class="preview-img" [src]="item.url" [alt]="item.caption || 'Anteprima elemento galleria'" />
     </app-picker-panel>
   </div>

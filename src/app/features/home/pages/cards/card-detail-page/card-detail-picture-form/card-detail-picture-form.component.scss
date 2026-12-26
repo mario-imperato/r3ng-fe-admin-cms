@@ -1,4 +1,7 @@
 .card-image {
+  // border-box so the 640px includes the 1px border — otherwise the border sits outside and the
+  // box is 642px wide, whereas the copy-field below is 640px, leaving their right edges misaligned.
+  box-sizing: border-box;
   max-width: 640px;
   border: 1px solid #777;
   position: relative;
@@ -14,6 +17,13 @@
   position: absolute;
   bottom: 10px;
   right: 10px;
+}
+
+/* Copyable image URL under the picture; the shared copy-field owns no margin, so space it here. */
+.picture-url {
+  display: block;
+  max-width: 640px;
+  margin-top: 8px;
 }
 
 /* Cropper on-screen size is now driven by the ImageSpec (canvasWidth / canvasMaxHeight). */

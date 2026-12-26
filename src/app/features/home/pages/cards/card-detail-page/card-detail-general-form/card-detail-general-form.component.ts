@@ -19,10 +19,10 @@ import * as form_definition from "./card-detail-general-form.model";
 import {FieldTree, FormField, FieldState, form, WithFieldTree, ValidationError} from "@angular/forms/signals";
 
 // @tpm-schematics:start-region("import-section-region")
-/* TODO: organize imports. Extra imports go here.
+
 import {CacheKVPService} from "../../../../../../store/system/key-value-cache";
 import * as key_value_store from "../../../../../../store/system/key-value";
-*/
+
 import {MatError, MatFormField, MatHint, MatInput, MatLabel, MatSuffix} from "@angular/material/input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import { MatOption } from '@angular/material/core';
@@ -73,7 +73,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
 
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
   #location = inject(Location);
-  // kvCache = inject(CacheKVPService)
+  kvCache = inject(CacheKVPService)
   private destroyRef = inject(DestroyRef);
 
   protected readonly cardDetailGeneralFormModel =
@@ -222,7 +222,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
     return [];
   }
 
-  /*
+
   selectKVLUT(pkgName :string) : key_value_store.KeyValue[] {
     const kvp = this.kvCache.getPackage(pkgName)
     if (kvp) {
@@ -231,7 +231,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
 
     return []
   }
-  */
+
 
   protected formError(fieldState: FieldState<string, string>): string[] {
     return form_helpers.formError(fieldState);

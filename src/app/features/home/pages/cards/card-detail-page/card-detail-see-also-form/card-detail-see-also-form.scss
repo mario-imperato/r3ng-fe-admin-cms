@@ -2,6 +2,9 @@
 
 .see-also-table-wrap {
   padding: 0 5px;
+  // Contain any residual overflow to the table on very narrow screens, so the table scrolls
+  // locally instead of giving the whole page a horizontal scrollbar.
+  overflow-x: auto;
 
   // Hidden (not removed) while the editor is open — keeps the table in the DOM so its scroll
   // position and any transient state are preserved when the editor closes.
@@ -36,12 +39,23 @@
     white-space: nowrap;
   }
 
-  // The destination (URL or page id) can be long; keep it from blowing out the row.
+  // Index column (first column, a short number): keep it compact and left-anchored so it hugs the
+  // table's left edge instead of floating in a wide, right-aligned cell and unbalancing the layout.
+  // min-width:0 lets the flex cell shrink to its content; alignment is set both ways since mat cells
+  // align via justify-content (flexbox) and text-align.
+  .mat-column-num {
+    flex: 0 0 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  // The destination (URL or page id) can be long; cap the column width and let it wrap across
+  // lines (URLs have no spaces, so `overflow-wrap: anywhere` breaks them where needed) instead of
+  // clipping it to a single ellipsized line.
   .target {
     max-width: 320px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .actions {
@@ -58,6 +72,18 @@
   .confirm-label {
     font-size: 0.8rem;
     color: var(--mat-sys-error);
+  }
+}
+
+// On narrow screens (phone landscape and small windows) drop the Tipo and URL columns — the URL in
+// particular is long and clutters the row — leaving just #, Titolo and Azioni. Header and body cells
+// carry the generated `.mat-column-<name>` class, so they hide together.
+@media (max-width: 960px) {
+  .see-also-table {
+    .mat-column-mode,
+    .mat-column-target {
+      display: none;
+    }
   }
 }
 

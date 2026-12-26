@@ -35,6 +35,22 @@ forms:
           - id: required
       - type: field
         appearance: outline
+        field-type: select
+        name: tag
+        place-holder: TAG
+        col-span: 1
+        read-only: true
+        # css-class: field-status
+        # Le select options non sono attive in quanto sosituite con un accesso a LUT.
+        select-options:
+          - value: "general"
+            text: "Generale"
+          - value: "carousel"
+            text: "Carousel"
+        validators:
+          - id: required
+      - type: field
+        appearance: outline
         field-type: text
         name: sys_title
         place-holder: Titolo

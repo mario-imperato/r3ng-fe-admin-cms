@@ -37,6 +37,10 @@ export const CardEndpointConfig = {
   deleteAttachment: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/attachments/{5}`,
   deleteAllAttachments: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/attachments`,
   putAttachment: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/attachments/{5}`,
+  // yt_videos (string[] of YouTube video ids). A single whole-array replace route used for every
+  // mutation (add / delete / reorder): the body is the full ordered id list and the backend echoes
+  // the stored result (see YtVideosFormResponse). Same simple contract as replaceSeeAlso.
+  putYtVideos: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/yt-videos`,
 };
 
 export interface CardFormResponse extends FormResponse {
@@ -55,6 +59,12 @@ export interface HrefsFormResponse extends FormResponse {
 // guessing the result — exactly like the see_also mutations above.
 export interface AttachmentsFormResponse extends FormResponse {
   attachments: FileRef[];
+}
+
+// Response for a yt_videos mutation (add / delete / reorder): the backend echoes the full,
+// authoritative ordered id list so the client re-renders from it instead of guessing the result.
+export interface YtVideosFormResponse extends FormResponse {
+  yt_videos: string[];
 }
 
 // @tpm-schematics:end-region("endpoint-config-section")

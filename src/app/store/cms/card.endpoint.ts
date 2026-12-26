@@ -4,7 +4,7 @@ import { firstValueFrom, Observable, take, throwError } from 'rxjs';
 import {map, catchError} from 'rxjs/operators';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
-import { Card, CardEndpointConfig, CardDSQueryResponse, CardFormResponse, HrefsFormResponse, AttachmentsFormResponse } from './card';
+import { Card, CardEndpointConfig, CardDSQueryResponse, CardFormResponse, HrefsFormResponse, AttachmentsFormResponse, YtVideosFormResponse } from './card';
 import { Href } from '../commons/href';
 
 // Prereq environment imports
@@ -271,6 +271,45 @@ export class CardEndpoint {
     return firstValueFrom(
       this.http
         .post<HrefsFormResponse>(u, json, {
+          responseType: 'json',
+          withCredentials: true,
+          headers: headers,
+        })
+        .pipe(
+          map((response) => response),
+          takeUntilDestroyed(destroyRef),
+          take(1),
+          catchError((error: HttpErrorResponse) => {
+            console.error(semLogContext, error);
+            return throwError(() => error);
+          }),
+        ),
+    );
+  }
+
+  // PUT .../cards/{bid}/yt-videos with the FULL yt_videos array (string[] of YouTube ids) as the
+  // body — used for every mutation (add / delete / reorder), exactly like replaceSeeAlso. The
+  // backend replaces the card's yt_videos with this array and echoes the stored result
+  // (YtVideosFormResponse), which the caller uses to re-render the list.
+  replaceYtVideos(
+    destroyRef: DestroyRef | undefined,
+    bid: string,
+    ids: string[],
+  ): Promise<YtVideosFormResponse> {
+    const semLogContext = 'card-endpoint::replace-yt-videos';
+    const u = stringHelpers.format(
+      CardEndpointConfig.putYtVideos,
+      this.urlSiteInfo.domain,
+      this.urlSiteInfo.site,
+      this.urlSiteInfo.siteScope,
+      this.urlSiteInfo.language,
+      bid,
+    );
+    const headers = { accept: 'application/json', 'Content-type': 'application/json' };
+    const json = JSON.stringify(ids);
+    return firstValueFrom(
+      this.http
+        .put<YtVideosFormResponse>(u, json, {
           responseType: 'json',
           withCredentials: true,
           headers: headers,

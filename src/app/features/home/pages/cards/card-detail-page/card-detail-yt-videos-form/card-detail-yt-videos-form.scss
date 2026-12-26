@@ -1,0 +1,130 @@
+@use '@angular/material' as mat;
+
+.yt-main {
+  padding: 0 5px;
+
+  // Hidden (not removed) while the row preview is open — keeps the table in the DOM so its scroll
+  // position and any transient state are preserved when the preview closes.
+  &.is-hidden {
+    display: none;
+  }
+}
+
+// Add bar: text field + "Aggiungi" button on one row.
+.yt-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+
+  .yt-add-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 520px;
+    padding: 8px 10px;
+    font: inherit;
+    color: var(--mat-sys-on-surface);
+    background: var(--mat-sys-surface);
+    border: 1px solid var(--mat-sys-outline-variant);
+
+    &:focus-visible {
+      outline: 2px solid var(--mat-sys-primary);
+      outline-offset: -1px;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--mat-sys-error);
+    }
+  }
+}
+
+// Live preview of the id being typed, and the on-demand row preview overlay.
+.yt-live-preview {
+  margin: 0 0 12px;
+}
+
+.yt-row-preview {
+  margin: 0 5px 16px;
+
+  youtube-player {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+  padding: 10px 0;
+}
+
+.error {
+  color: var(--mat-sys-error);
+  padding: 10px 0;
+}
+
+// mat-table: only the column-specific tweaks; Material owns the row/cell structure.
+.yt-table {
+  width: 100%;
+
+  // Themed (red) headers, matching the app's data-table.
+  @include mat.table-overrides((
+    header-headline-color: var(--mat-sys-primary),
+  ));
+
+  // A little vertical breathing room so the thumbnail isn't flush against the row dividers.
+  .mat-mdc-cell {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  // Index column (first column, a short number): keep it compact and left-anchored so it hugs the
+  // table's left edge instead of floating in a wide, right-aligned cell and unbalancing the layout.
+  // min-width:0 lets the flex cell shrink to its content; alignment is set both ways since mat cells
+  // align via justify-content (flexbox) and text-align.
+  .mat-column-num {
+    flex: 0 0 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .thumb {
+    width: 112px;
+  }
+
+  .yt-thumb {
+    display: block;
+    width: 96px;
+    height: 54px;
+    object-fit: cover;
+    border: 1px solid var(--mat-sys-outline-variant);
+  }
+
+  .mono {
+    font-family: Courier, monospace;
+    font-size: 0.8rem;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .confirm-label {
+    font-size: 0.8rem;
+    color: var(--mat-sys-error);
+  }
+}

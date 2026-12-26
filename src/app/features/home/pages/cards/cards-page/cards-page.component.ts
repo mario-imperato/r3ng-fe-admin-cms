@@ -57,19 +57,22 @@ export class CardsPagePageComponent implements AfterViewInit, OnInit, OnDestroy 
   // TODO edit the data and change based on your properties. A tableDefinition defines the columns composing the view.
   // each column specifies the label, the id and the property of the incoming data that matches to.
   // A special definition is reserved to specify the actions that can be taken on the row-entity.
+  // Column widths are declared here with .withWidth(...): the content columns are pinned, and
+  // sys_title (Titolo) is left unset so it flexes to absorb the remaining width.
   tableDefinition: DataTableDefinition = new DataTableDefinition([
-    new SimpleColumnDefinition('_bid', 'Id').withBeanPropertyName('_bid'),
-    new SimpleColumnDefinition('profile', 'Profilo').withBeanPropertyName('profile'),
-    new SimpleColumnDefinition('sys_title', 'Titolo')
+    new SimpleColumnDefinition('_bid', 'Id').withBeanPropertyName('_bid').withWidth('180px'),
+    new SimpleColumnDefinition('profile', 'Profilo').withBeanPropertyName('profile').withWidth('120px'),
+    new SimpleColumnDefinition('tag', 'TAG').withBeanPropertyName('tag').withWidth('120px'),
+    new SimpleColumnDefinition('sys_title', 'Titolo di Sistema')
       .withBeanPropertyName('sys_title')
       .withSort(true),
-    new SimpleColumnDefinition('ref_date', 'Data').withBeanPropertyName('ref_date').withSort(true),
+    new SimpleColumnDefinition('ref_date', 'Data').withBeanPropertyName('ref_date').withSort(true).withWidth('120px'),
     // new SimpleColumnDefinition( 'sysInfo.createdat', 'Data creazione',).withBeanPropertyName('sysInfo.createdat').withPipeTransformer(DatePipe),
     new DataTableColumnDefinitionIconAction('row-actions', '').withAction(
       'item-detail',
       'edit',
       '',
-    ),
+    ).withWidth('100px'),
     //     .withAction('delete-item', 'delete', 'datatable-icon-action-warn'),
   ]);
 
@@ -164,10 +167,7 @@ export class CardsPagePageComponent implements AfterViewInit, OnInit, OnDestroy 
     // TODO: Put here your row actions. sync with the html template and uncomment as needed
     switch (event.command) {
       case 'item-detail':
-        const u1 = string_helpers.format(
-          this.#ItemDetailPageRoute,
-          event.data._bid,
-        );
+        const u1 = string_helpers.format(this.#ItemDetailPageRoute, event.data._bid);
         this.router.navigateByUrl(u1);
         break;
     }
