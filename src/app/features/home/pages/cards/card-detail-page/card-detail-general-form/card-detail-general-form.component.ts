@@ -29,7 +29,7 @@ import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { UpperCaseDirective } from '../../../../../../shared/directives/forms/upper-case.directive';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 // @tpm-schematics:end-region("import-section-region")
 
 @Component({
@@ -104,7 +104,14 @@ export class CardDetailGeneralFormComponent implements OnInit {
     this.cardDetailGeneralForm.profile().value.set(bean.profile || '');
     this.cardDetailGeneralForm.sys_title().value.set(bean.sys_title || '');
     this.cardDetailGeneralForm.sys_info_status().value.set(bean.sys_info.status || '');
+    this.cardDetailGeneralForm.groups().value.set(bean.groups || []);
     this.cardDetailGeneralForm.tag().value.set(bean.tag || '');
+
+    // ref_date arrives from the backend as a `yyyy-MM-dd` string; the datepicker
+    // binds to a Date, so parse it as a local calendar date (no UTC day-shift).
+    if (bean.ref_date) {
+      this.cardDetailGeneralForm.ref_date().value.set(parseISO(bean.ref_date));
+    }
   }
   // @tpm-schematics:end-region("init-form-region")
 
@@ -234,8 +241,8 @@ export class CardDetailGeneralFormComponent implements OnInit {
   }
 
 
-  protected formError(fieldState: FieldState<string, string>): string[] {
-    return form_helpers.formError(fieldState);
+  protected formError<T>(fieldState: FieldState<T, string>): string[] {
+    return form_helpers.formError(fieldState as FieldState<string, string>);
   }
 
   protected formDateError(fieldState: FieldState<Date, string>): string[] {

@@ -30,7 +30,7 @@
 
 
 
-    <mat-form-field appearance="outline"  class="col1-span1">
+    <mat-form-field appearance="outline"  class="col2-span1">
         <mat-label>Profilo</mat-label>
         @if (cardDetailGeneralForm.profile().readonly()) {
           <!-- Read-only: no dropdown. The value stays in the form model (set by the loader
@@ -55,7 +55,7 @@
 
       </mat-form-field>
 
-  <mat-form-field appearance="outline"  class="col2-span1">
+  <mat-form-field appearance="outline"  class="col1-span1">
     <mat-label>TAG</mat-label>
     <mat-select [formField]="cardDetailGeneralForm.tag"
     >
@@ -73,6 +73,26 @@
     <!-- @tpm-schematics:end-region("form-field-tag-region") -->
 
   </mat-form-field>
+
+  <mat-form-field appearance="outline"  class="col2-span1">
+    <mat-label>Gruppi</mat-label>
+    <mat-select multiple [formField]="cardDetailGeneralForm.groups"
+    >
+      <!-- @tpm-schematics:start-region("form-field-groups-options-region") -->
+      @for (lutItem of selectKVLUT("card-group"); track lutItem) {
+        <mat-option [value]="lutItem.key">{{lutItem.value}}</mat-option>
+      }
+      <!-- @tpm-schematics:end-region("form-field-groups-options-region") -->
+
+    </mat-select>
+    @for (error of formError(cardDetailGeneralForm.groups()); track $index) {
+      <mat-error><span>{{ error }}</span></mat-error>
+    }
+    <!-- @tpm-schematics:start-region("form-field-groups-region") -->
+    <!-- @tpm-schematics:end-region("form-field-groups-region") -->
+
+  </mat-form-field>
+
       <mat-form-field appearance="outline"  class="col1-span2">
         <mat-label>Titolo di sistema</mat-label>
         <input  matInput [formField]="cardDetailGeneralForm.sys_title" placeholder="Titolo" />

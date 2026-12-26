@@ -29,6 +29,7 @@ export interface CardDetailGeneralFormFormData {
     _bid: string
     profile: string
     tag: string
+    groups: string[]
     sys_title: string
     sys_info_status: string
     ref_date: Date
@@ -38,6 +39,7 @@ export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFor
     _bid: "",
     profile: "",
     tag: "",
+    groups: [],
     sys_title: "",
     sys_info_status: "",
     ref_date: new Date(),
@@ -70,6 +72,10 @@ required(schemaPath.profile, { message: "il profile e' obbligatorio" })
  readonly(schemaPath.tag);
 required(schemaPath.tag, { message: "il tag e' obbligatorio" })
 // @tpm-schematics:end-region("model-schema-section-tag-region")
+
+// @tpm-schematics:start-region("model-schema-section-groups-region")
+
+// @tpm-schematics:end-region("model-schema-section-groups-region")
 
 // @tpm-schematics:start-region("model-schema-section-sys-title-region")
 
@@ -147,6 +153,19 @@ export const CardDetailGeneralFormFieldOptions : CardDetailGeneralFormFieldDefin
   x_former_args: []
 },
 {
+  field: 'groups',
+  placeHolder : 'Gruppi',
+  cssClass: '<%=o.cssClass%>',
+  hidden: false,
+  required: false,
+  readOnly: false,
+  disabled: false,
+  selectOptions: [
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
+{
   field: 'sys_title',
   placeHolder : 'Titolo',
   cssClass: '<%=o.cssClass%>',
@@ -218,6 +237,14 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
       if (error.field == "tag") {
         errors.push({
           fieldTree: f.tag,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "groups") {
+        errors.push({
+          fieldTree: f.groups,
           kind: 'server',
           message: error.message,
         })

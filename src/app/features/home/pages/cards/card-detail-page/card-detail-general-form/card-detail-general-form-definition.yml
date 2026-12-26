@@ -54,6 +54,12 @@ forms:
           - id: required
       - type: field
         appearance: outline
+        field-type: select
+        name: groups
+        place-holder: Gruppi
+        col-span: 1
+      - type: field
+        appearance: outline
         field-type: text
         name: sys_title
         place-holder: Titolo
@@ -62,6 +68,8 @@ forms:
           - id: required
           - id: max-length
             param: 40
+        html-attributes:
+          - multiple
       - type: field
         field-type: radio
         name: sys_info_status
