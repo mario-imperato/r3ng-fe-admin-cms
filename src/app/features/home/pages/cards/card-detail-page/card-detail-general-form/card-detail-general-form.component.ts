@@ -104,6 +104,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
     this.cardDetailGeneralForm.profile().value.set(bean.profile || '');
     this.cardDetailGeneralForm.sys_title().value.set(bean.sys_title || '');
     this.cardDetailGeneralForm.sys_info_status().value.set(bean.sys_info.status || '');
+    this.cardDetailGeneralForm.tag().value.set(bean.tag || '');
   }
   // @tpm-schematics:end-region("init-form-region")
 

@@ -61,7 +61,7 @@
     >
       <!-- @tpm-schematics:start-region("form-field-tag-options-region") -->
       @for (lutItem of selectKVLUT("card-tag"); track lutItem) {
-        <mat-option [value]="lutItem.value">{{lutItem.key}}</mat-option>
+        <mat-option [value]="lutItem.key">{{lutItem.key}}</mat-option>
       }
       <!-- @tpm-schematics:end-region("form-field-tag-options-region") -->
 

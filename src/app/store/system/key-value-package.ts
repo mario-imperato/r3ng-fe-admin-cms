@@ -5,13 +5,11 @@ import {SysInfo} from "../commons/sys-info"
 
 // @tpm-schematics:start-region("top-file-section")
 
-export class Categories {
-    public static readonly ADMIN_APP_GENERAL = "admin-app-general";
-}
-
 export class KVPNames {
-    public static readonly KVP_THEME = "theme";
-    public static readonly KVP_APPS = "apps";
+  public static readonly KVP_THEME = 'theme';
+  public static readonly KVP_APPS = 'apps';
+  public static readonly KVP_CARD_TAG = 'card-tag';
+  public static readonly KVP_CARD_GROUP = 'card-group';
 }
 
 // @tpm-schematics:end-region("top-file-section")
