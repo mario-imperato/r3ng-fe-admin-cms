@@ -69,20 +69,26 @@ forms:
           - id: required
           - id: max-length
             param: 40
+#      - type: field
+#        field-type: radio
+#        name: sys_info_status
+#        label: Visibilita'
+#        col-span: 1
+#        events:
+#          - change               # => (change)="onContactMethodChange($event)"
+#        select-options:
+#          - value: enabled
+#            text: Abilitata
+#          - value: disabled
+#            text: Disabilitata
+#        validators:
+#          - id: required
       - type: field
-        field-type: radio
-        name: sys_info_status
-        label: Visibilita'
+        field-type: checkbox
+        name: with_link_card
+        label: Pubblica
+        appearance: outline
         col-span: 1
-        events:
-          - change               # => (change)="onContactMethodChange($event)"
-        select-options:
-          - value: enabled
-            text: Abilitata
-          - value: disabled
-            text: Disabilitata
-        validators:
-          - id: required
       - type: field
         field-type: date
         name: ref_date

@@ -111,7 +111,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
     this.cardDetailGeneralForm.sys_info_status().value.set(bean.sys_info.status === 'enabled');
     this.cardDetailGeneralForm.groups().value.set(bean.groups || []);
     this.cardDetailGeneralForm.tag().value.set(bean.tag || '');
-
+    this.cardDetailGeneralForm.with_link_card().value.set(bean.with_link_card || false);
     // ref_date arrives from the backend as a `yyyy-MM-dd` string; the datepicker
     // binds to a Date, so parse it as a local calendar date (no UTC day-shift).
     if (bean.ref_date) {

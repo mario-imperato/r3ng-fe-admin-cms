@@ -26,30 +26,32 @@ export interface FieldDefinitionSelectOption {
 }
 
 export interface CardDetailGeneralFormFormData {
-    _bid: string
-    profile: string
-    tag: string
-    groups: string[]
-    sys_title: string
-    sys_info_status: boolean
-    ref_date: Date
-    link_mode: string
-    link_page_bid: string
-    link_url: string
+  _bid: string;
+  profile: string;
+  tag: string;
+  groups: string[];
+  sys_title: string;
+  sys_info_status: boolean;
+  with_link_card: boolean;
+  ref_date: Date;
+  link_mode: string;
+  link_page_bid: string;
+  link_url: string;
 }
 
 export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFormData = {
-    _bid: "",
-    profile: "",
-    tag: "",
-    groups: [],
-    sys_title: "",
-    sys_info_status: false,
-    ref_date: new Date(),
-    link_mode: "",
-    link_page_bid: "",
-    link_url: "",
-}
+  _bid: '',
+  profile: '',
+  tag: '',
+  groups: [],
+  sys_title: '',
+  sys_info_status: false,
+  with_link_card: false,
+  ref_date: new Date(),
+  link_mode: '',
+  link_page_bid: '',
+  link_url: '',
+};
 
 /*  Custom Validator example [see also](https://angular.dev/guide/forms/signals/validation#custom-validation-rules)
  *  validate(schemaPath.--field-name--, ({value}) => {
@@ -89,11 +91,9 @@ required(schemaPath.sys_title, { message: "il sys_title e' obbligatorio" })
 maxLength(schemaPath.sys_title, 40, { message: "la lunghezza del sys_title supera i limiti consentiti" })
 // @tpm-schematics:end-region("model-schema-section-sys-title-region")
 
-// @tpm-schematics:start-region("model-schema-section-sys-info-status-region")
+// @tpm-schematics:start-region("model-schema-section-with-link-card-region")
 
-// Rendered as an on/off slide toggle (enabled/disabled). A boolean always has a
-// value, so no `required` validation is needed.
-// @tpm-schematics:end-region("model-schema-section-sys-info-status-region")
+// @tpm-schematics:end-region("model-schema-section-with-link-card-region")
 
 // @tpm-schematics:start-region("model-schema-section-ref-date-region")
 
@@ -218,16 +218,14 @@ export const CardDetailGeneralFormFieldOptions : CardDetailGeneralFormFieldDefin
   x_former_args: []
 },
 {
-  field: 'sys_info_status',
+  field: 'with_link_card',
   placeHolder : '',
   cssClass: '<%=o.cssClass%>',
   hidden: false,
-  required: true,
+  required: false,
   readOnly: false,
   disabled: false,
   selectOptions: [
-         { value: "enabled", text: "Abilitata"},
-         { value: "disabled", text: "Disabilitata"},
   ],
   x_former: undefined,
   x_former_args: []
@@ -341,9 +339,9 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
         })
       }
 
-      if (error.field == "sys_info_status") {
+      if (error.field == "with_link_card") {
         errors.push({
-          fieldTree: f.sys_info_status,
+          fieldTree: f.with_link_card,
           kind: 'server',
           message: error.message,
         })

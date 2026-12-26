@@ -221,6 +221,24 @@
   }
 
   /*
+   * A group of related slide toggles laid out as a single row (e.g. a pair of
+   * status switches). `min-height: 56px` + vertical centering match a Material
+   * field's control-box height, so the group sits level with a form field that
+   * shares its row in a grid (grids here top-align cells). Wraps to a second line
+   * on narrow widths. Add a column-span class (e.g. `col1-span1`) alongside it for
+   * grid placement.
+   */
+  .toggle-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 24px;
+    row-gap: 8px;
+    min-height: 56px;
+  }
+
+  /*
    * Section separator between field groups.
    *
    * A full-width rule used to visually partition a form into groups (e.g. a

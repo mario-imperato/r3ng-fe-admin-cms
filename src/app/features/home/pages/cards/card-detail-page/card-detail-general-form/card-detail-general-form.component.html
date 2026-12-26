@@ -12,17 +12,38 @@
     <!-- @tpm-schematics:start-region("card-detail-general-form-component-html-bof-layout") -->
     <!-- @tpm-schematics:end-region("card-detail-general-form-component-html-bof-layout") -->
 
-  <!-- sys_info_status as an on/off slide toggle; the label reflects the current
-       state (Abilitata / Disabilitata). The form field holds a boolean. -->
-  <div class="toggle-field col1-span1">
+  <!-- Status toggles grouped together: Abilitata (sys_info_status, label reflects
+       the on/off state) and Pubblica (with_link_card). Both hold booleans. -->
+  <div class="toggle-group col1-span1">
     <mat-slide-toggle [formField]="cardDetailGeneralForm.sys_info_status"
                       (change)="onSysInfoStatusChange($event)">
       {{ cardDetailGeneralForm.sys_info_status().value() ? 'Abilitata' : 'Disabilitata' }}
     </mat-slide-toggle>
 
+    <mat-slide-toggle [formField]="cardDetailGeneralForm.with_link_card">
+      Pubblica
+    </mat-slide-toggle>
+
     <!-- @tpm-schematics:start-region("form-field-sys_info_status-region") -->
     <!-- @tpm-schematics:end-region("form-field-sys_info_status-region") -->
   </div>
+
+  <mat-form-field appearance="outline"  class="col2-span1">
+    <mat-label>Data di riferimento</mat-label>
+    <input  matInput
+            [matDatepicker]="ref_date_picker"
+            placeholder="gg/mm/aaaa"
+            [formField]="cardDetailGeneralForm.ref_date"
+    /><mat-hint>Formato gg/mm/aaaa</mat-hint>
+    <mat-datepicker-toggle matIconSuffix [for]="ref_date_picker"></mat-datepicker-toggle>
+    <mat-datepicker #ref_date_picker  ></mat-datepicker>
+    @for (error of formDateError(cardDetailGeneralForm.ref_date()); track $index) {
+      <mat-error><span>{{ error }}</span></mat-error>
+    }
+    <!-- @tpm-schematics:start-region("form-field-birthDate-region") -->
+    <!-- @tpm-schematics:end-region("form-field-birthDate-region") -->
+
+  </mat-form-field>
 
     <mat-form-field appearance="outline"  class="col1-span1">
         <mat-label>Id.</mat-label>
@@ -114,23 +135,6 @@
         <!-- @tpm-schematics:end-region("form-field-sys_title-region") -->
 
     </mat-form-field>
-
-  <mat-form-field appearance="outline"  class="col2-span1">
-    <mat-label>Data di riferimento</mat-label>
-    <input  matInput
-            [matDatepicker]="ref_date_picker"
-            placeholder="gg/mm/aaaa"
-            [formField]="cardDetailGeneralForm.ref_date"
-    /><mat-hint>Formato gg/mm/aaaa</mat-hint>
-    <mat-datepicker-toggle matIconSuffix [for]="ref_date_picker"></mat-datepicker-toggle>
-    <mat-datepicker #ref_date_picker  ></mat-datepicker>
-    @for (error of formDateError(cardDetailGeneralForm.ref_date()); track $index) {
-      <mat-error><span>{{ error }}</span></mat-error>
-    }
-    <!-- @tpm-schematics:start-region("form-field-birthDate-region") -->
-    <!-- @tpm-schematics:end-region("form-field-birthDate-region") -->
-
-  </mat-form-field>
 
   <!-- Section separator: visually partitions the "Link" group (mode + page id +
        url, the last three fields) from the rest of the form. Spans both columns. -->
