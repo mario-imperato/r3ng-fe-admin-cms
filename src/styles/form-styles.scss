@@ -105,13 +105,26 @@
     display: flex;
     flex-direction: column;
     row-gap: 10px;
-    // No top margin. A sibling `mat-form-field` in the same grid row starts its
-    // outlined control box at the cell top (Material form fields carry no top
-    // margin), so zeroing it here makes the first tile's top edge line up with
-    // that box top. Keep a bottom margin for vertical rhythm when fields stack
-    // (mobile / single column). This is the general rule for any custom control
-    // wrapper sharing a row with Material form fields: no top offset.
-    margin: 0 0 12px;
+    // Height-match a plain outline field under dynamic subscript sizing.
+    // `subscriptSizing: "dynamic"` is set globally (app.config.ts), so a field
+    // reserves NO space below its 56px control box unless a hint/error is
+    // actually shown, and the gap between rows comes entirely from the grid
+    // `row-gap`. The tiles are already pinned to that 56px control-box height, so
+    // the wrapper must add nothing below it: no top margin (the top already
+    // aligns with a field's box top) and — crucially — no bottom margin on
+    // desktop, because a margin stacks on top of the `row-gap` and over-spaces
+    // the row beneath (the "extra space below" the tiles). With margin zeroed, a
+    // radio group sits exactly like a plain field, top AND bottom aligned; a
+    // neighbour that happens to show a hint (e.g. the datepicker) is simply
+    // taller for that row, as any hinted field is beside a non-hinted one.
+    margin: 0;
+
+    // Mobile: the layout drops to a flex column with no `row-gap`, so restore a
+    // bottom margin for rhythm between stacked controls (dynamic fields show no
+    // subscript, so there is otherwise nothing between them).
+    @media screen and (max-width: 992px) {
+      margin-bottom: 12px;
+    }
 
     .field-radio-group-label {
       font-size: 13px;
@@ -125,6 +138,22 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 12px;
+    }
+
+    // Opt-in modifier: `class="field-radio-group field-radio-group--single-row"`.
+    // Lays the options as EQUAL-width columns that fill the cell and shrink
+    // together, keeping them on one row — instead of the base rule's fixed
+    // 200px-min columns, which only fit two across a half-width cell, so the
+    // third wraps and the two stretch. Overriding `grid-template-columns` to
+    // `none` and flowing by column creates one `1fr` column per option, so it
+    // adapts to any option count with no hard-coded number and never wraps. Use
+    // it for a small set of short options that should read as a single aligned
+    // row (like a yes/no pair). The compound selector keeps it ahead of the base
+    // rule above regardless of source order.
+    &.field-radio-group--single-row mat-radio-group {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
     }
 
     // Each radio becomes a bordered card.
@@ -175,6 +204,38 @@
       font: var(--mat-sys-body-small);
       color: var(--mat-sys-error);
     }
+  }
+
+  /*
+   * Slide toggle: spacing between the switch and its label.
+   *
+   * Material lays the switch and label out as an inline-flex row
+   * (`.mat-internal-form-field`) and the label carries no padding, so the text
+   * sits flush against the switch and reads as cramped. A gap on that row gives
+   * it breathing room. Global (not a component style) because the row is inside
+   * the toggle's Material-rendered DOM; scoped to `mat-slide-toggle` so it does
+   * not affect the radio/checkbox internals that reuse the same class.
+   */
+  mat-slide-toggle .mat-internal-form-field {
+    gap: 8px;
+  }
+
+  /*
+   * Section separator between field groups.
+   *
+   * A full-width rule used to visually partition a form into groups (e.g. a
+   * "Link" group of related fields). Markup is a native `<hr>`, so it carries an
+   * implicit role="separator" with no extra ARIA. Reset the UA border/margins
+   * and draw a single theme-aware line; a little extra vertical margin beyond a
+   * grid's row-gap signals the break without shouting. In a two-column grid, give
+   * the element a full-width span class (e.g. `col1-span2`) so it crosses both
+   * columns.
+   */
+  hr.form-group-divider {
+    border: none;
+    border-top: 1px solid var(--mat-sys-outline-variant);
+    margin: 8px 0;
+    width: 100%;
   }
 
   /*

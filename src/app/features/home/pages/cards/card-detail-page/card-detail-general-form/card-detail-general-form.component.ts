@@ -30,6 +30,7 @@ import { MatSelect } from '@angular/material/select';
 import { UpperCaseDirective } from '../../../../../../shared/directives/forms/upper-case.directive';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { format, parseISO } from 'date-fns';
+import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
 // @tpm-schematics:end-region("import-section-region")
 
 @Component({
@@ -52,6 +53,7 @@ import { format, parseISO } from 'date-fns';
     UpperCaseDirective,
     MatRadioGroup,
     MatRadioButton,
+    MatSlideToggle,
     MatDatepickerInput,
     MatDatepickerToggle,
     MatDatepicker,
@@ -73,7 +75,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
 
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
   #location = inject(Location);
-  kvCache = inject(CacheKVPService)
+  kvCache = inject(CacheKVPService);
   private destroyRef = inject(DestroyRef);
 
   protected readonly cardDetailGeneralFormModel =
@@ -103,7 +105,10 @@ export class CardDetailGeneralFormComponent implements OnInit {
     this.cardDetailGeneralForm._bid().value.set(bean._bid || '');
     this.cardDetailGeneralForm.profile().value.set(bean.profile || '');
     this.cardDetailGeneralForm.sys_title().value.set(bean.sys_title || '');
-    this.cardDetailGeneralForm.sys_info_status().value.set(bean.sys_info.status || '');
+    // sys_info.status arrives as the "enabled"/"disabled" string; the toggle
+    // holds it as a boolean. (The backend accepts a boolean back on submit, so
+    // there is no reverse mapping in doSubmit.)
+    this.cardDetailGeneralForm.sys_info_status().value.set(bean.sys_info.status === 'enabled');
     this.cardDetailGeneralForm.groups().value.set(bean.groups || []);
     this.cardDetailGeneralForm.tag().value.set(bean.tag || '');
 
@@ -112,6 +117,10 @@ export class CardDetailGeneralFormComponent implements OnInit {
     if (bean.ref_date) {
       this.cardDetailGeneralForm.ref_date().value.set(parseISO(bean.ref_date));
     }
+
+    this.cardDetailGeneralForm.link_mode().value.set(bean.link?.mode || '');
+    this.cardDetailGeneralForm.link_page_bid().value.set(bean.link?.page_bid || '');
+    this.cardDetailGeneralForm.link_url().value.set(bean.link?.url || '');
   }
   // @tpm-schematics:end-region("init-form-region")
 
@@ -131,14 +140,19 @@ export class CardDetailGeneralFormComponent implements OnInit {
   // @tpm-schematics:end-region("form-field-sys-title-region")
 
   // @tpm-schematics:start-region("form-field-sys-info-status-region")
-  onSysInfoStatusChange(evt: any) {
-    console.log('on change', JSON.stringify(evt.value));
+  onSysInfoStatusChange(evt: MatSlideToggleChange) {
+    // mat-slide-toggle emits { checked } (the new on/off state).
+    console.log('on change', evt.checked);
     // TODO: onSysInfoStatusChange
   }
   // @tpm-schematics:end-region("form-field-sys-info-status-region")
 
-  // @tpm-schematics:start-region("form-field-birth-date-region")
-  // @tpm-schematics:end-region("form-field-birth-date-region")
+  // @tpm-schematics:start-region("form-field-link-mode-region")
+  onLinkModeChange(evt: any) {
+    console.log('on change', JSON.stringify(evt.value));
+    // TODO: onLinkModeChange
+  }
+  // @tpm-schematics:end-region("form-field-link-mode-region")
 
   /*
    * form methods ----------------------------------------------------------
@@ -230,16 +244,14 @@ export class CardDetailGeneralFormComponent implements OnInit {
     return [];
   }
 
-
-  selectKVLUT(pkgName :string) : key_value_store.KeyValue[] {
-    const kvp = this.kvCache.getPackage(pkgName)
+  selectKVLUT(pkgName: string): key_value_store.KeyValue[] {
+    const kvp = this.kvCache.getPackage(pkgName);
     if (kvp) {
-      return kvp.properties
+      return kvp.properties;
     }
 
-    return []
+    return [];
   }
-
 
   protected formError<T>(fieldState: FieldState<T, string>): string[] {
     return form_helpers.formError(fieldState as FieldState<string, string>);

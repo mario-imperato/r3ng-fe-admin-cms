@@ -31,8 +31,11 @@ export interface CardDetailGeneralFormFormData {
     tag: string
     groups: string[]
     sys_title: string
-    sys_info_status: string
+    sys_info_status: boolean
     ref_date: Date
+    link_mode: string
+    link_page_bid: string
+    link_url: string
 }
 
 export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFormData = {
@@ -41,8 +44,11 @@ export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFor
     tag: "",
     groups: [],
     sys_title: "",
-    sys_info_status: "",
+    sys_info_status: false,
     ref_date: new Date(),
+    link_mode: "",
+    link_page_bid: "",
+    link_url: "",
 }
 
 /*  Custom Validator example [see also](https://angular.dev/guide/forms/signals/validation#custom-validation-rules)
@@ -85,13 +91,46 @@ maxLength(schemaPath.sys_title, 40, { message: "la lunghezza del sys_title super
 
 // @tpm-schematics:start-region("model-schema-section-sys-info-status-region")
 
-required(schemaPath.sys_info_status, { message: "il sys_info_status e' obbligatorio" })
+// Rendered as an on/off slide toggle (enabled/disabled). A boolean always has a
+// value, so no `required` validation is needed.
 // @tpm-schematics:end-region("model-schema-section-sys-info-status-region")
 
 // @tpm-schematics:start-region("model-schema-section-ref-date-region")
 
 required(schemaPath.ref_date, { message: "il ref_date e' obbligatorio" })
 // @tpm-schematics:end-region("model-schema-section-ref-date-region")
+
+// @tpm-schematics:start-region("model-schema-section-link-mode-region")
+
+required(schemaPath.link_mode, { message: "il link_mode e' obbligatorio" })
+// @tpm-schematics:end-region("model-schema-section-link-mode-region")
+
+// @tpm-schematics:start-region("model-schema-section-link-page-bid-region")
+
+// Relevant only to the "internal" link mode: enabled and required for it,
+// disabled for every other mode (none / external / unset).
+disabled(schemaPath.link_page_bid, {
+  when: ({ valueOf }) => valueOf(schemaPath.link_mode) !== 'internal',
+})
+required(schemaPath.link_page_bid, {
+  message: "l'Id. pagina e' obbligatorio",
+  when: ({ valueOf }) => valueOf(schemaPath.link_mode) === 'internal',
+})
+// @tpm-schematics:end-region("model-schema-section-link-page-bid-region")
+
+// @tpm-schematics:start-region("model-schema-section-link-url-region")
+
+// Relevant only to the "external" link mode: enabled and required for it,
+// disabled for every other mode (none / internal / unset).
+disabled(schemaPath.link_url, {
+  when: ({ valueOf }) => valueOf(schemaPath.link_mode) !== 'external',
+})
+required(schemaPath.link_url, {
+  message: "il link_url e' obbligatorio",
+  when: ({ valueOf }) => valueOf(schemaPath.link_mode) === 'external',
+})
+maxLength(schemaPath.link_url, 80, { message: "la lunghezza del link_url supera i limiti consentiti" })
+// @tpm-schematics:end-region("model-schema-section-link-url-region")
 
 });
 
@@ -206,6 +245,50 @@ export const CardDetailGeneralFormFieldOptions : CardDetailGeneralFormFieldDefin
   x_former: undefined,
   x_former_args: []
 },
+{
+  field: 'link_mode',
+  placeHolder : '',
+  cssClass: '<%=o.cssClass%>',
+  hidden: false,
+  required: true,
+  readOnly: false,
+  disabled: false,
+  selectOptions: [
+         { value: "none", text: "Nessuno"},
+         { value: "internal", text: "Id. Pagina"},
+         { value: "external", text: "Esteso"},
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
+{
+  field: 'link_page_bid',
+  placeHolder : 'Page Id.',
+  cssClass: '<%=o.cssClass%>',
+  hidden: false,
+  required: false,
+  readOnly: false,
+  disabled: false,
+  selectOptions: [
+         { value: "page-1", text: "Pagina 1"},
+         { value: "page-2", text: "Pagina 2"},
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
+{
+  field: 'link_url',
+  placeHolder : 'URL',
+  cssClass: '<%=o.cssClass%>',
+  hidden: false,
+  required: true,
+  readOnly: false,
+  disabled: false,
+  selectOptions: [
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
 ]
 
 export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?: FieldTree<CardDetailGeneralFormFormData>): WithFieldTree<ValidationError>[] {
@@ -269,6 +352,30 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
       if (error.field == "ref_date") {
         errors.push({
           fieldTree: f.ref_date,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "link_mode") {
+        errors.push({
+          fieldTree: f.link_mode,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "link_page_bid") {
+        errors.push({
+          fieldTree: f.link_page_bid,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "link_url") {
+        errors.push({
+          fieldTree: f.link_url,
           kind: 'server',
           message: error.message,
         })

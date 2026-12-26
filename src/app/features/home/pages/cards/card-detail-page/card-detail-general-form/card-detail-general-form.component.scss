@@ -52,7 +52,16 @@ section {
                grid-column-start: 2;
                grid-column-end: 3;
           }
-      
+
+          /* The sys_info_status slide toggle. Center it in a box the height of a
+             Material field's control box so it sits level with a form field that
+             shares its grid row (the grid top-aligns cells). */
+          .toggle-field {
+               display: flex;
+               align-items: center;
+               min-height: 56px;
+          }
+
 
        @media screen and (max-width: 992px) {
 

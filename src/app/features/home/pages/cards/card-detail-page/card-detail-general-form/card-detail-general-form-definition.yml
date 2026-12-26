@@ -58,6 +58,7 @@ forms:
         name: groups
         place-holder: Gruppi
         col-span: 1
+        multiple: true
       - type: field
         appearance: outline
         field-type: text
@@ -68,8 +69,6 @@ forms:
           - id: required
           - id: max-length
             param: 40
-        html-attributes:
-          - multiple
       - type: field
         field-type: radio
         name: sys_info_status
@@ -94,7 +93,43 @@ forms:
         col-span: 1
         validators:
           - id: required
-
+      - type: field
+        field-type: radio
+        name: link_mode
+        label: Link
+        col-span: 1
+        events:
+          - change               # => (change)="onContactMethodChange($event)"
+        select-options:
+          - value: none
+            text: Nessuno
+          - value: internal
+            text: Id. Pagina
+          - value: external
+            text: Esteso
+        validators:
+          - id: required
+      - type: field
+        appearance: outline
+        field-type: select
+        name: link_page_bid
+        place-holder: Page Id.
+        col-span: 1
+        select-options:
+          - value: "page-1"
+            text: "Pagina 1"
+          - value: "page-2"
+            text: "Pagina 2"
+      - type: field
+        appearance: outline
+        field-type: text
+        name: link_url
+        place-holder: URL
+        col-span: 2
+        validators:
+          - id: required
+          - id: max-length
+            param: 80
 
 # supported types: text, password, recaptcha
 #      - type: field
