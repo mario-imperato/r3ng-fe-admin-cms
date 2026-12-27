@@ -1,0 +1,58 @@
+
+
+<div class="app-new-page-form">
+
+<app-api-message [message]="componentAppStatus.description"
+                 [mood]="componentAppStatus.status"></app-api-message>
+
+<!-- @tpm-schematics:start-region("new-page-form-component-html-head") -->
+<!-- @tpm-schematics:end-region("new-page-form-component-html-head") -->
+<form (submit)="onSubmitAction($event)">
+<div class="app-new-page-form-layout">
+    <!-- @tpm-schematics:start-region("new-page-form-component-html-bof-layout") -->
+    <!-- @tpm-schematics:end-region("new-page-form-component-html-bof-layout") -->
+    <mat-form-field appearance="outline" >
+        <mat-label>Id.</mat-label>
+        <input  matInput [formField]="newPageForm._bid" placeholder="Id." appInputToUpperCase />
+        @for (error of formError(newPageForm._bid()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-_bid-region") -->
+        <!-- @tpm-schematics:end-region("form-field-_bid-region") -->
+
+    </mat-form-field>
+    <mat-form-field appearance="outline" >
+        <mat-label>Titolo</mat-label>
+        <input  matInput [formField]="newPageForm.sys_title" placeholder="Titolo" />
+        @for (error of formError(newPageForm.sys_title()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-sys_title-region") -->
+        <!-- @tpm-schematics:end-region("form-field-sys_title-region") -->
+
+    </mat-form-field>
+
+
+<!-- @tpm-schematics:start-region("form-action-bar-region") -->
+<div class="action-bar " >
+<!--<button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button>-->
+<button mat-flat-button color="primary" type="submit" [disabled]="newPageForm().invalid() || newPageForm().submitting()">
+   @if (newPageForm().submitting()) {
+      Saving...
+   } @else {
+      Save
+   }
+</button>
+</div>
+<!-- @tpm-schematics:end-region("form-action-bar-region") -->
+
+    <!-- @tpm-schematics:start-region("new-page-form-component-html-eof-layout") -->
+    <!-- @tpm-schematics:end-region("new-page-form-component-html-eof-layout") -->
+</div>
+</form>
+
+<!-- @tpm-schematics:start-region("new-page-form-component-html-tail") -->
+<!-- @tpm-schematics:end-region("new-page-form-component-html-tail") -->
+</div>

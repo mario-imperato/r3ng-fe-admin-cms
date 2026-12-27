@@ -1,0 +1,119 @@
+
+
+<div class="app-page-detail-general-form">
+
+<app-api-message [message]="componentAppStatus.description"
+                 [mood]="componentAppStatus.status"></app-api-message>
+
+<!-- @tpm-schematics:start-region("page-detail-general-form-component-html-head") -->
+<!-- @tpm-schematics:end-region("page-detail-general-form-component-html-head") -->
+<form (submit)="onSubmitAction($event)">
+<div class="app-page-detail-general-form-layout">
+    <!-- @tpm-schematics:start-region("page-detail-general-form-component-html-bof-layout") -->
+    <!-- @tpm-schematics:end-region("page-detail-general-form-component-html-bof-layout") -->
+
+    <div class="toggle-group col1-span1">
+        <mat-slide-toggle [formField]="pageDetailGeneralForm.sys_info_status">Abilitata</mat-slide-toggle>
+        <!-- @tpm-schematics:start-region("form-field-statusFlags-region") -->
+        <!-- @tpm-schematics:end-region("form-field-statusFlags-region") -->
+
+    </div>
+    <mat-form-field appearance="outline"  class="col1-span1">
+        <mat-label>Id.</mat-label>
+        <input  matInput [formField]="pageDetailGeneralForm._bid" placeholder="Id." appInputToUpperCase />
+        @for (error of formError(pageDetailGeneralForm._bid()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-_bid-region") -->
+        <!-- @tpm-schematics:end-region("form-field-_bid-region") -->
+
+    </mat-form-field>
+    <mat-form-field appearance="outline"  class="col1-span2">
+        <mat-label>Titolo</mat-label>
+        <input  matInput [formField]="pageDetailGeneralForm.sys_title" placeholder="Titolo" />
+        @for (error of formError(pageDetailGeneralForm.sys_title()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-sys_title-region") -->
+        <!-- @tpm-schematics:end-region("form-field-sys_title-region") -->
+
+    </mat-form-field>
+
+  <!-- Section separator: visually partitions the "Link" group (mode + page id +
+   url, the last three fields) from the rest of the form. Spans both columns. -->
+  <hr class="form-group-divider col1-span2" />
+
+    <div class="field-radio-group col1-span1">
+        <!--<label class="field-radio-group-label" id="link_mode-radio-label">Link</label>-->
+        <mat-radio-group [formField]="pageDetailGeneralForm.link_mode" aria-labelledby="link_mode-radio-label"
+                (change)="onLinkModeChange($event)"
+        >
+           <!-- @tpm-schematics:start-region("form-field-link_mode-options-region") -->
+           @for (lutItem of selectStaticLUT("link_mode"); track lutItem) {
+              <mat-radio-button [value]="lutItem.value">{{lutItem.text}}</mat-radio-button>
+           }
+           <!-- @tpm-schematics:end-region("form-field-link_mode-options-region") -->
+
+        </mat-radio-group>
+        @for (error of formError(pageDetailGeneralForm.link_mode()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+        <!-- @tpm-schematics:start-region("form-field-link_mode-region") -->
+        <!-- @tpm-schematics:end-region("form-field-link_mode-region") -->
+
+    </div>
+
+    <mat-form-field appearance="outline"  class="col1-span1">
+        <mat-label>link interno</mat-label>
+        <mat-select [formField]="pageDetailGeneralForm.link_internal"
+        >
+           <!-- @tpm-schematics:start-region("form-field-link_internal-options-region") -->
+           @for (lutItem of selectStaticLUT("link_internal"); track lutItem) {
+              <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
+           }
+           <!-- @tpm-schematics:end-region("form-field-link_internal-options-region") -->
+
+        </mat-select>
+        @for (error of formError(pageDetailGeneralForm.link_internal()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+        <!-- @tpm-schematics:start-region("form-field-link_internal-region") -->
+        <!-- @tpm-schematics:end-region("form-field-link_internal-region") -->
+
+    </mat-form-field>
+    <mat-form-field appearance="outline"  class="col1-span2">
+        <mat-label>URL</mat-label>
+        <input  matInput [formField]="pageDetailGeneralForm.link_url" placeholder="URL" />
+        @for (error of formError(pageDetailGeneralForm.link_url()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-link_url-region") -->
+        <!-- @tpm-schematics:end-region("form-field-link_url-region") -->
+
+    </mat-form-field>
+
+
+<!-- @tpm-schematics:start-region("form-action-bar-region") -->
+<div class="action-bar  col1-span2" >
+<!--<button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button>-->
+<button mat-flat-button color="primary" type="submit" [disabled]="pageDetailGeneralForm().invalid() || pageDetailGeneralForm().submitting()">
+   @if (pageDetailGeneralForm().submitting()) {
+      Saving...
+   } @else {
+      Save
+   }
+</button>
+</div>
+<!-- @tpm-schematics:end-region("form-action-bar-region") -->
+
+    <!-- @tpm-schematics:start-region("page-detail-general-form-component-html-eof-layout") -->
+    <!-- @tpm-schematics:end-region("page-detail-general-form-component-html-eof-layout") -->
+</div>
+</form>
+
+<!-- @tpm-schematics:start-region("page-detail-general-form-component-html-tail") -->
+<!-- @tpm-schematics:end-region("page-detail-general-form-component-html-tail") -->
+</div>

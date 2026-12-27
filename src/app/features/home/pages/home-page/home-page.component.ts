@@ -10,10 +10,11 @@ import {MatIcon} from "@angular/material/icon";
 import {Site} from "../../../../store/system/site";
 import {Domain} from "../../../../store/system/domain";
 import {MatSidenav, MatSidenavContainer, MatSidenavContent} from "@angular/material/sidenav";
+import {MatDivider} from "@angular/material/divider";
 
 @Component({
     selector: 'app-home-page',
-    imports: [RouterOutlet, ToolbarComponent, AppsPaletteComponent, MatNavList, MatIcon, MatListItem, RouterLink, MatSidenavContainer, MatSidenav, MatSidenavContent],
+    imports: [RouterOutlet, ToolbarComponent, AppsPaletteComponent, MatNavList, MatIcon, MatListItem, RouterLink, MatSidenavContainer, MatSidenav, MatSidenavContent, MatDivider],
     templateUrl: './home-page.component.html',
     styleUrls: ['./home-page.component.scss']
 })

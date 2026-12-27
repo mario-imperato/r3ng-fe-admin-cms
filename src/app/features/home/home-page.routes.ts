@@ -6,16 +6,24 @@ import { canActivateNOTGuest } from '../../api/core/user/guards/auth.guard';
 import { CardsPagePageComponent } from './pages/cards/cards-page/cards-page.component';
 import { NewCardPageComponent } from './pages/cards/new-card-page/new-card-page.component';
 import { CardDetailPageComponent } from './pages/cards/card-detail-page/card-detail-page.component';
+import { PagesPagePage } from './pages/pages/pages-page/pages-page';
+import { NewPagePage } from './pages/pages/new-page-page/new-page-page';
+import { PageDetailPage } from './pages/pages/page-detail-page/page-detail-page';
 
 export const HOME_PAGE_ROUTES: Routes = [
   {
     path: '',
     component: HomePageComponent,
     children: [
+      { path: '', pathMatch: 'full', redirectTo: 'landing-page' },
       { path: 'landing-page', component: LandingPageComponent },
+      { path: 'new-page', component: NewPagePage },
+      { path: 'pages', component: PagesPagePage },
+      { path: 'pages/:entityId', component: PageDetailPage },
+      { path: 'new-card', component: NewCardPageComponent },
       { path: 'cards', component: CardsPagePageComponent },
       { path: 'cards/:entityId', component: CardDetailPageComponent },
-      { path: 'new-card', component: NewCardPageComponent },
+
       {
         path: 'my-profile',
         component: MyProfilePageComponent,

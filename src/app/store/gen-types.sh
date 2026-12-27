@@ -96,10 +96,16 @@ gong-schematics-cli gen store \
 
 gong-schematics-cli gen store \
       --name content \
-      --schema /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-store/store/_schemas/cms/schema.yml \
+      --schema /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-store/store/_schemas/cms_commons/schema.yml \
       --path-override store/cms \
       --no-readme
 
+gong-schematics-cli gen store \
+      --name page \
+      --schema /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-store/store/_schemas/cms/schema.yml \
+      --path-override store/cms \
+      --no-readme \
+      --with-svcs
 
 ## FileSet
 gong-schematics-cli gen store \

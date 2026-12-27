@@ -118,8 +118,8 @@ forms:
       - type: field
         appearance: outline
         field-type: select
-        name: link_page_bid
-        place-holder: Page Id.
+        name: link_route
+        place-holder: Route
         col-span: 1
         select-options:
           - value: "page-1"

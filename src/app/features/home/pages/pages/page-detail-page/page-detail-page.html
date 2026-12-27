@@ -1,0 +1,37 @@
+<!-- Item Detail -->
+<div class="app-std-page">
+    <!-- @tpm-schematics:start-region("header") -->
+    <div class="header">
+
+ @if (formDisplayed() == "general-detail") {
+        <div>
+        <div class="title">Titolo della Form</div>
+        <div class="sub-title">Dettaglio entit&agrave;</div>
+        </div>
+ }
+
+        <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
+    </div>
+    <!-- @tpm-schematics:end-region("header") -->
+
+    <!-- Secondary action bar (sub-bar): in-form action triggers for the active form.
+         Uncomment together with the nav <app-std-bar> above and the #pageActions/subActions
+         machinery in the component. Renders only when the active form declares subActions. -->
+    <!--
+    @if (entity.hasValue() && activeSubActions().length) {
+      <app-std-bar variant="sub"
+                   [actions]="activeSubActions()"
+                   (command)="onSubCommand($event)"></app-std-bar>
+    }
+    -->
+
+<!-- @tpm-schematics:start-region("canvas") -->
+<div class="canvas">
+
+    @if (formDisplayed() == "general-detail" && entity.hasValue()) {
+        <app-page-detail-general-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-page-detail-general-form>
+    }
+
+</div>
+<!-- @tpm-schematics:end-region("canvas") -->
+</div>

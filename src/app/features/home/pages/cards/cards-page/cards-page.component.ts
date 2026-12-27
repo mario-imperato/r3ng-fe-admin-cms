@@ -77,8 +77,8 @@ export class CardsPagePageComponent implements AfterViewInit, OnInit, OnDestroy 
   ]);
 
   // TODO: Modify to reflect the actual client url used for the page
-  #ThisPageRoute = 'admin/cards'; // This is the route defined to get to this component
-  #ItemDetailPageRoute = '/admin/cards/{0}'; // This is the route defined to route to the detail page   (if present)
+  #ThisPageRoute = 'cards'; // This is the route defined to get to this component
+  #ItemDetailPageRoute = '/cards/{0}'; // This is the route defined to route to the detail page   (if present)
   #NewItemPageRoute = '...'; // This is the route defined to route to the new-item page (if present)
 
   // @tpm-schematics:end-region("component-definitions")

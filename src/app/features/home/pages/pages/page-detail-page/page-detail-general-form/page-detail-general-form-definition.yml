@@ -1,0 +1,75 @@
+forms:
+  - name: page-detail-general-form
+    main: true
+    # supported values: grid, column, row
+    layout: grid
+    columns: 2
+    objs:
+      - type: field
+        field-type: toggle-group
+        name: statusFlags          # wrapper / preserved-region id only, NOT a member
+        col-span: 1
+        select-options:
+          - value: sys_info_status # => member `sys_info_status: boolean`
+            text: Abilitata
+      - type: field
+        appearance: outline
+        field-type: text
+        name: _bid
+        place-holder: Id.
+        col-span: 1
+        read-only: true
+        html-attributes:
+          - appInputToUpperCase
+        validators:
+          - id: max-length
+            param: 15
+          - id: pattern
+            param: '/[A-Za-z0-9_]{1,15}/i'
+            msg: L'identificativo ammette solo caratteri numerici, alfabetici e l'underscore
+      - type: field
+        appearance: outline
+        field-type: text
+        name: sys_title
+        place-holder: Titolo
+        col-span: 2
+        validators:
+          - id: required
+          - id: max-length
+            param: 40
+      - type: field
+        field-type: radio
+        name: link_mode
+        label: Link
+        col-span: 1
+        events:
+          - change               # => (change)="onContactMethodChange($event)"
+        select-options:
+          - value: internal
+            text: Interno
+          - value: external
+            text: Esterno
+        validators:
+          - id: required
+      - type: field
+        appearance: outline
+        field-type: select
+        name: link_route
+        place-holder: link interno
+        col-span: 1
+        select-options:
+          - value: "page-1"
+            text: "Pagina 1"
+          - value: "page-2"
+            text: "Pagina 2"
+      - type: field
+        appearance: outline
+        field-type: text
+        name: link_url
+        place-holder: URL
+        col-span: 2
+        validators:
+          - id: required
+          - id: max-length
+            param: 80
+

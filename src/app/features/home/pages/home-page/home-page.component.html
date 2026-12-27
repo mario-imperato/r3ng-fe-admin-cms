@@ -12,6 +12,8 @@
                 </span>
             </a>
 
+          <mat-divider></mat-divider>
+
           <a [routerLink]="['./new-card']" mat-list-item>
               <span class="entry"><mat-icon  class="material-symbols-outlined">add_box</mat-icon>
                 @if (!sideNavCollapsed) {
@@ -21,15 +23,30 @@
           </a>
 
             <a [routerLink]="['./cards']" [queryParams]="{withCount: true, limit: 10, sortBy: 'ref_date', sortDirection: 'desc'}" mat-list-item>
-                <span class="entry"><mat-icon class="material-symbols-outlined">list_alt</mat-icon>
+                <span class="entry"><mat-icon class="material-symbols-outlined">style</mat-icon>
                     @if (!sideNavCollapsed) {
                         <span>Cards</span>
                     }
                 </span>
             </a>
 
+          <mat-divider></mat-divider>
 
+          <a [routerLink]="['./new-page']" mat-list-item>
+              <span class="entry"><mat-icon class="material-symbols-outlined">post_add</mat-icon>
+                @if (!sideNavCollapsed) {
+                  <span>Nuova Pagina</span>
+                }
+              </span>
+          </a>
 
+          <a [routerLink]="['./pages']" [queryParams]="{withCount: true, limit: 10, sortBy: '_bid', sortDirection: 'desc'}" mat-list-item>
+                <span class="entry"><mat-icon class="material-symbols-outlined">web</mat-icon>
+                  @if (!sideNavCollapsed) {
+                    <span>Pages</span>
+                  }
+                </span>
+          </a>
 
         </mat-nav-list>
     </mat-sidenav>

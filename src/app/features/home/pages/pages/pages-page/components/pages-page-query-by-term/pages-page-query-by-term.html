@@ -1,0 +1,10 @@
+<div class="query-by-term">
+        <mat-form-field appearance="outline">
+            <mat-label>Ricerca</mat-label>
+            <input matInput #input [(ngModel)]="queryTerm" />
+            <mat-icon style='cursor: pointer' matSuffix >search</mat-icon>
+            <!-- Used in case of advanced search -->
+            <!-- <mat-icon style='cursor: pointer' matSuffix (click)="openAdvancedSearch()">more_vert</mat-icon> -->
+        </mat-form-field>
+    </div>
+
