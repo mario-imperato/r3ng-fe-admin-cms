@@ -35,7 +35,7 @@ export interface CardDetailGeneralFormFormData {
   with_link_card: boolean;
   ref_date: Date;
   link_mode: string;
-  link_page_bid: string;
+  link_route: string;
   link_url: string;
 }
 
@@ -49,7 +49,7 @@ export const CardDetailGeneralFormFormDataInitialState: CardDetailGeneralFormFor
   with_link_card: false,
   ref_date: new Date(),
   link_mode: '',
-  link_page_bid: '',
+  link_route: '',
   link_url: '',
 };
 
@@ -105,18 +105,18 @@ required(schemaPath.ref_date, { message: "il ref_date e' obbligatorio" })
 required(schemaPath.link_mode, { message: "il link_mode e' obbligatorio" })
 // @tpm-schematics:end-region("model-schema-section-link-mode-region")
 
-// @tpm-schematics:start-region("model-schema-section-link-page-bid-region")
+// @tpm-schematics:start-region("model-schema-section-link-route-region")
 
 // Relevant only to the "internal" link mode: enabled and required for it,
 // disabled for every other mode (none / external / unset).
-disabled(schemaPath.link_page_bid, {
+disabled(schemaPath.link_route, {
   when: ({ valueOf }) => valueOf(schemaPath.link_mode) !== 'internal',
 })
-required(schemaPath.link_page_bid, {
+required(schemaPath.link_route, {
   message: "l'Id. pagina e' obbligatorio",
   when: ({ valueOf }) => valueOf(schemaPath.link_mode) === 'internal',
 })
-// @tpm-schematics:end-region("model-schema-section-link-page-bid-region")
+// @tpm-schematics:end-region("model-schema-section-link-route-region")
 
 // @tpm-schematics:start-region("model-schema-section-link-url-region")
 
@@ -256,7 +256,7 @@ export const CardDetailGeneralFormFieldOptions: CardDetailGeneralFormFieldDefini
     x_former_args: [],
   },
   {
-    field: 'link_page_bid',
+    field: 'link_route',
     placeHolder: 'Page Id.',
     cssClass: '<%=o.cssClass%>',
     hidden: false,
@@ -358,9 +358,9 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
         })
       }
 
-      if (error.field == "link_page_bid") {
+      if (error.field == "link_route") {
         errors.push({
-          fieldTree: f.link_page_bid,
+          fieldTree: f.link_route,
           kind: 'server',
           message: error.message,
         })

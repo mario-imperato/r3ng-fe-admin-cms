@@ -119,7 +119,7 @@ export class CardDetailGeneralFormComponent implements OnInit {
     }
 
     this.cardDetailGeneralForm.link_mode().value.set(bean.link?.mode || '');
-    this.cardDetailGeneralForm.link_page_bid().value.set(bean.link?.page_bid || '');
+    this.cardDetailGeneralForm.link_route().value.set(bean.link?.route || '');
     this.cardDetailGeneralForm.link_url().value.set(bean.link?.url || '');
   }
   // @tpm-schematics:end-region("init-form-region")

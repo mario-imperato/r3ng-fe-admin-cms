@@ -11,6 +11,8 @@ import {Site} from "../../../../store/system/site";
 import {Domain} from "../../../../store/system/domain";
 import {MatSidenav, MatSidenavContainer, MatSidenavContent} from "@angular/material/sidenav";
 import {MatDivider} from "@angular/material/divider";
+import {CARDS_LIST_NAV} from '../cards/cards.nav';
+import {PAGES_LIST_NAV} from "../pages/pages.nav";
 
 @Component({
     selector: 'app-home-page',
@@ -24,6 +26,11 @@ export class HomePageComponent {
     sideNavCollapsed = true
 
     appStore = inject(app_store.AppStore)
+
+    // List-view navigation targets (path + default query params). Shared with the
+    // post-create redirects in the new-card / new-page forms so they cannot drift.
+    protected readonly cardsListNav = CARDS_LIST_NAV
+    protected readonly pagesListNav = PAGES_LIST_NAV
 
     constructor(private router: Router) {
         this.site = this.appStore.site()

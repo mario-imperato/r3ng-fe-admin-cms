@@ -16,7 +16,7 @@ export const HrefEndpointConfig = {
 export interface Href {
 caption: string
 mode: string
-page_bid: string
+route: string
 url: string
 
 // @tpm-schematics:start-region("interface-section")

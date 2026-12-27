@@ -31,6 +31,7 @@ import {MatSlideToggle} from "@angular/material/slide-toggle";
 import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { MatDivider } from '@angular/material/list';
+import { LowerCaseDirective } from '../../../../../../shared/directives/forms/lower-case.directive';
 // @tpm-schematics:end-region("import-section-region")
 
 @Component({
@@ -53,6 +54,7 @@ import { MatDivider } from '@angular/material/list';
     MatSlideToggle,
     MatOption,
     MatSelect,
+    LowerCaseDirective,
     // @tpm-schematics:end-region("component-import-section-region")
   ],
   templateUrl: './page-detail-general-form.html',
@@ -114,7 +116,7 @@ export class PageDetailGeneralForm implements OnInit {
     this.pageDetailGeneralForm._bid().value.set(bean._bid || '');
     this.pageDetailGeneralForm.sys_title().value.set(bean.sys_title || '');
     this.pageDetailGeneralForm.link_mode().value.set(bean.link.mode || '');
-    this.pageDetailGeneralForm.link_internal().value.set(bean.link?.page_bid || '');
+    this.pageDetailGeneralForm.link_route().value.set(bean.link?.route || '');
     this.pageDetailGeneralForm.link_url().value.set(bean.link.url || '');
   }
   // @tpm-schematics:end-region("init-form-region")
@@ -141,8 +143,8 @@ export class PageDetailGeneralForm implements OnInit {
   }
   // @tpm-schematics:end-region("form-field-link-mode-region")
 
-  // @tpm-schematics:start-region("form-field-link-internal-region")
-  // @tpm-schematics:end-region("form-field-link-internal-region")
+  // @tpm-schematics:start-region("form-field-link-route-region")
+  // @tpm-schematics:end-region("form-field-link-route-region")
 
   // @tpm-schematics:start-region("form-field-link-url-region")
   // @tpm-schematics:end-region("form-field-link-url-region")
@@ -173,40 +175,45 @@ export class PageDetailGeneralForm implements OnInit {
     console.log(semLogContext, jf);
 
     // @tpm-schematics:start-region("form-section-do-submit-region")
-    /* Sample Snippet
+
     const u = string_helpers.format(
-            PageEndpointConfig.post,
-            this.baseHrefInfo.domain, this.baseHrefInfo.site, this.baseHrefInfo.siteScope, this.baseHrefInfo.language, // this.entity()._id, ...
+      PageEndpointConfig.putPageInfoGenerali,
+      this.baseHrefInfo.domain,
+      this.baseHrefInfo.site,
+      this.baseHrefInfo.siteScope,
+      this.baseHrefInfo.language,
+      this.entity()._bid,
     );
 
     form_helpers.submitForm(
-        this.http,
-        "POST",
-        u,
-        this.pageDetailGeneralForm,
-        {
-          onResponse: (response: form_helpers.FormResponse, f?:FieldTree<form_definition.PageDetailGeneralFormFormData>) : WithFieldTree<ValidationError>[] | undefined => {
-            if (response.status == 200) {
-              this.componentAppStatus.status = 'success';
-              this.componentAppStatus.description = dictionary.GetMessageFor(200)
-              this.onResetAction()
-              this.entityModified.emit(true)
-            } else {
-              this.componentAppStatus.status = 'none';
-              return form_definition.mapFieldErrors2FieldTree(response,f)
-            }
+      this.http,
+      'PUT',
+      u,
+      this.pageDetailGeneralForm,
+      {
+        onResponse: (
+          response: form_helpers.FormResponse,
+          f?: FieldTree<form_definition.PageDetailGeneralFormFormData>,
+        ): WithFieldTree<ValidationError>[] | undefined => {
+          if (response.status == 200) {
+            this.componentAppStatus.status = 'success';
+            this.componentAppStatus.description = dictionary.GetMessageFor(200);
+            this.entityModified.emit(true);
+          } else {
+            this.componentAppStatus.status = 'none';
+            return form_definition.mapFieldErrors2FieldTree(response, f);
+          }
 
-            return undefined
-          },
-          onHttpError: (error: HttpErrorResponse) : void => {
-            this.componentAppStatus.status = 'error';
-            this.componentAppStatus.description = dictionary.GetMessageFor(error.status)
-          },
-
+          return undefined;
         },
-        this.destroyRef)
+        onHttpError: (error: HttpErrorResponse): void => {
+          this.componentAppStatus.status = 'error';
+          this.componentAppStatus.description = dictionary.GetMessageFor(error.status);
+        },
+      },
+      this.destroyRef,
+    );
 
-    */
     // @tpm-schematics:end-region("form-section-do-submit-region")
   }
 

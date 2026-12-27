@@ -20,7 +20,7 @@
     </div>
     <mat-form-field appearance="outline"  class="col1-span1">
         <mat-label>Id.</mat-label>
-        <input  matInput [formField]="pageDetailGeneralForm._bid" placeholder="Id." appInputToUpperCase />
+        <input  matInput [formField]="pageDetailGeneralForm._bid" placeholder="Id." appInputToLowerCase />
         @for (error of formError(pageDetailGeneralForm._bid()); track $index) {
              <mat-error><span>{{ error }}</span></mat-error>
         }
@@ -67,20 +67,20 @@
 
     <mat-form-field appearance="outline"  class="col1-span1">
         <mat-label>link interno</mat-label>
-        <mat-select [formField]="pageDetailGeneralForm.link_internal"
+        <mat-select [formField]="pageDetailGeneralForm.link_route"
         >
-           <!-- @tpm-schematics:start-region("form-field-link_internal-options-region") -->
-           @for (lutItem of selectStaticLUT("link_internal"); track lutItem) {
+           <!-- @tpm-schematics:start-region("form-field-link_route-options-region") -->
+           @for (lutItem of selectStaticLUT("link_route"); track lutItem) {
               <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
            }
-           <!-- @tpm-schematics:end-region("form-field-link_internal-options-region") -->
+           <!-- @tpm-schematics:end-region("form-field-link_route-options-region") -->
 
         </mat-select>
-        @for (error of formError(pageDetailGeneralForm.link_internal()); track $index) {
+        @for (error of formError(pageDetailGeneralForm.link_route()); track $index) {
              <mat-error><span>{{ error }}</span></mat-error>
         }
-        <!-- @tpm-schematics:start-region("form-field-link_internal-region") -->
-        <!-- @tpm-schematics:end-region("form-field-link_internal-region") -->
+        <!-- @tpm-schematics:start-region("form-field-link_route-region") -->
+        <!-- @tpm-schematics:end-region("form-field-link_route-region") -->
 
     </mat-form-field>
     <mat-form-field appearance="outline"  class="col1-span2">

@@ -13,7 +13,7 @@
     <!-- @tpm-schematics:end-region("new-page-form-component-html-bof-layout") -->
     <mat-form-field appearance="outline" >
         <mat-label>Id.</mat-label>
-        <input  matInput [formField]="newPageForm._bid" placeholder="Id." appInputToUpperCase />
+        <input  matInput [formField]="newPageForm._bid" placeholder="Id." appInputToLowerCase />
         @for (error of formError(newPageForm._bid()); track $index) {
              <mat-error><span>{{ error }}</span></mat-error>
         }

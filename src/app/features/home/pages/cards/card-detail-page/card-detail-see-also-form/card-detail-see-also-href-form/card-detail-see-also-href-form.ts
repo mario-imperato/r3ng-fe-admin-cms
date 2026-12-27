@@ -113,7 +113,7 @@ export class CardDetailSeeAlsoHrefForm {
     // stored mode); an existing item keeps its own mode.
     this.cardDetailSeeAlsoHrefForm.mode().value.set(bean?.mode || 'external');
     this.cardDetailSeeAlsoHrefForm.url().value.set(bean?.url || '');
-    this.cardDetailSeeAlsoHrefForm.page_bid().value.set(bean?.page_bid || '');
+    this.cardDetailSeeAlsoHrefForm.page_bid().value.set(bean?.route || '');
   }
   // @tpm-schematics:end-region("init-form-region")
 

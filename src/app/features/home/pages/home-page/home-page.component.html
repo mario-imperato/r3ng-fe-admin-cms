@@ -22,7 +22,7 @@
               </span>
           </a>
 
-            <a [routerLink]="['./cards']" [queryParams]="{withCount: true, limit: 10, sortBy: 'ref_date', sortDirection: 'desc'}" mat-list-item>
+            <a [routerLink]="cardsListNav.path" [queryParams]="cardsListNav.queryParams" mat-list-item>
                 <span class="entry"><mat-icon class="material-symbols-outlined">style</mat-icon>
                     @if (!sideNavCollapsed) {
                         <span>Cards</span>
@@ -40,7 +40,7 @@
               </span>
           </a>
 
-          <a [routerLink]="['./pages']" [queryParams]="{withCount: true, limit: 10, sortBy: '_bid', sortDirection: 'desc'}" mat-list-item>
+          <a [routerLink]="pagesListNav.path" [queryParams]="pagesListNav.queryParams" mat-list-item>
                 <span class="entry"><mat-icon class="material-symbols-outlined">web</mat-icon>
                   @if (!sideNavCollapsed) {
                     <span>Pages</span>

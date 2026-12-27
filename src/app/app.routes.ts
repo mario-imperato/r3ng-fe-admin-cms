@@ -14,11 +14,6 @@ export const routes: Routes = [
         path: 'login',
         component: LoginPageComponent,
     },
-    /*{
-      path: 'home',
-      component: HomePageComponent,
-      canActivate: [() => canActivate({ public: false, redirectUrl: '/login' })],
-    },*/
     {
         path: '',
         loadChildren: () =>

@@ -162,20 +162,20 @@
 
   <mat-form-field appearance="outline"  class="col1-span1">
     <mat-label>Page Id.</mat-label>
-    <mat-select [formField]="cardDetailGeneralForm.link_page_bid"
+    <mat-select [formField]="cardDetailGeneralForm.link_route"
     >
-      <!-- @tpm-schematics:start-region("form-field-link_page_bid-options-region") -->
-      @for (lutItem of selectStaticLUT("link_page_bid"); track lutItem) {
+      <!-- @tpm-schematics:start-region("form-field-link_route-options-region") -->
+      @for (lutItem of selectStaticLUT("link_route"); track lutItem) {
         <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
       }
-      <!-- @tpm-schematics:end-region("form-field-link_page_bid-options-region") -->
+      <!-- @tpm-schematics:end-region("form-field-link_route-options-region") -->
 
     </mat-select>
-    @for (error of formError(cardDetailGeneralForm.link_page_bid()); track $index) {
+    @for (error of formError(cardDetailGeneralForm.link_route()); track $index) {
       <mat-error><span>{{ error }}</span></mat-error>
     }
-    <!-- @tpm-schematics:start-region("form-field-link_page_bid-region") -->
-    <!-- @tpm-schematics:end-region("form-field-link_page_bid-region") -->
+    <!-- @tpm-schematics:start-region("form-field-link_route-region") -->
+    <!-- @tpm-schematics:end-region("form-field-link_route-region") -->
 
   </mat-form-field>
   <mat-form-field appearance="outline"  class="col1-span2">

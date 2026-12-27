@@ -27,6 +27,8 @@ import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/inpu
 import { MatOption, MatSelect } from '@angular/material/select';
 import { UpperCaseDirective } from '../../../../../../shared/directives/forms/upper-case.directive';
 import { CardEndpointConfig } from '../../../../../../store/cms/card';
+import { Router } from '@angular/router';
+import { CARDS_LIST_NAV } from '../../cards.nav';
 // @tpm-schematics:end-region("import-section-region")
 
 @Component({
@@ -63,6 +65,7 @@ export class NewCardFormComponent implements OnInit {
 
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
   #location = inject(Location);
+  #router = inject(Router);
   kvCache = inject(CacheKVPService)
   private destroyRef = inject(DestroyRef);
 
@@ -149,6 +152,8 @@ export class NewCardFormComponent implements OnInit {
             this.componentAppStatus.status = 'success';
             this.componentAppStatus.description = dictionary.GetMessageFor(200);
             this.onResetAction();
+            // On successful create, leave the form and go to the cards list.
+            this.#router.navigate([CARDS_LIST_NAV.path], { queryParams: CARDS_LIST_NAV.queryParams });
           } else {
             this.componentAppStatus.status = 'none';
             return form_definition.mapFieldErrors2FieldTree(response, f);

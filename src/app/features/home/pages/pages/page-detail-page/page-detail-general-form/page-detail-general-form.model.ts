@@ -30,7 +30,7 @@ export interface PageDetailGeneralFormFormData {
     _bid: string
     sys_title: string
     link_mode: string
-    link_internal: string
+    link_route: string
     link_url: string
 }
 
@@ -39,7 +39,7 @@ export const PageDetailGeneralFormFormDataInitialState: PageDetailGeneralFormFor
     _bid: "",
     sys_title: "",
     link_mode: "",
-    link_internal: "",
+    link_route: "",
     link_url: "",
 }
 
@@ -76,18 +76,18 @@ maxLength(schemaPath.sys_title, 40, { message: "la lunghezza del sys_title super
 required(schemaPath.link_mode, { message: "il link_mode e' obbligatorio" })
 // @tpm-schematics:end-region("model-schema-section-link-mode-region")
 
-// @tpm-schematics:start-region("model-schema-section-link-internal-region")
+// @tpm-schematics:start-region("model-schema-section-link-route-region")
 
 // Relevant only to the "internal" link mode: enabled and required for it,
 // disabled for every other mode (external / unset). This form has no "none" mode.
-disabled(schemaPath.link_internal, {
+disabled(schemaPath.link_route, {
   when: ({ valueOf }) => valueOf(schemaPath.link_mode) !== 'internal',
 })
-required(schemaPath.link_internal, {
+required(schemaPath.link_route, {
   message: "il link interno e' obbligatorio",
   when: ({ valueOf }) => valueOf(schemaPath.link_mode) === 'internal',
 })
-// @tpm-schematics:end-region("model-schema-section-link-internal-region")
+// @tpm-schematics:end-region("model-schema-section-link-route-region")
 
 // @tpm-schematics:start-region("model-schema-section-link-url-region")
 
@@ -175,7 +175,7 @@ export const PageDetailGeneralFormFieldOptions : PageDetailGeneralFormFieldDefin
   x_former_args: []
 },
 {
-  field: 'link_internal',
+  field: 'link_route',
   placeHolder : 'link interno',
   cssClass: '<%=o.cssClass%>',
   hidden: false,
@@ -183,8 +183,7 @@ export const PageDetailGeneralFormFieldOptions : PageDetailGeneralFormFieldDefin
   readOnly: false,
   disabled: false,
   selectOptions: [
-         { value: "page-1", text: "Pagina 1"},
-         { value: "page-2", text: "Pagina 2"},
+    { value: "/articles", text: "Lista Articoli"},
   ],
   x_former: undefined,
   x_former_args: []
@@ -246,9 +245,9 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
         })
       }
 
-      if (error.field == "link_internal") {
+      if (error.field == "link_route") {
         errors.push({
-          fieldTree: f.link_internal,
+          fieldTree: f.link_route,
           kind: 'server',
           message: error.message,
         })
