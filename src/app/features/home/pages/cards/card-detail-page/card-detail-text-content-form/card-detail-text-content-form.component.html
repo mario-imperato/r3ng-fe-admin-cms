@@ -25,6 +25,7 @@
     <mat-form-field appearance="outline" >
         <mat-label>Sotto Titolo</mat-label>
         <input  matInput [formField]="cardDetailTextContentForm.sub_title" placeholder="Sotto Titolo" />
+        <mat-hint>Sottotitolo breve mostrato vicino al titolo. Per gli eventi, inserisci qui la data (es. "23 – 24 maggio 2026").</mat-hint>
         @for (error of formError(cardDetailTextContentForm.sub_title()); track $index) {
              <mat-error><span>{{ error }}</span></mat-error>
         }

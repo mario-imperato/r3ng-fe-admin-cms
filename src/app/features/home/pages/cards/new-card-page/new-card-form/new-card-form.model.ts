@@ -87,64 +87,63 @@ export interface NewCardFormFieldDefinitionOptions {
   x_former_args: string[]
 }
 
-export const NewCardFormFieldOptions : NewCardFormFieldDefinitionOptions[] = [
-{
-  field: '_bid',
-  placeHolder : 'Id.',
-  cssClass: '<%=o.cssClass%>',
-  hidden: false,
-  required: false,
-  readOnly: false,
-  disabled: false,
-  selectOptions: [
-  ],
-  x_former: undefined,
-  x_former_args: []
-},
-{
-  field: 'profile',
-  placeHolder : 'Profilo',
-  cssClass: '<%=o.cssClass%>',
-  hidden: false,
-  required: true,
-  readOnly: false,
-  disabled: false,
-  selectOptions: [
-         { value: "general", text: "Generale"},
-         { value: "carousel", text: "Carousel"},
-  ],
-  x_former: undefined,
-  x_former_args: []
-},
-{
-  field: 'tag',
-  placeHolder : 'TAG',
-  cssClass: '<%=o.cssClass%>',
-  hidden: false,
-  required: true,
-  readOnly: true,
-  disabled: false,
-  selectOptions: [
-         { value: "general", text: "Generale"},
-         { value: "carousel", text: "Carousel"},
-  ],
-  x_former: undefined,
-  x_former_args: []
-},
-{
-  field: 'sys_title',
-  placeHolder : 'Titolo',
-  cssClass: '<%=o.cssClass%>',
-  hidden: false,
-  required: true,
-  readOnly: false,
-  disabled: false,
-  selectOptions: [
-  ],
-  x_former: undefined,
-  x_former_args: []
-},
-]
+export const NewCardFormFieldOptions: NewCardFormFieldDefinitionOptions[] = [
+  {
+    field: '_bid',
+    placeHolder: 'Id.',
+    cssClass: '<%=o.cssClass%>',
+    hidden: false,
+    required: false,
+    readOnly: false,
+    disabled: false,
+    selectOptions: [],
+    x_former: undefined,
+    x_former_args: [],
+  },
+  {
+    field: 'profile',
+    placeHolder: 'Profilo',
+    cssClass: '<%=o.cssClass%>',
+    hidden: false,
+    required: true,
+    readOnly: false,
+    disabled: false,
+    selectOptions: [
+      { value: 'general', text: 'Generale' },
+      { value: 'carousel', text: 'Carousel' },
+      { value: 'video', text: 'Video' },
+    ],
+    x_former: undefined,
+    x_former_args: [],
+  },
+  {
+    field: 'tag',
+    placeHolder: 'TAG',
+    cssClass: '<%=o.cssClass%>',
+    hidden: false,
+    required: true,
+    readOnly: true,
+    disabled: false,
+    selectOptions: [
+      { value: 'general', text: 'Generale' },
+      { value: 'carousel', text: 'Carousel' },
+    ],
+    x_former: undefined,
+    x_former_args: [],
+  },
+  {
+    field: 'sys_title',
+    placeHolder: 'Titolo',
+    cssClass: '<%=o.cssClass%>',
+    hidden: false,
+    required: true,
+    readOnly: false,
+    disabled: false,
+    selectOptions: [],
+    x_former: undefined,
+    x_former_args: [],
+  },
+];
 
 export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?: FieldTree<NewCardFormFormData>): WithFieldTree<ValidationError>[] {
   const errors: WithFieldTree<ValidationError>[] = [];

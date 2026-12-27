@@ -36,7 +36,7 @@ import {FieldTree, FormField, FieldState, form, WithFieldTree, ValidationError} 
 import {CacheKVPService} from "../../../../../../store/system/key-value-cache";
 import * as key_value_store from "../../../../../../store/system/key-value";
 */
-import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
+import {MatError, MatFormField, MatHint, MatInput, MatLabel} from "@angular/material/input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import {MatRadioButton, MatRadioGroup} from "@angular/material/radio";
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
@@ -66,6 +66,7 @@ import { ResizeHandleDirective } from '../../../../../../shared/directives/resiz
     NgxEditorComponent,
     FormsModule,
     ResizeHandleDirective,
+    MatHint,
     // @tpm-schematics:end-region("component-import-section-region")
   ],
   templateUrl: './card-detail-text-content-form.component.html',
@@ -95,10 +96,8 @@ export class CardDetailTextContentFormComponent implements OnInit, OnDestroy {
     ['horizontal_rule', 'format_clear'],
   ];
   maxCharacterCount = form_definition.CardDetailTextContentFormTextMaxLength;
-  characterCount = computed(() =>
-    string_helpers.htmlToVisibleText(
-      this.cardDetailTextContentForm.text().value(),
-    ).length,
+  characterCount = computed(
+    () => string_helpers.htmlToVisibleText(this.cardDetailTextContentForm.text().value()).length,
   );
   textError = computed(() =>
     this.cardDetailTextContentForm
@@ -203,36 +202,42 @@ export class CardDetailTextContentFormComponent implements OnInit, OnDestroy {
     // @tpm-schematics:start-region("form-section-do-submit-region")
 
     const u = string_helpers.format(
-            CardEndpointConfig.putCardTextContent,
-            this.baseHrefInfo.domain, this.baseHrefInfo.site, this.baseHrefInfo.siteScope, this.baseHrefInfo.language, this.entity()._bid
+      CardEndpointConfig.putCardTextContent,
+      this.baseHrefInfo.domain,
+      this.baseHrefInfo.site,
+      this.baseHrefInfo.siteScope,
+      this.baseHrefInfo.language,
+      this.entity()._bid,
     );
 
     form_helpers.submitForm(
-        this.http,
-        "PUT",
-        u,
-        this.cardDetailTextContentForm,
-        {
-          onResponse: (response: form_helpers.FormResponse, f?:FieldTree<form_definition.CardDetailTextContentFormFormData>) : WithFieldTree<ValidationError>[] | undefined => {
-            if (response.status == 200) {
-              this.componentAppStatus.status = 'success';
-              this.componentAppStatus.description = dictionary.GetMessageFor(200)
-              this.entityModified.emit(true)
-            } else {
-              this.componentAppStatus.status = 'none';
-              return form_definition.mapFieldErrors2FieldTree(response,f)
-            }
+      this.http,
+      'PUT',
+      u,
+      this.cardDetailTextContentForm,
+      {
+        onResponse: (
+          response: form_helpers.FormResponse,
+          f?: FieldTree<form_definition.CardDetailTextContentFormFormData>,
+        ): WithFieldTree<ValidationError>[] | undefined => {
+          if (response.status == 200) {
+            this.componentAppStatus.status = 'success';
+            this.componentAppStatus.description = dictionary.GetMessageFor(200);
+            this.entityModified.emit(true);
+          } else {
+            this.componentAppStatus.status = 'none';
+            return form_definition.mapFieldErrors2FieldTree(response, f);
+          }
 
-            return undefined
-          },
-          onHttpError: (error: HttpErrorResponse) : void => {
-            this.componentAppStatus.status = 'error';
-            this.componentAppStatus.description = dictionary.GetMessageFor(error.status)
-          },
-
+          return undefined;
         },
-        this.destroyRef)
-
+        onHttpError: (error: HttpErrorResponse): void => {
+          this.componentAppStatus.status = 'error';
+          this.componentAppStatus.description = dictionary.GetMessageFor(error.status);
+        },
+      },
+      this.destroyRef,
+    );
 
     // @tpm-schematics:end-region("form-section-do-submit-region")
   }
