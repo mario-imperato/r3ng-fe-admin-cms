@@ -5,6 +5,7 @@ import { Card, CardEndpointConfig } from '../../../../../store/cms/card';
 import { CardDetailGeneralFormComponent } from './card-detail-general-form/card-detail-general-form.component';
 import { PageBarAction, SubBarCommand } from '../../../../../shared/components/page-bars/page-bar-action';
 import { StdBar } from '../../../../../shared/components/page-bars/std-bar/std-bar';
+import { FloatBar } from '../../../../../shared/components/page-bars/float-bar/float-bar';
 import {
   CardDetailTextContentFormComponent
 } from './card-detail-text-content-form/card-detail-text-content-form.component';
@@ -19,6 +20,7 @@ import {
 } from './card-detail-attachments-form/card-detail-attachments-form.component';
 import { CardDetailSeeAlsoForm } from './card-detail-see-also-form/card-detail-see-also-form';
 import { CardDetailYtVideosForm } from './card-detail-yt-videos-form/card-detail-yt-videos-form';
+import { sectionsForProfile, usesFloatBar, SECTIONS_TOGGLE_COMMAND } from './card-detail-page.sections';
 
 
 // @tpm-schematics:start-region("item-detail-page-component-file-imports")
@@ -29,6 +31,7 @@ import { CardDetailYtVideosForm } from './card-detail-yt-videos-form/card-detail
   imports: [
     CardDetailGeneralFormComponent,
     StdBar,
+    FloatBar,
     CardDetailTextContentFormComponent,
     CardDetailPictureFormComponent,
     CardDetailGalleryFormComponent,
@@ -46,77 +49,59 @@ export class CardDetailPageComponent {
   private destroyRef = inject(DestroyRef);
 
   formDisplayed = signal('general-detail');
+
+  // Floating section bar (profiles in FLOAT_BAR_PROFILES): collapsed by default,
+  // revealed from the trigger in the header stripe. Selecting a section closes it.
+  floatBarOpen = signal(false);
+
+  toggleFloatBar() {
+    this.floatBarOpen.update((open) => !open);
+  }
+
   // @tpm-schematics:start-region("app-page-component-app-bar")
   /* This section is generally not used in new item pages. Reported here as a snippet to use in case. */
 
-  #pageActions: PageBarAction[] = [
-    { icon: 'info_outline', label: 'Info generali', command: 'general-detail', status: 'active' },
-    { icon: 'article_outline', label: 'Testo', command: 'text-content', status: 'active' },
-    { icon: 'image_outline', label: 'Immagine', command: 'picture', status: 'active' },
-    {
-      icon: 'collections',
-      label: 'Galleria',
-      command: 'gallery',
-      status: 'active',
-      subActions: [
-        { icon: 'upload', label: 'Upload', command: 'upload', status: 'active' },
-        {
-          icon: 'delete_sweep',
-          label: 'Elimina tutto',
-          command: 'delete-all-gallery',
-          status: 'active',
-        },
-      ],
-    },
-    {
-      icon: 'attach_file',
-      label: 'Allegati',
-      command: 'attachments',
-      status: 'active',
-      subActions: [
-        { icon: 'upload', label: 'Upload', command: 'upload', status: 'active' },
-        {
-          icon: 'delete_sweep',
-          label: 'Elimina tutto',
-          command: 'delete-all-attachments',
-          status: 'active',
-        },
-      ],
-    },
-    {
-      icon: 'link',
-      label: 'See Also',
-      command: 'see-also',
-      status: 'active',
-      subActions: [
-        {
-          icon: 'new_item',
-          label: 'Nuovo Link',
-          command: 'new-link',
-          status: 'active',
-        },
-      ],
-    },
-    { icon: 'smart_display', label: 'Video', command: 'yt-videos', status: 'active' },
-  ];
+  // The actions shown in the bar, driven by the card's profile. The catalog of
+  // actions and the per-profile assignment live in card-detail-page.sections.ts;
+  // this just resolves the list for the loaded entity's profile (empty until the
+  // entity has loaded, falling back to the default profile for unknown values).
+  #pageActions = computed<PageBarAction[]>(() =>
+    sectionsForProfile(this.entity.value()?.profile),
+  );
 
-  appBarActions = computed((): PageBarAction[] => {
-    let as: PageBarAction[] = [];
-    for (const a of this.#pageActions) {
-      let status = a.status;
-      if (a.command == this.formDisplayed()) {
-        status = 'not-active';
-      }
+  appBarActions = computed((): PageBarAction[] =>
+    this.#pageActions().map((a) => ({
+      ...a,
+      status: a.command === this.formDisplayed() ? 'not-active' : a.status,
+    })),
+  );
 
-      as.push({ ...a, status: status });
+  // Whether the header uses the floating vertical bar (app-float-bar) instead of
+  // the inline strip (app-std-bar) for the loaded card's profile. See FLOAT_BAR_PROFILES.
+  useFloatBar = computed<boolean>(() => usesFloatBar(this.entity.value()?.profile));
+
+  // Actions rendered inside the inline header strip (app-std-bar). For a floating-bar
+  // profile the strip holds a single "Sezioni" toggle that opens/closes the floating
+  // list; otherwise it holds the full section list.
+  headerBarActions = computed<PageBarAction[]>(() => {
+    if (!this.useFloatBar()) {
+      return this.appBarActions();
     }
 
-    return as;
+    const open = this.floatBarOpen();
+    return [
+      {
+        icon: open ? 'close' : 'menu',
+        label: 'Sezioni',
+        command: SECTIONS_TOGGLE_COMMAND,
+        status: 'active',
+      },
+    ];
   });
 
   // Sub-actions of the currently displayed form (empty for forms without a sub-bar).
   activeSubActions = computed<PageBarAction[]>(
-    () => this.#pageActions.find((a) => a.command === this.formDisplayed())?.subActions ?? [],
+    () => this.#pageActions().find((a) => a.command === this.formDisplayed())?.subActions ?? [],
   );
 
   // Last sub-bar command, relayed to the active form. `seq` makes repeats distinct.
@@ -128,8 +113,15 @@ export class CardDetailPageComponent {
   }
 
   command(cmd: string) {
+    // The "Sezioni" action is not a section: it toggles the floating list.
+    if (cmd === SECTIONS_TOGGLE_COMMAND) {
+      this.toggleFloatBar();
+      return;
+    }
+
     this.formDisplayed.set(cmd);
     this.subCommand.set(null); // drop any pending sub-command when switching forms
+    this.floatBarOpen.set(false); // collapse the floating bar after a selection
   }
 
   // @tpm-schematics:end-region("app-page-component-app-bar")

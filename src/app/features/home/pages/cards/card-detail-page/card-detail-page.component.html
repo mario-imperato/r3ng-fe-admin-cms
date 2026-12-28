@@ -51,10 +51,20 @@
           <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
         </div>
       }
-       <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
+      <app-std-bar [actions]="headerBarActions()" (command)="command($event)"></app-std-bar>
 
     </div>
     <!-- @tpm-schematics:end-region("header") -->
+
+    <!-- The floating section list. Kept OUT of .header (a space-between flex row) so it
+         does not become a third flex item and push the "Sezioni" toggle off the right
+         edge. It positions itself absolutely to the viewport, so its DOM location here
+         does not affect where it renders. -->
+    @if (useFloatBar() && floatBarOpen()) {
+      <div class="float-bar-host">
+        <app-float-bar [actions]="appBarActions()" (command)="command($event)"></app-float-bar>
+      </div>
+    }
 
     @if (entity.hasValue() && activeSubActions().length) {
       <app-std-bar variant="sub"

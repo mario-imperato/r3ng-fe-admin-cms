@@ -3,6 +3,7 @@ import * as string_helpers from "../../shared/helpers/string.helpers"
 import {Href} from "../commons/href"
 import {Content} from "./content"
 import {FileRef} from "../commons/file-ref"
+import {OrgInfo} from "../commons/org-info"
 import {SysInfo} from "../commons/sys-info"
 
 // @tpm-schematics:start-region("top-file-section")
@@ -89,6 +90,7 @@ pictures: FileRef[]
 gallery: FileRef[]
 see_also: Href[]
 yt_videos: string[]
+org_info: OrgInfo
 sys_info: SysInfo
 
 // @tpm-schematics:start-region("interface-section")
