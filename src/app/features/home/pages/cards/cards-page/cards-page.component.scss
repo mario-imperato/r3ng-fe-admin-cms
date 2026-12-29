@@ -8,3 +8,15 @@
 // Column widths are declared in the component's table definition via .withWidth(...) — no per-column
 // ::ng-deep rules needed here. sys_title is left without a width so it flexes to fill the row.
 /* @tpm-schematics:end-region("bottom-file-region") */
+
+::ng-deep .enabled-icon {
+  color: green;
+}
+
+::ng-deep .disabled-icon {
+  color: red;
+}
+
+::ng-deep .domain-icon {
+  color: orange;
+}

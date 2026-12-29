@@ -10,8 +10,9 @@ import {
 
 import {DataTableDefinition} from '../../../../../shared/components/data-table/definition/data-table-definition';
 import {
+  DataTableColumnDefinitionIcon,
   DataTableColumnDefinitionIconAction,
-  SimpleColumnDefinition
+  SimpleColumnDefinition,
 } from '../../../../../shared/components/data-table/definition/data-table-column-definition';
 import {NoOpPipe} from '../../../../../shared/pipes/no-op.pipe';
 import { DataSourceQuery } from '../../../../../shared/data-source/data-source';
@@ -31,6 +32,7 @@ import { CardDataSource } from '../../../../../store/cms/card.ds';
 
 // @tpm-schematics:start-region("typescript-imports")
 import * as string_helpers from '../../../../../shared/helpers/string.helpers';
+import { CardsPageQueryByForm } from './components/cards-page-query-by-form/cards-page-query-by-form';
 // @tpm-schematics:end-region("typescript-imports")
 
 @Component({
@@ -38,6 +40,7 @@ import * as string_helpers from '../../../../../shared/helpers/string.helpers';
   imports: [
     DataTableComponent,
     CardsPageQueryByTermComponent,
+    CardsPageQueryByForm,
     // @tpm-schematics:start-region("component-imports")
     // TODO: add here any specific import required
     // @tpm-schematics:end-region("component-imports")
@@ -60,19 +63,36 @@ export class CardsPagePageComponent implements AfterViewInit, OnInit, OnDestroy 
   // Column widths are declared here with .withWidth(...): the content columns are pinned, and
   // sys_title (Titolo) is left unset so it flexes to absorb the remaining width.
   tableDefinition: DataTableDefinition = new DataTableDefinition([
+    new DataTableColumnDefinitionIcon('card-status', '')
+      .withConditionedIcon(
+        'circle',
+        (aBean: any) => {
+          return aBean.sys_info.status == 'enabled';
+        },
+        'enabled-icon',
+      )
+      .withConditionedIcon(
+        'circle',
+        (aBean: any) => aBean.sys_info.status == 'disabled',
+        'disabled-icon',
+      )
+      .withWidth('70px'),
     new SimpleColumnDefinition('_bid', 'Id').withBeanPropertyName('_bid').withWidth('180px'),
-    new SimpleColumnDefinition('profile', 'Profilo').withBeanPropertyName('profile').withWidth('120px'),
+    new SimpleColumnDefinition('profile', 'Profilo')
+      .withBeanPropertyName('profile')
+      .withWidth('120px'),
     new SimpleColumnDefinition('tag', 'TAG').withBeanPropertyName('tag').withWidth('120px'),
     new SimpleColumnDefinition('sys_title', 'Titolo di Sistema')
       .withBeanPropertyName('sys_title')
       .withSort(true),
-    new SimpleColumnDefinition('ref_date', 'Data').withBeanPropertyName('ref_date').withSort(true).withWidth('120px'),
+    new SimpleColumnDefinition('ref_date', 'Data')
+      .withBeanPropertyName('ref_date')
+      .withSort(true)
+      .withWidth('120px'),
     // new SimpleColumnDefinition( 'sysInfo.createdat', 'Data creazione',).withBeanPropertyName('sysInfo.createdat').withPipeTransformer(DatePipe),
-    new DataTableColumnDefinitionIconAction('row-actions', '').withAction(
-      'item-detail',
-      'edit',
-      '',
-    ).withWidth('100px'),
+    new DataTableColumnDefinitionIconAction('row-actions', '')
+      .withAction('item-detail', 'edit', '')
+      .withWidth('100px'),
     //     .withAction('delete-item', 'delete', 'datatable-icon-action-warn'),
   ]);
 

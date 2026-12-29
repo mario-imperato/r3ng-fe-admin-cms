@@ -1,0 +1,29 @@
+forms:
+  -  name: cards-page-query-by-form
+     # supported values: grid, column, row
+     layout: row
+     columns: 1
+     objs:
+       - type: field
+         appearance: outline
+         field-type: select
+         name: profile
+         place-holder: Profilo
+         col-span: 1
+         select-options:
+           - value: ""
+             text: ""
+           - value: "general"
+             text: Generale
+         events:
+           - selectionChange
+       - type: field
+         field-type: checkbox
+         name: with_link_card
+         label: Includi link-card
+         col-span: 1
+       - type: field
+         field-type: text
+         name: ssearch
+         label: Titolo
+

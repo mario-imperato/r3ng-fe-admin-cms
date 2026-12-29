@@ -1,0 +1,60 @@
+
+
+<div class="app-cards-page-query-by-form">
+
+<app-api-message [message]="componentAppStatus.description"
+                 [mood]="componentAppStatus.status"></app-api-message>
+
+<!-- @tpm-schematics:start-region("cards-page-query-by-form-component-html-head") -->
+<!-- @tpm-schematics:end-region("cards-page-query-by-form-component-html-head") -->
+<form (submit)="onSubmitAction($event)">
+<div class="app-cards-page-query-by-form-layout">
+    <!-- @tpm-schematics:start-region("cards-page-query-by-form-component-html-bof-layout") -->
+    <!-- @tpm-schematics:end-region("cards-page-query-by-form-component-html-bof-layout") -->
+
+    <mat-form-field appearance="outline" >
+        <mat-label>Profilo</mat-label>
+        <mat-select [formField]="cardsPageQueryByForm.profile"
+                (selectionChange)="onProfileSelectionChange($event)"
+        >
+           <!-- @tpm-schematics:start-region("form-field-profile-options-region") -->
+           @for (lutItem of selectStaticLUT("profile"); track lutItem) {
+              <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
+           }
+           <!-- @tpm-schematics:end-region("form-field-profile-options-region") -->
+
+        </mat-select>
+        @for (error of formError(cardsPageQueryByForm.profile()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+        <!-- @tpm-schematics:start-region("form-field-profile-region") -->
+        <!-- @tpm-schematics:end-region("form-field-profile-region") -->
+
+    </mat-form-field>
+
+    <mat-checkbox  [formField]="cardsPageQueryByForm.with_link_card">Includi link-card</mat-checkbox>
+    <!-- @tpm-schematics:start-region("form-field-with_link_card-region") -->
+    <!-- @tpm-schematics:end-region("form-field-with_link_card-region") -->
+
+
+<!-- @tpm-schematics:start-region("form-action-bar-region") -->
+<div class="action-bar " >
+<button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button>
+<button mat-flat-button color="primary" type="submit" [disabled]="cardsPageQueryByForm().invalid() || cardsPageQueryByForm().submitting()">
+   @if (cardsPageQueryByForm().submitting()) {
+      Saving...
+   } @else {
+      Save
+   }
+</button>
+</div>
+<!-- @tpm-schematics:end-region("form-action-bar-region") -->
+
+    <!-- @tpm-schematics:start-region("cards-page-query-by-form-component-html-eof-layout") -->
+    <!-- @tpm-schematics:end-region("cards-page-query-by-form-component-html-eof-layout") -->
+</div>
+</form>
+
+<!-- @tpm-schematics:start-region("cards-page-query-by-form-component-html-tail") -->
+<!-- @tpm-schematics:end-region("cards-page-query-by-form-component-html-tail") -->
+</div>

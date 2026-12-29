@@ -16,7 +16,10 @@
         <!-- @tpm-schematics:end-region("header") -->
 
         <!-- @tpm-schematics:start-region("app-crud-datatable-query-forms") -->
+        <app-cards-page-query-by-form  app-data-table-query-term  [hidden]="queryPanelOpenState"  [queryFilter]="query().filters" (queryFormSelected)="onQueryFormSubmitted($event)"></app-cards-page-query-by-form>
+        <!--
         <app-cards-page-query-by-term  app-data-table-query-term  [hidden]="queryPanelOpenState" [queryTerm]="queryTerm"  (queryTermSelected)="onQueryTermSelected($event)" (openedAdvancedSearch)="toggleQueryPanelState()"></app-cards-page-query-by-term>
+        -->
         <!-- @tpm-schematics:end-region("app-crud-datatable-query-forms") -->
     </app-data-table>
 
