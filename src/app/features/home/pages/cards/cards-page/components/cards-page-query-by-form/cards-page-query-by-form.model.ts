@@ -28,11 +28,15 @@ export interface FieldDefinitionSelectOption {
 export interface CardsPageQueryByFormFormData {
     profile: string
     with_link_card: boolean
+    with_domain_cards: boolean
+    ssearch: string
 }
 
 export const CardsPageQueryByFormFormDataInitialState: CardsPageQueryByFormFormData = {
     profile: "",
     with_link_card: false,
+    with_domain_cards: false,
+    ssearch: "",
 }
 
 /*  Custom Validator example [see also](https://angular.dev/guide/forms/signals/validation#custom-validation-rules)
@@ -54,6 +58,14 @@ export const CardsPageQueryByFormFormSchema = schema<CardsPageQueryByFormFormDat
 // @tpm-schematics:start-region("model-schema-section-with-link-card-region")
 
 // @tpm-schematics:end-region("model-schema-section-with-link-card-region")
+
+// @tpm-schematics:start-region("model-schema-section-with-domain-cards-region")
+
+// @tpm-schematics:end-region("model-schema-section-with-domain-cards-region")
+
+// @tpm-schematics:start-region("model-schema-section-ssearch-region")
+
+// @tpm-schematics:end-region("model-schema-section-ssearch-region")
 
 });
 
@@ -99,6 +111,32 @@ export const CardsPageQueryByFormFieldOptions : CardsPageQueryByFormFieldDefinit
   x_former: undefined,
   x_former_args: []
 },
+{
+  field: 'with_domain_cards',
+  placeHolder : '',
+  cssClass: '<%=o.cssClass%>',
+  hidden: false,
+  required: false,
+  readOnly: false,
+  disabled: false,
+  selectOptions: [
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
+{
+  field: 'ssearch',
+  placeHolder : '',
+  cssClass: '<%=o.cssClass%>',
+  hidden: false,
+  required: false,
+  readOnly: false,
+  disabled: false,
+  selectOptions: [
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
 ]
 
 export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?: FieldTree<CardsPageQueryByFormFormData>): WithFieldTree<ValidationError>[] {
@@ -122,6 +160,22 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
       if (error.field == "with_link_card") {
         errors.push({
           fieldTree: f.with_link_card,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "with_domain_cards") {
+        errors.push({
+          fieldTree: f.with_domain_cards,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "ssearch") {
+        errors.push({
+          fieldTree: f.ssearch,
           kind: 'server',
           message: error.message,
         })

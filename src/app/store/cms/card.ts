@@ -141,6 +141,7 @@ export class CardDSQueryFilter {
     ssearch: string = ""
     // @tpm-schematics:start-region("ds-query-filters-section")
     with_link_card?: boolean
+    with_domain_cards?: boolean
     profile?: string
     // @tpm-schematics:end-region("ds-query-filters-section")
 }

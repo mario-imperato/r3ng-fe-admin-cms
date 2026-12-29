@@ -39,7 +39,6 @@ import { CardsPageQueryByForm } from './components/cards-page-query-by-form/card
   selector: 'app-cards-page',
   imports: [
     DataTableComponent,
-    CardsPageQueryByTermComponent,
     CardsPageQueryByForm,
     // @tpm-schematics:start-region("component-imports")
     // TODO: add here any specific import required

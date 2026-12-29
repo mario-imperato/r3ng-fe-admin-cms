@@ -12,10 +12,22 @@
     <!-- @tpm-schematics:start-region("cards-page-query-by-form-component-html-bof-layout") -->
     <!-- @tpm-schematics:end-region("cards-page-query-by-form-component-html-bof-layout") -->
 
+    <div class="filter-checkboxes">
+      <mat-checkbox  [formField]="cardsPageQueryByForm.with_link_card"
+                     (change)="onSearchChange()">Includi link-card</mat-checkbox>
+      <!-- @tpm-schematics:start-region("form-field-with_link_card-region") -->
+      <!-- @tpm-schematics:end-region("form-field-with_link_card-region") -->
+
+      <mat-checkbox  [formField]="cardsPageQueryByForm.with_domain_cards"
+                     (change)="onSearchChange()">Includi domain-card</mat-checkbox>
+      <!-- @tpm-schematics:start-region("form-field-with_domain_cards-region") -->
+      <!-- @tpm-schematics:end-region("form-field-with_domain_cards-region") -->
+    </div>
+
     <mat-form-field appearance="outline" >
         <mat-label>Profilo</mat-label>
         <mat-select [formField]="cardsPageQueryByForm.profile"
-                (selectionChange)="onProfileSelectionChange($event)"
+                (selectionChange)="onSearchChange()"
         >
            <!-- @tpm-schematics:start-region("form-field-profile-options-region") -->
            @for (lutItem of selectStaticLUT("profile"); track lutItem) {
@@ -32,13 +44,23 @@
 
     </mat-form-field>
 
-    <mat-checkbox  [formField]="cardsPageQueryByForm.with_link_card">Includi link-card</mat-checkbox>
-    <!-- @tpm-schematics:start-region("form-field-with_link_card-region") -->
-    <!-- @tpm-schematics:end-region("form-field-with_link_card-region") -->
+    <mat-form-field >
+        <mat-label>Titolo</mat-label>
+        <input  #ssearchInput matInput [formField]="cardsPageQueryByForm.ssearch" placeholder="" />
+        @for (error of formError(cardsPageQueryByForm.ssearch()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-ssearch-region") -->
+        <!-- @tpm-schematics:end-region("form-field-ssearch-region") -->
+
+    </mat-form-field>
 
 
 <!-- @tpm-schematics:start-region("form-action-bar-region") -->
+<!--
 <div class="action-bar " >
+
 <button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button>
 <button mat-flat-button color="primary" type="submit" [disabled]="cardsPageQueryByForm().invalid() || cardsPageQueryByForm().submitting()">
    @if (cardsPageQueryByForm().submitting()) {
@@ -48,6 +70,7 @@
    }
 </button>
 </div>
+-->
 <!-- @tpm-schematics:end-region("form-action-bar-region") -->
 
     <!-- @tpm-schematics:start-region("cards-page-query-by-form-component-html-eof-layout") -->

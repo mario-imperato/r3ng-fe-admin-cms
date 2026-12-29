@@ -1,6 +1,7 @@
 
 
 /* @tpm-schematics:start-region("top-file-region") */
+@use '@angular/material' as mat;
 /* @tpm-schematics:end-region("top-file-region") */
 
 .app-cards-page-query-by-form {
@@ -20,19 +21,19 @@ section {
         column-gap: 10px;
         row-gap: 12px;
         /* @tpm-schematics:start-region("cards-page-query-by-form-row-class-name-region") */
+        /* Push the whole filter row to the right of the toolbar, and center the fields and
+           checkbox group on one baseline. */
+        justify-content: flex-end;
+        align-items: center;
+
+        /* Stack the two "Includi ..." checkboxes vertically as one compact group. The spacing
+           between them comes from the checkbox density set in the bottom region, so no extra gap. */
+        .filter-checkboxes {
+          display: flex;
+          flex-direction: column;
+          row-gap: 0;
+        }
         /* @tpm-schematics:end-region("cards-page-query-by-form-row-class-name-region") */
-
-
-      .action-bar {
-         button {
-            height: 56px;
-            mat-icon {
-               color: var(--mat-sys-primary)
-            }
-         }
-      }
-
-
 }
 }
 
@@ -55,6 +56,23 @@ section {
 
 
 /* @tpm-schematics:start-region("bottom-file-region") */
+
+/* Compact the filter fields. By default they look tall for two reasons:
+   1) Material's default form-field density (a 56px row height);
+   2) the "subscript" line — space always reserved under each field for hint/error text —
+      which adds empty height even when there's no message.
+   This is a filter toolbar with no client-side validators, so we reduce the density and drop the
+   reserved subscript line. (If field errors are added later, show them another way, or switch the
+   mat-form-fields to subscriptSizing="dynamic" instead of hiding the subscript here.) */
+.app-cards-page-query-by-form {
+  @include mat.form-field-density(-2);
+  /* Shrink the checkbox touch target so the two stacked checkboxes sit compactly. */
+  @include mat.checkbox-density(-3);
+
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}
 
 /*
 :host ::ng-deep .mdc-text-field--outlined .mdc-notched-outline__leading {

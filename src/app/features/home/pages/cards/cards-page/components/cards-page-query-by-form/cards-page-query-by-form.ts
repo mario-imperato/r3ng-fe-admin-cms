@@ -1,5 +1,3 @@
-
-
 import {
   Component,
   computed,
@@ -17,19 +15,14 @@ import {
 } from '@angular/core';
 import {CommonModule,Location} from '@angular/common';
 
-import {MatButton} from "@angular/material/button";
-
 import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {ApiMessageComponent} from "../../../../../../../shared/components/api-message/api-message.component";
-
-import * as dictionary from "./cards-page-query-by-form.dictionary";
-
 import * as app_globals from "../../../../../../../app.globals";
 import * as string_helpers from "../../../../../../../shared/helpers/string.helpers";
 import * as form_helpers from "../../../../../../../shared/helpers/form.helpers";
 
 import * as form_definition from "./cards-page-query-by-form.model";
-// import { SubBarCommand } from "../../../../../../../shared/components/page-bars/page-bar-action";
+
 import {FieldTree, FormField, FieldState, form, WithFieldTree, ValidationError} from "@angular/forms/signals";
 
 // @tpm-schematics:start-region("import-section-region")
@@ -38,10 +31,13 @@ import {CacheKVPService} from "../../../../../../../store/system/key-value-cache
 import * as key_value_store from "../../../../../../../store/system/key-value";
 */
 import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
-import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
-import {MatRadioButton, MatRadioGroup} from "@angular/material/radio";
 import {MatSlideToggle} from "@angular/material/slide-toggle";
 import { CardDSQueryFilter } from '../../../../../../../store/cms/card';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { MatCheckbox } from '@angular/material/checkbox';
+import { ElementRef, ViewChild } from '@angular/core';
+import { fromEvent, Subscription } from 'rxjs';
+import { debounceTime, distinctUntilChanged, map, tap } from 'rxjs/operators';
 // @tpm-schematics:end-region("import-section-region")
 
 @Component({
@@ -50,7 +46,6 @@ import { CardDSQueryFilter } from '../../../../../../../store/cms/card';
   imports: [
     CommonModule,
     ApiMessageComponent,
-    MatButton,
 
     // @tpm-schematics:start-region("component-import-section-region")
     // TODO: Uncomment and add
@@ -59,12 +54,9 @@ import { CardDSQueryFilter } from '../../../../../../../store/cms/card';
     MatLabel,
     MatError,
     MatInput,
-    MatDatepickerInput,
-    MatDatepickerToggle,
-    MatDatepicker,
-    MatRadioGroup,
-    MatRadioButton,
-    MatSlideToggle,
+    MatSelect,
+    MatOption,
+    MatCheckbox,
     // @tpm-schematics:end-region("component-import-section-region")
   ],
   templateUrl: './cards-page-query-by-form.html',
@@ -72,6 +64,11 @@ import { CardDSQueryFilter } from '../../../../../../../store/cms/card';
 })
 export class CardsPageQueryByForm implements OnInit {
   // @tpm-schematics:start-region("class-body-head-section-region")
+  // Live-search plumbing for the ssearch field (wired in ngAfterViewInit): a ref to the input
+  // element and the debounced keyup subscription — mirrors cards-page-query-by-term's
+  // keyUpSubscription.
+  @ViewChild('ssearchInput') private ssearchInput!: ElementRef<HTMLInputElement>;
+  private keyUpSubscription?: Subscription;
   // @tpm-schematics:end-region("class-body-head-section-region")
 
   public componentAppStatus: {
@@ -121,24 +118,31 @@ export class CardsPageQueryByForm implements OnInit {
   }
 
   // @tpm-schematics:start-region("class-body-middle-section-region")
+  // Emit the current filter (ssearch + profile + with_link_card) to the parent. Shared by every
+  // field handler so they all push the same snapshot; not specific to any one field.
+  onSearchChange() {
+    this.queryFormSelected.emit({
+      ssearch: this.cardsPageQueryByForm().value().ssearch,
+      profile: this.cardsPageQueryByForm().value().profile,
+      with_link_card: this.cardsPageQueryByForm().value().with_link_card,
+      with_domain_cards: this.cardsPageQueryByForm().value().with_domain_cards,
+    });
+  }
   // @tpm-schematics:end-region("class-body-middle-section-region")
 
   /*
    * field methods ----------------------------------------------------------
    */
+  // The profile select and the with_link_card checkbox call onSearchChange() directly from the
+  // template; the ssearch field emits it (debounced) via the keyup subscription in ngAfterViewInit.
   // @tpm-schematics:start-region("form-field-profile-region")
-  onProfileSelectionChange(evt: any) {
-    console.log('on change', JSON.stringify(evt.value));
-    this.queryFormSelected.emit({
-      ssearch: '',
-      profile: this.cardsPageQueryByForm().value().profile,
-      with_link_card: this.cardsPageQueryByForm().value().with_link_card,
-    });
-  }
   // @tpm-schematics:end-region("form-field-profile-region")
 
   // @tpm-schematics:start-region("form-field-with-link-card-region")
   // @tpm-schematics:end-region("form-field-with-link-card-region")
+
+  // @tpm-schematics:start-region("form-field-ssearch-region")
+  // @tpm-schematics:end-region("form-field-ssearch-region")
 
   /*
    * form methods ----------------------------------------------------------
@@ -166,6 +170,39 @@ export class CardsPageQueryByForm implements OnInit {
     console.log(semLogContext, jf);
 
     // @tpm-schematics:start-region("form-section-do-submit-region")
+    /* Sample Snippet
+    const u = string_helpers.format(
+            Name_Of_The_EndpointConfig.post,
+            this.baseHrefInfo.domain, this.baseHrefInfo.site, this.baseHrefInfo.siteScope, this.baseHrefInfo.language, // this.entity()._id, ...
+    );
+
+    form_helpers.submitForm(
+        this.http,
+        "POST",
+        u,
+        this.cardsPageQueryByForm,
+        {
+          onResponse: (response: form_helpers.FormResponse, f?:FieldTree<form_definition.CardsPageQueryByFormFormData>) : WithFieldTree<ValidationError>[] | undefined => {
+            if (response.status == 200) {
+              this.componentAppStatus.status = 'success';
+              this.componentAppStatus.description = dictionary.GetMessageFor(200)
+              this.onResetAction()
+            } else {
+              this.componentAppStatus.status = 'none';
+              return form_definition.mapFieldErrors2FieldTree(response,f)
+            }
+
+            return undefined
+          },
+          onHttpError: (error: HttpErrorResponse) : void => {
+            this.componentAppStatus.status = 'error';
+            this.componentAppStatus.description = dictionary.GetMessageFor(error.status)
+          },
+
+        },
+        this.destroyRef)
+
+    */
     // @tpm-schematics:end-region("form-section-do-submit-region")
   }
 
@@ -173,17 +210,17 @@ export class CardsPageQueryByForm implements OnInit {
    * Convenience methods ----------------------------------------------------------
    */
 
-  /*
-  selectStaticLUT(ctrlName :string) : form_definition.FieldDefinitionSelectOption[] {
-      for (var fdef of form_definition.CardsPageQueryByFormFieldOptions) {
-          if (fdef.field == ctrlName) {
-              return fdef.selectOptions || []
-          }
+  selectStaticLUT(ctrlName: string): form_definition.FieldDefinitionSelectOption[] {
+    for (var fdef of form_definition.CardsPageQueryByFormFieldOptions) {
+      if (fdef.field == ctrlName) {
+        return fdef.selectOptions || [];
       }
+    }
 
-      return []
+    return [];
   }
 
+  /*
   selectKVLUT(pkgName :string) : key_value_store.KeyValue[] {
     const kvp = this.kvCache.getPackage(pkgName)
     if (kvp) {
@@ -203,5 +240,21 @@ export class CardsPageQueryByForm implements OnInit {
   }
 
   // @tpm-schematics:start-region("class-body-tail-section-region")
+  // Live, debounced search on the ssearch input, mirroring cards-page-query-by-term: intercept
+  // typing and emit the filter — debounced, and only when the typed term actually changed.
+  ngAfterViewInit(): void {
+    this.keyUpSubscription = fromEvent(this.ssearchInput.nativeElement, 'keyup')
+      .pipe(
+        debounceTime(250),
+        map(() => this.cardsPageQueryByForm().value().ssearch),
+        distinctUntilChanged(),
+        tap(() => this.onSearchChange()),
+      )
+      .subscribe();
+  }
+
+  ngOnDestroy(): void {
+    this.keyUpSubscription?.unsubscribe();
+  }
   // @tpm-schematics:end-region("class-body-tail-section-region")
 }
