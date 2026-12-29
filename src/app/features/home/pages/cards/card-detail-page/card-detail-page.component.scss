@@ -2,22 +2,13 @@
 /* @tpm-schematics:end-region("top-page-region") */
 
 // The "Sezioni" toggle lives inside the inline header strip (app-std-bar) as a normal
-// action. Only the expanded list floats: drop it just below the strip so it reads as a
-// menu opening from the toggle. app-float-bar positions itself absolutely to the
-// viewport (top: 70px), so we override that top here. ::ng-deep reaches the child
-// component's internal element; scoped under .float-bar-host it only affects this page.
-.float-bar-host ::ng-deep .app-float-bar {
+// action. Only the expanded list floats: this wrapper positions the floating menu
+// (app-std-bar variant="float") just below the strip, aligned under the toggle. The
+// menu's own appearance (card buttons, backing panel, width) lives in the std-bar
+// 'float' variant, so no ::ng-deep is needed here.
+.float-bar-host {
+  position: absolute;
   top: 150px;
   right: 28px;
-
-  // Solid backing panel: without it the transparent gaps between the button cards
-  // expose the form fields' right border (a vertical line) that runs behind the list.
-  // Matches the page surface so it reads as empty space, just no longer see-through.
-  background-color: var(--mat-sys-surface);
-  border-radius: 6px;
-
-  // Wider than the shared 70px default so the panel's left edge covers the field outline.
-  .action {
-    width: 100px;
-  }
+  z-index: 999;
 }

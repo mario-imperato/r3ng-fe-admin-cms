@@ -1,0 +1,75 @@
+<div class="app-card-detail-contact-form">
+
+  <app-api-message [message]="componentAppStatus.description"
+                   [mood]="componentAppStatus.status"></app-api-message>
+
+  <form (submit)="onSubmitAction($event)">
+    <div class="app-card-detail-contact-form-layout">
+
+      <mat-form-field appearance="outline" class="col1-span2">
+        <mat-label>Tipo</mat-label>
+        <mat-select [formField]="contactForm.type">
+          @for (lutItem of selectStaticLUT('type'); track lutItem.value) {
+            <mat-option [value]="lutItem.value">{{ lutItem.text }}</mat-option>
+          }
+        </mat-select>
+        @for (error of formError(contactForm.type()); track $index) {
+          <mat-error><span>{{ error }}</span></mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col1-span2">
+        <mat-label>Info</mat-label>
+        <input matInput [formField]="contactForm.info" placeholder="Valore" />
+        <mat-hint>inserire in base al tipo di contatto un testo libero, un url (es. mail, facebook, youtube) o un numero di telefono</mat-hint>
+
+        @for (error of formError(contactForm.info()); track $index) {
+          <mat-error><span>{{ error }}</span></mat-error>
+        }
+      </mat-form-field>
+
+      <!-- Notes: only the 'people' type carries them. For the URL/phone types the field is
+           hidden here and disabled in the schema, so it is excluded from validation and from
+           the submitted value. Rich-text editor configured like the text-content form. -->
+      @if (showNotes()) {
+        <div class="editor-field col1-span2">
+          <!--<div class="editor-field-label" id="contact-notes-label">Note addizionali: es Orari apertura &hellip;</div>-->
+          <div class="editor-box" #box>
+            <ngx-editor-menu [editor]="editor" [toolbar]="toolbar" />
+            <ngx-editor
+              [editor]="editor"
+              [formField]="contactForm.notes"
+              aria-labelledby="contact-notes-label" />
+            <div class="editor-resize-handle"
+                 appResizeHandle
+                 [appResizeHandleFor]="box"
+                 appResizeHandleLabel="Ridimensiona l'editor"></div>
+          </div>
+          <div class="editor-field-footer">
+            @if (notesError().length > 0) {
+              <span class="editor-field-error">
+                <span>{{ notesError() }}</span>
+              </span>
+            }
+            <small class="editor-field-count"
+                   [class.over-limit]="notesCharacterCount() > maxCharacterCount">
+              {{ notesCharacterCount() }} / {{ maxCharacterCount }}
+            </small>
+          </div>
+        </div>
+      }
+
+      <div class="action-bar col1-span2">
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="contactForm().invalid() || contactForm().submitting()">
+          @if (contactForm().submitting()) {
+            Saving...
+          } @else {
+            Save
+          }
+        </button>
+      </div>
+
+    </div>
+  </form>
+</div>

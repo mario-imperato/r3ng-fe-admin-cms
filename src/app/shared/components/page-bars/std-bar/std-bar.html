@@ -1,6 +1,6 @@
-<div class="app-std-bar" [class.sub]="variant() === 'sub'">
+<div class="app-std-bar" [class.sub]="variant() === 'sub'" [class.float]="variant() === 'float'">
     @for (act of actions(); track act.command) {
-      @if (act.status == 'active') {
+      @if (variant() === 'float' || act.status == 'active') {
         <div class="action {{act.status}}" (click)="exec(act.command)">
             <mat-icon  matTooltip="{{act.label}}" class="material-icons-outlined" fontIcon="{{act.icon}}" ></mat-icon>
             <div class="label">{{act.label}}</div>

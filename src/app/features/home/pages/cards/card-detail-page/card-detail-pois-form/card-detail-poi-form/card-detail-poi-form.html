@@ -1,0 +1,90 @@
+<div class="app-card-detail-poi-form">
+
+  <app-api-message [message]="componentAppStatus.description"
+                   [mood]="componentAppStatus.status"></app-api-message>
+
+  <form (submit)="onSubmitAction($event)">
+    <div class="app-card-detail-poi-form-layout">
+
+      <mat-form-field appearance="outline" class="col1-span1">
+        <mat-label>Tipo</mat-label>
+        <mat-select [formField]="poiForm.type">
+          @for (lutItem of selectStaticLUT('type'); track lutItem.value) {
+            <mat-option [value]="lutItem.value">{{ lutItem.text }}</mat-option>
+          }
+        </mat-select>
+        @for (error of formError(poiForm.type()); track $index) {
+          <mat-error><span>{{ error }}</span></mat-error>
+        }
+      </mat-form-field>
+
+      <!-- 'address' kind: comune, provincia, indirizzo, CAP. -->
+      @if (poiForm.type().value() === 'address') {
+        <mat-form-field appearance="outline" class="col1-span1">
+          <mat-label>Comune</mat-label>
+          <input matInput [formField]="poiForm.townhall" placeholder="Comune" />
+          @for (error of formError(poiForm.townhall()); track $index) {
+            <mat-error><span>{{ error }}</span></mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col1-span1">
+          <mat-label>Provincia</mat-label>
+          <input matInput [formField]="poiForm.county" placeholder="Provincia" />
+          @for (error of formError(poiForm.county()); track $index) {
+            <mat-error><span>{{ error }}</span></mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col2-span1">
+          <mat-label>CAP</mat-label>
+          <input matInput inputmode="numeric"  [formField]="poiForm.zip_code" placeholder="CAP" />
+          <mat-hint>5 cifre</mat-hint>
+          @for (error of formError(poiForm.zip_code()); track $index) {
+            <mat-error><span>{{ error }}</span></mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col1-span2">
+          <mat-label>Indirizzo</mat-label>
+          <input matInput [formField]="poiForm.address" placeholder="Indirizzo" />
+          @for (error of formError(poiForm.address()); track $index) {
+            <mat-error><span>{{ error }}</span></mat-error>
+          }
+        </mat-form-field>
+      }
+
+      <!-- 'location' kind: a free place label + the point's coordinates (lat, long). -->
+      @if (poiForm.type().value() === 'location') {
+        <mat-form-field appearance="outline" class="col1-span2">
+          <mat-label>Descrizione luogo</mat-label>
+          <input matInput [formField]="poiForm.address" placeholder="Descrizione del luogo" />
+          @for (error of formError(poiForm.address()); track $index) {
+            <mat-error><span>{{ error }}</span></mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="col1-span2">
+          <mat-label>Coordinate (lat, long)</mat-label>
+          <input matInput [formField]="poiForm.geo_ref" placeholder="es. 41.7701, 12.2267" />
+          <mat-hint>Latitudine e longitudine separate da una virgola (decimali col punto)</mat-hint>
+          @for (error of formError(poiForm.geo_ref()); track $index) {
+            <mat-error><span>{{ error }}</span></mat-error>
+          }
+        </mat-form-field>
+      }
+
+      <div class="action-bar col1-span2">
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="poiForm().invalid() || poiForm().submitting()">
+          @if (poiForm().submitting()) {
+            Saving...
+          } @else {
+            Save
+          }
+        </button>
+      </div>
+
+    </div>
+  </form>
+</div>

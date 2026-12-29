@@ -82,5 +82,76 @@
         color: color-mix(in srgb, var(--mat-sys-on-surface) 30%, transparent);
       }
     }
+
+    // Floating-menu variant: a vertical stack of card buttons. The CONSUMER positions
+    // it (e.g. an absolutely-positioned wrapper); this block only describes the look.
+    // Only the current section is accented; the rest stay quiet. All colours are
+    // --mat-sys-* tokens, so the menu adapts to light/dark themes. The backing panel
+    // makes the gaps between cards opaque so content behind does not show through.
+    &.float {
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 6px;
+      // Opaque surface (so the fields' outline behind does not show through the gaps),
+      // a light border and a moderate shadow to give the panel a sense of depth.
+      background-color: var(--mat-sys-surface);
+      border: 1px solid var(--mat-sys-outline-variant);
+      box-shadow: 0 3px 9px color-mix(in srgb, var(--mat-sys-shadow) 24%, transparent);
+
+      .action {
+        width: 100px;
+        min-width: 0; // drop the header variant's 90px tab width
+        min-height: 56px; // uniform card height regardless of label line count
+        flex-direction: column;
+        justify-content: center; // centre icon + label within the fixed height
+        gap: 2px;
+        padding: 5px;
+        border-radius: 4px;
+        cursor: pointer; // every action is clickable in this variant
+
+        // Quiet default: a neutral container with a subtle outline. `border` (all four
+        // sides) also overrides the header variant's divider-only border-left.
+        background-color: var(--mat-sys-surface-container);
+        color: var(--mat-sys-on-surface);
+        border: 1px solid var(--mat-sys-outline-variant);
+
+        .label {
+          text-align: center;
+        }
+
+        // 'active' = a non-current section: stays quiet. Set explicitly so it overrides
+        // the header variant's accent-coloured `.action.active` rule.
+        &.active {
+          background-color: var(--mat-sys-surface-container);
+          color: var(--mat-sys-on-surface);
+
+          &:hover {
+            background-color: var(--mat-sys-surface-container-high);
+          }
+        }
+
+        // 'not-active' = the current section: the single accented, highlighted item.
+        &.not-active {
+          background-color: var(--mat-sys-primary);
+          color: var(--mat-sys-on-primary);
+          border-color: var(--mat-sys-primary);
+        }
+
+        // Rare states, on the same token system.
+        &.disabled {
+          background-color: var(--mat-sys-surface-container);
+          color: color-mix(in srgb, var(--mat-sys-on-surface) 38%, transparent);
+          cursor: default;
+        }
+
+        &.error {
+          background-color: var(--mat-sys-error-container);
+          color: var(--mat-sys-on-error-container);
+          border-color: var(--mat-sys-error);
+        }
+      }
+    }
   }
 

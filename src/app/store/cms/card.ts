@@ -8,6 +8,8 @@ import {SysInfo} from "../commons/sys-info"
 
 // @tpm-schematics:start-region("top-file-section")
 import { FormResponse } from '../../shared/helpers/form.helpers';
+import { Contact } from '../commons/contact';
+import { Poi } from '../commons/poi';
 // @tpm-schematics:end-region("top-file-section")
 
 // @tpm-schematics:start-region("endpoint-config-section")
@@ -43,6 +45,25 @@ export const CardEndpointConfig = {
   // mutation (add / delete / reorder): the body is the full ordered id list and the backend echoes
   // the stored result (see YtVideosFormResponse). Same simple contract as replaceSeeAlso.
   putYtVideos: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/yt-videos`,
+  // org_info general (scalar) part: name/info/copyright/pennant. The two org_info
+  // sub-arrays (points_of_interest, contacts) will get their own routes, mirroring
+  // see-also. Backend route still to be implemented in r3ng-api-cms.
+  putCardOrgInfo: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/org/info-generali`,
+  // org_info.contacts (Contact[]) endpoints — same contract as see_also (?op declares the
+  // payload shape; every call returns the full, updated contacts array, see ContactsFormResponse).
+  //  - postContact (op=new): body is a single Contact; appended.
+  //  - putContact: body is a single Contact; updates the contact at the 0-based ordinal ({5}).
+  //  - replaceContacts (op=replace): body is the full Contact[] (used for delete and reorder).
+  // Backend routes still to be implemented in r3ng-api-cms.
+  postContact: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/org/contacts?op=new`,
+  putContact: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/org/contacts/{5}`,
+  replaceContacts: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/org/contacts?op=replace`,
+  // org_info.points_of_interest (Poi[]) endpoints — same contract as contacts/see_also (?op
+  // declares the payload shape; every call returns the full, updated array, see
+  // PointsOfInterestFormResponse). Backend routes still to be implemented in r3ng-api-cms.
+  postPoi: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/org/points-of-interest?op=new`,
+  putPoi: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/org/points-of-interest/{5}`,
+  replacePois: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/org/points-of-interest?op=replace`,
 };
 
 export interface CardFormResponse extends FormResponse {
@@ -67,6 +88,20 @@ export interface AttachmentsFormResponse extends FormResponse {
 // authoritative ordered id list so the client re-renders from it instead of guessing the result.
 export interface YtVideosFormResponse extends FormResponse {
   yt_videos: string[];
+}
+
+// Response for every org_info.contacts mutation (add / update / replace / delete / reorder): the
+// backend echoes the full, authoritative contacts array so the client re-renders from it instead
+// of guessing the result — same contract as HrefsFormResponse (see_also).
+export interface ContactsFormResponse extends FormResponse {
+  contacts: Contact[];
+}
+
+// Response for every org_info.points_of_interest mutation (add / update / replace / delete /
+// reorder): the backend echoes the full, authoritative array so the client re-renders from it —
+// same contract as ContactsFormResponse.
+export interface PointsOfInterestFormResponse extends FormResponse {
+  points_of_interest: Poi[];
 }
 
 // @tpm-schematics:end-region("endpoint-config-section")

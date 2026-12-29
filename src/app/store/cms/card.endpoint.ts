@@ -4,8 +4,10 @@ import { firstValueFrom, Observable, take, throwError } from 'rxjs';
 import {map, catchError} from 'rxjs/operators';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
-import { Card, CardEndpointConfig, CardDSQueryResponse, CardFormResponse, HrefsFormResponse, AttachmentsFormResponse, YtVideosFormResponse } from './card';
+import { Card, CardEndpointConfig, CardDSQueryResponse, CardFormResponse, HrefsFormResponse, AttachmentsFormResponse, YtVideosFormResponse, ContactsFormResponse, PointsOfInterestFormResponse } from './card';
 import { Href } from '../commons/href';
+import { Contact } from '../commons/contact';
+import { Poi } from '../commons/poi';
 
 // Prereq environment imports
 import * as app_globals from '../../app.globals'
@@ -310,6 +312,84 @@ export class CardEndpoint {
     return firstValueFrom(
       this.http
         .put<YtVideosFormResponse>(u, json, {
+          responseType: 'json',
+          withCredentials: true,
+          headers: headers,
+        })
+        .pipe(
+          map((response) => response),
+          takeUntilDestroyed(destroyRef),
+          take(1),
+          catchError((error: HttpErrorResponse) => {
+            console.error(semLogContext, error);
+            return throwError(() => error);
+          }),
+        ),
+    );
+  }
+
+  // POST .../cards/{bid}/org-info/contacts?op=replace with the FULL contacts array as the body.
+  // Used for the table-level mutations that aren't a single-item edit — delete and reorder — where
+  // the simplest, race-free contract is to send the whole desired list. The backend replaces the
+  // card's org_info.contacts with this array and echoes the stored result (ContactsFormResponse),
+  // which the caller uses to re-render the table. Mirrors replaceSeeAlso.
+  replaceContacts(
+    destroyRef: DestroyRef | undefined,
+    bid: string,
+    items: Contact[],
+  ): Promise<ContactsFormResponse> {
+    const semLogContext = 'card-endpoint::replace-contacts';
+    const u = stringHelpers.format(
+      CardEndpointConfig.replaceContacts,
+      this.urlSiteInfo.domain,
+      this.urlSiteInfo.site,
+      this.urlSiteInfo.siteScope,
+      this.urlSiteInfo.language,
+      bid,
+    );
+    const headers = { accept: 'application/json', 'Content-type': 'application/json' };
+    const json = JSON.stringify(items);
+    return firstValueFrom(
+      this.http
+        .post<ContactsFormResponse>(u, json, {
+          responseType: 'json',
+          withCredentials: true,
+          headers: headers,
+        })
+        .pipe(
+          map((response) => response),
+          takeUntilDestroyed(destroyRef),
+          take(1),
+          catchError((error: HttpErrorResponse) => {
+            console.error(semLogContext, error);
+            return throwError(() => error);
+          }),
+        ),
+    );
+  }
+
+  // POST .../cards/{bid}/org-info/points-of-interest?op=replace with the FULL array as the body.
+  // Used for delete and reorder. The backend replaces org_info.points_of_interest with this array
+  // and echoes the stored result (PointsOfInterestFormResponse). Mirrors replaceContacts.
+  replacePois(
+    destroyRef: DestroyRef | undefined,
+    bid: string,
+    items: Poi[],
+  ): Promise<PointsOfInterestFormResponse> {
+    const semLogContext = 'card-endpoint::replace-pois';
+    const u = stringHelpers.format(
+      CardEndpointConfig.replacePois,
+      this.urlSiteInfo.domain,
+      this.urlSiteInfo.site,
+      this.urlSiteInfo.siteScope,
+      this.urlSiteInfo.language,
+      bid,
+    );
+    const headers = { accept: 'application/json', 'Content-type': 'application/json' };
+    const json = JSON.stringify(items);
+    return firstValueFrom(
+      this.http
+        .post<PointsOfInterestFormResponse>(u, json, {
           responseType: 'json',
           withCredentials: true,
           headers: headers,

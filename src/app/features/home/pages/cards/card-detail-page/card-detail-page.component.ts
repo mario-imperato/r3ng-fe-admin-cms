@@ -5,7 +5,6 @@ import { Card, CardEndpointConfig } from '../../../../../store/cms/card';
 import { CardDetailGeneralFormComponent } from './card-detail-general-form/card-detail-general-form.component';
 import { PageBarAction, SubBarCommand } from '../../../../../shared/components/page-bars/page-bar-action';
 import { StdBar } from '../../../../../shared/components/page-bars/std-bar/std-bar';
-import { FloatBar } from '../../../../../shared/components/page-bars/float-bar/float-bar';
 import {
   CardDetailTextContentFormComponent
 } from './card-detail-text-content-form/card-detail-text-content-form.component';
@@ -20,6 +19,9 @@ import {
 } from './card-detail-attachments-form/card-detail-attachments-form.component';
 import { CardDetailSeeAlsoForm } from './card-detail-see-also-form/card-detail-see-also-form';
 import { CardDetailYtVideosForm } from './card-detail-yt-videos-form/card-detail-yt-videos-form';
+import { CardDetailOrgGeneralForm } from './card-detail-org-general-form/card-detail-org-general-form';
+import { CardDetailContactsForm } from './card-detail-contacts-form/card-detail-contacts-form';
+import { CardDetailPoisForm } from './card-detail-pois-form/card-detail-pois-form';
 import { sectionsForProfile, usesFloatBar, SECTIONS_TOGGLE_COMMAND } from './card-detail-page.sections';
 
 
@@ -31,13 +33,15 @@ import { sectionsForProfile, usesFloatBar, SECTIONS_TOGGLE_COMMAND } from './car
   imports: [
     CardDetailGeneralFormComponent,
     StdBar,
-    FloatBar,
     CardDetailTextContentFormComponent,
     CardDetailPictureFormComponent,
     CardDetailGalleryFormComponent,
     CardDetailAttachmentsFormComponent,
     CardDetailSeeAlsoForm,
     CardDetailYtVideosForm,
+    CardDetailOrgGeneralForm,
+    CardDetailContactsForm,
+    CardDetailPoisForm,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
   ],
@@ -76,8 +80,8 @@ export class CardDetailPageComponent {
     })),
   );
 
-  // Whether the header uses the floating vertical bar (app-float-bar) instead of
-  // the inline strip (app-std-bar) for the loaded card's profile. See FLOAT_BAR_PROFILES.
+  // Whether the header uses the floating vertical menu (app-std-bar variant="float")
+  // instead of the inline strip for the loaded card's profile. See FLOAT_BAR_PROFILES.
   useFloatBar = computed<boolean>(() => usesFloatBar(this.entity.value()?.profile));
 
   // Actions rendered inside the inline header strip (app-std-bar). For a floating-bar

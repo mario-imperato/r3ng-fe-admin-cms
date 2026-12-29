@@ -1,0 +1,40 @@
+/* @tpm-schematics:start-region("top-file-region") */
+/* @tpm-schematics:end-region("top-file-region") */
+
+.app-card-detail-poi-form {
+  .app-card-detail-poi-form-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 10px;
+    row-gap: 12px;
+    grid-template-rows: auto;
+    align-items: start;
+
+    /* .action-bar is styled globally in src/styles/form-styles.scss */
+
+    .col1-span1 {
+      grid-column-start: 1;
+      grid-column-end: 2;
+    }
+
+    .col1-span2 {
+      grid-column-start: 1;
+      grid-column-end: 3;
+    }
+
+    .col2-span1 {
+      grid-column-start: 2;
+      grid-column-end: 3;
+    }
+
+    @media screen and (max-width: 992px) {
+      display: flex;
+      flex-direction: column;
+      column-gap: 10px;
+      align-items: stretch;
+    }
+  }
+}
+
+/* @tpm-schematics:start-region("bottom-file-region") */
+/* @tpm-schematics:end-region("bottom-file-region") */

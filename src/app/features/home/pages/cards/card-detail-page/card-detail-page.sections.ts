@@ -16,7 +16,9 @@ export type CardSection =
   | 'attachments'
   | 'see-also'
   | 'yt-videos'
-  | 'org-info'; // organization profile only — form component still to be built
+  | 'org-info' // organization profile: the general (scalar) part of org_info
+  | 'contacts' // organization profile: the org_info.contacts table
+  | 'poi'; // organization profile: the org_info.points_of_interest table
 
 /**
  * Card profiles. Each value matches `Card.profile` as sent by the backend.
@@ -68,6 +70,24 @@ export const CARD_SECTIONS: Record<CardSection, PageBarAction> = {
   },
   'yt-videos': { icon: 'smart_display', label: 'Video', command: 'yt-videos', status: 'active' },
   'org-info': { icon: 'domain', label: 'Organizzazione', command: 'org-info', status: 'active' },
+  'contacts': {
+    icon: 'contacts',
+    label: 'Contatti',
+    command: 'contacts',
+    status: 'active',
+    subActions: [
+      { icon: 'new_item', label: 'Nuovo contatto', command: 'new-contact', status: 'active' },
+    ],
+  },
+  'poi': {
+    icon: 'place',
+    label: 'Luoghi',
+    command: 'poi',
+    status: 'active',
+    subActions: [
+      { icon: 'new_item', label: 'Nuovo luogo', command: 'new-poi', status: 'active' },
+    ],
+  },
 };
 
 /**
@@ -81,16 +101,16 @@ export const PROFILE_SECTIONS: Record<CardProfile, CardSection[]> = {
   carousel: ['general-detail', 'picture', 'text-content', 'see-also'],
   video: ['general-detail', 'yt-videos'],
   'link-card': ['general-detail', 'text-content'],
-  organization: ['general-detail', 'org-info'],
+  organization: ['general-detail', 'org-info', 'contacts', 'poi'],
 };
 
 /** Profile used when `Card.profile` is missing or unrecognized. */
 export const DEFAULT_PROFILE: CardProfile = 'general';
 
 /**
- * Profiles whose header renders the floating vertical bar (app-float-bar) instead
- * of the inline horizontal strip (app-std-bar). Used for profiles with many
- * sections, where the horizontal strip would overflow. Edit this set to opt a
+ * Profiles whose header renders the floating vertical menu (app-std-bar
+ * variant="float") instead of the inline horizontal strip. Used for profiles with
+ * many sections, where the horizontal strip would overflow. Edit this set to opt a
  * profile in or out of the floating bar.
  */
 export const FLOAT_BAR_PROFILES: ReadonlySet<CardProfile> = new Set<CardProfile>(['general']);

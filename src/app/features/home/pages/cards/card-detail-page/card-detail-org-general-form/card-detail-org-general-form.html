@@ -1,0 +1,63 @@
+<div class="app-card-detail-org-general-form">
+
+  <app-api-message [message]="componentAppStatus.description"
+                   [mood]="componentAppStatus.status"></app-api-message>
+
+  <!-- @tpm-schematics:start-region("card-detail-org-general-form-component-html-head") -->
+  <!-- @tpm-schematics:end-region("card-detail-org-general-form-component-html-head") -->
+
+  <form (submit)="onSubmitAction($event)">
+    <div class="app-card-detail-org-general-form-layout">
+
+      <mat-form-field appearance="outline" class="col1-span1">
+        <mat-label>Nome</mat-label>
+        <input matInput [formField]="orgGeneralForm.name" placeholder="Nome" />
+        @for (error of formError(orgGeneralForm.name()); track $index) {
+          <mat-error><span>{{ error }}</span></mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col2-span1">
+        <mat-label>Copyright</mat-label>
+        <input matInput [formField]="orgGeneralForm.copyright" placeholder="Copyright" />
+        @for (error of formError(orgGeneralForm.copyright()); track $index) {
+          <mat-error><span>{{ error }}</span></mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col1-span2">
+        <mat-label>Informazioni</mat-label>
+        <textarea matInput rows="4" [formField]="orgGeneralForm.info" placeholder="Informazioni"></textarea>
+        @for (error of formError(orgGeneralForm.info()); track $index) {
+          <mat-error><span>{{ error }}</span></mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="col1-span2">
+        <mat-label>Pennant</mat-label>
+        <input matInput [formField]="orgGeneralForm.pennant" placeholder="URL guidone" />
+        <mat-hint>URL dell'immagine del guidone</mat-hint>
+        @for (error of formError(orgGeneralForm.pennant()); track $index) {
+          <mat-error><span>{{ error }}</span></mat-error>
+        }
+      </mat-form-field>
+
+      <!-- @tpm-schematics:start-region("form-action-bar-region") -->
+      <div class="action-bar col1-span2">
+        <button mat-flat-button color="primary" type="submit"
+                [disabled]="orgGeneralForm().invalid() || orgGeneralForm().submitting()">
+          @if (orgGeneralForm().submitting()) {
+            Saving...
+          } @else {
+            Save
+          }
+        </button>
+      </div>
+      <!-- @tpm-schematics:end-region("form-action-bar-region") -->
+
+    </div>
+  </form>
+
+  <!-- @tpm-schematics:start-region("card-detail-org-general-form-component-html-tail") -->
+  <!-- @tpm-schematics:end-region("card-detail-org-general-form-component-html-tail") -->
+</div>

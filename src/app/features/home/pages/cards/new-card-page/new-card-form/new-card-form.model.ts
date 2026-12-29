@@ -111,6 +111,7 @@ export const NewCardFormFieldOptions: NewCardFormFieldDefinitionOptions[] = [
     selectOptions: [
       { value: 'general', text: 'Generale' },
       { value: 'carousel', text: 'Carousel' },
+      { value: 'organization', text: 'Organization' },
       { value: 'video', text: 'Video' },
     ],
     x_former: undefined,

@@ -1,0 +1,98 @@
+@use '@angular/material' as mat;
+
+.contacts-table-wrap {
+  padding: 0 5px;
+  // Contain overflow to the table on very narrow screens, so it scrolls locally instead of
+  // giving the whole page a horizontal scrollbar.
+  overflow-x: auto;
+
+  // Hidden (not removed) while the editor is open — keeps the table in the DOM so its scroll
+  // position and any transient state are preserved when the editor closes.
+  &.is-hidden {
+    display: none;
+  }
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+  padding: 10px 0;
+}
+
+.error {
+  color: var(--mat-sys-error);
+  padding: 10px 0;
+}
+
+.contacts-table {
+  width: 100%;
+
+  // Themed (red) headers, matching the app's data-table.
+  @include mat.table-overrides((
+    header-headline-color: var(--mat-sys-primary),
+  ));
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  // Index column: keep it compact and left-anchored.
+  .mat-column-num {
+    flex: 0 0 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  // Type cell: the catalog icon sits inline before the label.
+  .type {
+    white-space: nowrap;
+
+    .type-icon {
+      vertical-align: middle;
+      margin-right: 6px;
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+
+  // The value can be long; cap width and let it wrap instead of clipping.
+  .info {
+    max-width: 320px;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .confirm-label {
+    font-size: 0.8rem;
+    color: var(--mat-sys-error);
+  }
+}
+
+// Inline add/edit editor hosting the Contact child form. Sits above the table.
+.contacts-editor {
+  margin: 0 5px 16px;
+  padding-bottom: 12px;
+
+  .contacts-editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .contacts-editor-title {
+    font-weight: 600;
+    color: var(--mat-sys-primary);
+  }
+}

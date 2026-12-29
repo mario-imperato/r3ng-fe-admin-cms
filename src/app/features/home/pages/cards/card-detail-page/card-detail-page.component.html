@@ -51,6 +51,24 @@
           <!-- <div class="sub-title">Dettaglio entit&agrave;</div> -->
         </div>
       }
+
+      @if (formDisplayed() == "org-info") {
+        <div>
+          <div class="title">Organizzazione</div>
+        </div>
+      }
+
+      @if (formDisplayed() == "contacts") {
+        <div>
+          <div class="title">Contatti</div>
+        </div>
+      }
+
+      @if (formDisplayed() == "poi") {
+        <div>
+          <div class="title">Luoghi</div>
+        </div>
+      }
       <app-std-bar [actions]="headerBarActions()" (command)="command($event)"></app-std-bar>
 
     </div>
@@ -62,7 +80,7 @@
          does not affect where it renders. -->
     @if (useFloatBar() && floatBarOpen()) {
       <div class="float-bar-host">
-        <app-float-bar [actions]="appBarActions()" (command)="command($event)"></app-float-bar>
+        <app-std-bar variant="float" [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
       </div>
     }
 
@@ -102,6 +120,18 @@
 
     @if (formDisplayed() == "yt-videos") {
       <app-card-detail-yt-videos-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-yt-videos-form>
+    }
+
+    @if (formDisplayed() == "org-info") {
+      <app-card-detail-org-general-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-org-general-form>
+    }
+
+    @if (formDisplayed() == "contacts") {
+      <app-card-detail-contacts-form [entity]="entity.value()" [command]="subCommand()" (entityModified)="entityModified($event)"></app-card-detail-contacts-form>
+    }
+
+    @if (formDisplayed() == "poi") {
+      <app-card-detail-pois-form [entity]="entity.value()" [command]="subCommand()" (entityModified)="entityModified($event)"></app-card-detail-pois-form>
     }
   }
 

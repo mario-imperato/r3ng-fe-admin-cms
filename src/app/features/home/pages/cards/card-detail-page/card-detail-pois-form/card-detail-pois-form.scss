@@ -1,0 +1,100 @@
+@use '@angular/material' as mat;
+
+.pois-table-wrap {
+  padding: 0 5px;
+  overflow-x: auto;
+
+  &.is-hidden {
+    display: none;
+  }
+}
+
+.empty {
+  color: var(--mat-sys-on-surface-variant);
+  font-style: italic;
+  padding: 10px 0;
+}
+
+.error {
+  color: var(--mat-sys-error);
+  padding: 10px 0;
+}
+
+.pois-table {
+  width: 100%;
+
+  @include mat.table-overrides((
+    header-headline-color: var(--mat-sys-primary),
+  ));
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .mat-column-num {
+    flex: 0 0 auto;
+    min-width: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  // Type cell: the catalog icon sits inline before the label.
+  .type {
+    white-space: nowrap;
+
+    .type-icon {
+      vertical-align: middle;
+      margin-right: 6px;
+      color: var(--mat-sys-on-surface-variant);
+    }
+  }
+
+  .address,
+  .detail {
+    max-width: 320px;
+    overflow-wrap: anywhere;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .confirm-label {
+    font-size: 0.8rem;
+    color: var(--mat-sys-error);
+  }
+}
+
+// On narrow screens drop the Dettaglio column, leaving #, Tipo, Indirizzo/Luogo and Azioni.
+@media (max-width: 960px) {
+  .pois-table {
+    .mat-column-detail {
+      display: none;
+    }
+  }
+}
+
+.pois-editor {
+  margin: 0 5px 16px;
+  padding-bottom: 12px;
+
+  .pois-editor-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .pois-editor-title {
+    font-weight: 600;
+    color: var(--mat-sys-primary);
+  }
+}
