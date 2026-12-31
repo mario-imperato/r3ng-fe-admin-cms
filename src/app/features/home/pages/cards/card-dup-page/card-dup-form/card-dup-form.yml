@@ -1,0 +1,21 @@
+forms:
+  - name: card-dup-form
+    main: true
+    # supported values: grid, column, row
+    layout: column
+    columns: 2
+    objs:
+      - type: field
+        appearance: outline
+        field-type: text
+        name: dup_bid
+        place-holder: Id.
+        col-span: 1
+        html-attributes:
+          - appInputToUpperCase
+        validators:
+          - id: max-length
+            param: 15
+          - id: pattern
+            param: '/[A-Za-z0-9_]{1,15}/i'
+            msg: L'identificativo ammette solo caratteri numerici, alfabetici e l'underscore

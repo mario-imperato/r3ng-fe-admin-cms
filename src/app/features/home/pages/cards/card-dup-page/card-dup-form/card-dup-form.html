@@ -1,0 +1,49 @@
+
+
+<div class="app-card-dup-form">
+
+<app-api-message [message]="componentAppStatus.description"
+                 [mood]="componentAppStatus.status"></app-api-message>
+
+<!-- @tpm-schematics:start-region("card-dup-form-component-html-head") -->
+<!-- @tpm-schematics:end-region("card-dup-form-component-html-head") -->
+<form (submit)="onSubmitAction($event)">
+<div class="app-card-dup-form-layout">
+    <!-- @tpm-schematics:start-region("card-dup-form-component-html-bof-layout") -->
+    <!-- @tpm-schematics:end-region("card-dup-form-component-html-bof-layout") -->
+    <mat-form-field appearance="outline" >
+        <mat-label>Id.</mat-label>
+        <input  matInput [formField]="cardDupForm.dup_bid" placeholder="Id." appInputToUpperCase />
+        @for (error of formError(cardDupForm.dup_bid()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+
+        <!-- @tpm-schematics:start-region("form-field-dup_bid-region") -->
+        <!-- @tpm-schematics:end-region("form-field-dup_bid-region") -->
+
+    </mat-form-field>
+
+
+<!-- @tpm-schematics:start-region("form-action-bar-region") -->
+<div class="action-bar " >
+<!--<button mat-stroked-button class="btn-neutral" type="button" (click)="onClearAction()">Clear</button>-->
+<button mat-flat-button color="primary" type="submit" [disabled]="cardDupForm().invalid() || cardDupForm().submitting()">
+   @if (cardDupForm().submitting()) {
+      Saving...
+   } @else {
+      Save
+   }
+</button>
+</div>
+<!-- @tpm-schematics:end-region("form-action-bar-region") -->
+
+    <!-- @tpm-schematics:start-region("card-dup-form-component-html-eof-layout") -->
+    <!-- @tpm-schematics:end-region("card-dup-form-component-html-eof-layout") -->
+</div>
+</form>
+
+<!-- @tpm-schematics:start-region("card-dup-form-component-html-tail") -->
+<!-- Read-only preview of the source card, so people can see what they are duplicating. -->
+<app-card-view [card]="entity()" [withPicture]="true" />
+<!-- @tpm-schematics:end-region("card-dup-form-component-html-tail") -->
+</div>

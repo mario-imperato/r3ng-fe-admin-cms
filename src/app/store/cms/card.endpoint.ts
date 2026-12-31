@@ -17,6 +17,7 @@ import {DataSourceQuery} from '../../shared/data-source/data-source';
 import { FileRef } from '../commons/file-ref';
 import { UserEndpointConfig, UserFormResponse } from '../system/user';
 import * as stringHelpers from '../../shared/helpers/string.helpers';
+import { FormResponse } from '../../shared/helpers/form.helpers';
 
 
 @Injectable({ providedIn: 'root' })
@@ -406,25 +407,40 @@ export class CardEndpoint {
     );
   }
 
-  // delete(
-  //     destroyRef: DestroyRef | undefined,
-  //     // ...params: any[]
-  // ): Promise<form_helpers.FormResponse> {
-  //   let u = string_helpers.format(
-  //       CardEndpointConfig.delete,
-  //       this.urlSiteInfo.domain, this.urlSiteInfo.site, this.urlSiteInfo.siteScope, this.urlSiteInfo.language, ...params
-  //   );
-  //   const headers = { accept: 'application/json' };
-  //   return firstValueFrom(this.http
-  //       .delete<form_helpers.FormResponse>(u, { responseType: 'json', withCredentials: true, headers: headers })
-  //       .pipe(
-  //           map((response) => { return response; }),
-  //           // take(1),
-  //           takeUntilDestroyed(destroyRef),
-  //           catchError((error: HttpErrorResponse) => {
-  //             return throwError(() => error);
-  //           })
-  //       ));
-  // }
+  // DELETE .../cards/{bid} — removes the whole card. The backend echoes a FormResponse
+  // (status/message); the caller uses the resolved value only to decide success. A non-2xx
+  // surfaces as a rejected promise.
+  deleteCard(
+    destroyRef: DestroyRef | undefined,
+    bid: string,
+  ): Promise<FormResponse> {
+    const semLogContext = 'card-endpoint::delete-card';
+    const u = stringHelpers.format(
+      CardEndpointConfig.deleteCard,
+      this.urlSiteInfo.domain,
+      this.urlSiteInfo.site,
+      this.urlSiteInfo.siteScope,
+      this.urlSiteInfo.language,
+      bid,
+    );
+    const headers = { accept: 'application/json' };
+    return firstValueFrom(
+      this.http
+        .delete<FormResponse>(u, {
+          responseType: 'json',
+          withCredentials: true,
+          headers: headers,
+        })
+        .pipe(
+          map((response) => response),
+          takeUntilDestroyed(destroyRef),
+          take(1),
+          catchError((error: HttpErrorResponse) => {
+            console.error(semLogContext, error);
+            return throwError(() => error);
+          }),
+        ),
+    );
+  }
   // @tpm-schematics:end-region("endpoint-body-section")
 }

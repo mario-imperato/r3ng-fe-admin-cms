@@ -9,6 +9,7 @@ import { CardDetailPageComponent } from './pages/cards/card-detail-page/card-det
 import { PagesPagePage } from './pages/pages/pages-page/pages-page';
 import { NewPagePage } from './pages/pages/new-page-page/new-page-page';
 import { PageDetailPage } from './pages/pages/page-detail-page/page-detail-page';
+import { CardDupPage } from './pages/cards/card-dup-page/card-dup-page';
 
 export const HOME_PAGE_ROUTES: Routes = [
   {
@@ -23,7 +24,7 @@ export const HOME_PAGE_ROUTES: Routes = [
       { path: 'new-card', component: NewCardPageComponent },
       { path: 'cards', component: CardsPagePageComponent },
       { path: 'cards/:entityId', component: CardDetailPageComponent },
-
+      { path: 'cards/:entityId/dup', component: CardDupPage },
       {
         path: 'my-profile',
         component: MyProfilePageComponent,

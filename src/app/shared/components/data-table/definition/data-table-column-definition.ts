@@ -187,12 +187,15 @@ export class DataTableColumnDefinitionIconAction extends DataTableColumnDefiniti
         return this[k as keyof DataTableColumnDefinitionIconAction]
     }
 
-    withAction(triggerCommand: string, actionIcon: string, className?: string, tooltip?: string) : DataTableColumnDefinitionIconAction {
+    // NOTE: `tooltip` now comes BEFORE the optional `className` — a tooltip is the expected field on
+    // an action icon. This reorders the previous (className, tooltip) signature; existing call sites
+    // must swap those two arguments.
+    withAction(triggerCommand: string, actionIcon: string, tooltip?: string, className?: string) : DataTableColumnDefinitionIconAction {
         this.commands.push({command: triggerCommand, actionIcon: actionIcon, tooltip: tooltip, className: className})
         return this
     }
 
-    withConditionedAction(triggerCommand: string, actionIcon: string, condition: (aBean: any) => boolean, className?: string, tooltip?: string) : DataTableColumnDefinitionIconAction {
+    withConditionedAction(triggerCommand: string, actionIcon: string, condition: (aBean: any) => boolean, tooltip?: string, className?: string) : DataTableColumnDefinitionIconAction {
         this.commands.push({onCondition: condition, command: triggerCommand, actionIcon: actionIcon, tooltip: tooltip, className: className})
         return this
     }

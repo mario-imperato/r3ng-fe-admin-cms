@@ -1,4 +1,5 @@
-import {Component, DestroyRef, inject, input, resource, computed, signal} from '@angular/core';
+import {Component, DestroyRef, inject, input, computed, signal} from '@angular/core';
+import {httpResource} from '@angular/common/http';
 import * as app_globals from "../../../../../app.globals";
 import * as string_helpers from "../../../../../shared/helpers/string.helpers";
 import { Card, CardEndpointConfig } from '../../../../../store/cms/card';
@@ -22,6 +23,7 @@ import { CardDetailYtVideosForm } from './card-detail-yt-videos-form/card-detail
 import { CardDetailOrgGeneralForm } from './card-detail-org-general-form/card-detail-org-general-form';
 import { CardDetailContactsForm } from './card-detail-contacts-form/card-detail-contacts-form';
 import { CardDetailPoisForm } from './card-detail-pois-form/card-detail-pois-form';
+import { CardViewPage } from './card-view-page/card-view-page';
 import { sectionsForProfile, usesFloatBar, SECTIONS_TOGGLE_COMMAND } from './card-detail-page.sections';
 
 
@@ -42,6 +44,7 @@ import { sectionsForProfile, usesFloatBar, SECTIONS_TOGGLE_COMMAND } from './car
     CardDetailOrgGeneralForm,
     CardDetailContactsForm,
     CardDetailPoisForm,
+    CardViewPage,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
   ],
@@ -133,29 +136,20 @@ export class CardDetailPageComponent {
   // @tpm-schematics:start-region("item-detail-entity-region")
   entityId = input();
 
-  entity = resource({
-    params: () => {
-      // TODO:
-      return { bid: this.entityId() };
-    },
-    loader: async ({ params }) => {
-      const semLogContext = 'card-detail-page::entity-resource-loader';
-
-      // TODO: entity loader
-      // 2. properly initialize resourceUrl by uncommenting and adapting the following.
-      const resourceUrl = string_helpers.format(
-        CardEndpointConfig.getCard,
-        this.baseHrefInfo.domain,
-        this.baseHrefInfo.site,
-        this.baseHrefInfo.siteScope,
-        this.baseHrefInfo.language,
-        params.bid,
-      );
-      console.log(semLogContext, params, resourceUrl);
-      const jsonResponse = await fetch(resourceUrl);
-      return await jsonResponse.json();
-    },
-  });
+  // Load the card by id. httpResource runs on HttpClient, so the request goes through the app's
+  // interceptors (e.g. the global LoadingInterceptor) and surfaces non-2xx responses via error()
+  // instead of parsing an error body as the entity. The request function reads entityId(), so it
+  // re-fetches when the route param changes. Exposes value()/hasValue()/isLoading()/error().
+  entity = httpResource<Card>(() =>
+    string_helpers.format(
+      CardEndpointConfig.getCard,
+      this.baseHrefInfo.domain,
+      this.baseHrefInfo.site,
+      this.baseHrefInfo.siteScope,
+      this.baseHrefInfo.language,
+      this.entityId(),
+    ),
+  );
   // @tpm-schematics:end-region("item-detail-entity-region")
 
   entityModified(b: boolean) {

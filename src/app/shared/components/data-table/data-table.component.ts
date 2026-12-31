@@ -16,6 +16,7 @@ import {
     MatTable
 } from "@angular/material/table";
 import {MatIcon} from "@angular/material/icon";
+import {MatTooltip} from "@angular/material/tooltip";
 import {DynamicPipe} from "../../pipes/dynamic.pipe";
 
 export interface DataTableComponentViewEvent {
@@ -42,6 +43,7 @@ export interface DataTableOnCommandEvent {
         MatHeaderCell,
         MatCell,
         MatIcon,
+        MatTooltip,
         MatHeaderRow,
         MatRow,
         MatPaginator,

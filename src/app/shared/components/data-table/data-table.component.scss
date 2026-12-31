@@ -17,14 +17,27 @@
   .datatable-column-action-icons {
     display: flex;
     flex-direction:row;
-    gap: 5px;
+    gap: 8px;
     justify-content: flex-end;
   }
 
   .datatable-column-action-icons mat-icon {
     cursor: pointer;
+    // Lighter, table-appropriate size (default mat-icon is 24px).
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    vertical-align: middle;
+    // Muted by default so the actions recede until the user looks for them.
+    color: var(--mat-sys-on-surface-variant);
+    transition: color 120ms ease;
   }
 
+  .datatable-column-action-icons mat-icon:hover {
+    color: var(--mat-sys-on-surface);
+  }
+
+  // Kept last so a warn action stays red, including on hover.
   .datatable-column-action-icons mat-icon.datatable-icon-action-warn {
     color:  red;
   }

@@ -36,8 +36,10 @@ import { CardDSQueryFilter } from '../../../../../../../store/cms/card';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { ElementRef, ViewChild } from '@angular/core';
-import { fromEvent, Subscription } from 'rxjs';
-import { debounceTime, distinctUntilChanged, map, tap } from 'rxjs/operators';
+import { fromEvent, Subscription, timer } from 'rxjs';
+import { debounce, distinctUntilChanged, map, tap } from 'rxjs/operators';
+import * as key_value_store from '../../../../../../../store/system/key-value';
+import { CacheKVPService } from '../../../../../../../store/system/key-value-cache';
 // @tpm-schematics:end-region("import-section-region")
 
 @Component({
@@ -65,10 +67,14 @@ import { debounceTime, distinctUntilChanged, map, tap } from 'rxjs/operators';
 export class CardsPageQueryByForm implements OnInit {
   // @tpm-schematics:start-region("class-body-head-section-region")
   // Live-search plumbing for the ssearch field (wired in ngAfterViewInit): a ref to the input
-  // element and the debounced keyup subscription — mirrors cards-page-query-by-term's
-  // keyUpSubscription.
+  // element and the debounced input subscription. We listen to the native 'input' event (not
+  // 'keyup') so EVERY edit is caught — typing, paste, cut, select-and-delete, the clear button —
+  // not only key releases.
   @ViewChild('ssearchInput') private ssearchInput!: ElementRef<HTMLInputElement>;
-  private keyUpSubscription?: Subscription;
+  private inputSubscription?: Subscription;
+  // Guard so the form is seeded from the incoming queryFilter only once (initial load / bookmark);
+  // see the seeding effect in the constructor.
+  #filterSeeded = false;
   // @tpm-schematics:end-region("class-body-head-section-region")
 
   public componentAppStatus: {
@@ -80,7 +86,7 @@ export class CardsPageQueryByForm implements OnInit {
 
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
   #location = inject(Location);
-  // kvCache = inject(CacheKVPService)
+  kvCache = inject(CacheKVPService)
   private destroyRef = inject(DestroyRef);
 
   protected readonly cardsPageQueryByFormModel =
@@ -102,12 +108,25 @@ export class CardsPageQueryByForm implements OnInit {
 
   constructor() {
     // @tpm-schematics:start-region("constructor-region")
-    // Sub-bar relay (pairs with the `command` input above): react to the page's secondary
-    // action-bar clicks without re-creating the form.
-    // effect(() => {
-    //   const c = this.command();
-    //   if (c?.cmd === 'your-command') { /* e.g. open an overlay, switch a view */ }
-    // });
+    // Seed the form fields from the incoming queryFilter the first time the parent provides one
+    // (the page turns the URL query params into a filter, so this covers a bookmarked/pasted URL).
+    // We set the form model PROGRAMMATICALLY, which does not fire the (change)/(selectionChange)/
+    // keyup handlers, so initialization never re-emits queryFormSelected and never re-triggers the
+    // search. Seeding only once means later query round-trips (the form's own emits, paging) can't
+    // overwrite what the user is currently typing.
+    effect(() => {
+      const f = this.queryFilter();
+      if (this.#filterSeeded || !f) {
+        return;
+      }
+      this.#filterSeeded = true;
+      this.cardsPageQueryByFormModel.set({
+        profile: f.profile ?? '',
+        with_link_card: f.with_link_card ?? false,
+        with_domain_cards: f.with_domain_cards ?? false,
+        ssearch: f.ssearch ?? '',
+      });
+    });
     // @tpm-schematics:end-region("constructor-region")
   }
 
@@ -134,7 +153,7 @@ export class CardsPageQueryByForm implements OnInit {
    * field methods ----------------------------------------------------------
    */
   // The profile select and the with_link_card checkbox call onSearchChange() directly from the
-  // template; the ssearch field emits it (debounced) via the keyup subscription in ngAfterViewInit.
+  // template; the ssearch field emits it (debounced) via the input subscription in ngAfterViewInit.
   // @tpm-schematics:start-region("form-field-profile-region")
   // @tpm-schematics:end-region("form-field-profile-region")
 
@@ -220,7 +239,7 @@ export class CardsPageQueryByForm implements OnInit {
     return [];
   }
 
-  /*
+
   selectKVLUT(pkgName :string) : key_value_store.KeyValue[] {
     const kvp = this.kvCache.getPackage(pkgName)
     if (kvp) {
@@ -229,7 +248,7 @@ export class CardsPageQueryByForm implements OnInit {
 
     return []
   }
-  */
+
 
   protected formError(fieldState: FieldState<string, string>): string[] {
     return form_helpers.formError(fieldState);
@@ -240,13 +259,17 @@ export class CardsPageQueryByForm implements OnInit {
   }
 
   // @tpm-schematics:start-region("class-body-tail-section-region")
-  // Live, debounced search on the ssearch input, mirroring cards-page-query-by-term: intercept
-  // typing and emit the filter — debounced, and only when the typed term actually changed.
+  // Live search on the ssearch input: emit the filter as the user edits the field. Listens to the
+  // native 'input' event so every edit kind fires it (type/paste/cut/delete/clear), and only emits
+  // when the term actually changed. The debounce is dynamic: a cleared field searches immediately
+  // (timer(0)) so clearing feels responsive, while typing waits 400ms to limit query volume.
+  // Programmatic seeding sets the model without dispatching a DOM 'input' event, so it never
+  // triggers this.
   ngAfterViewInit(): void {
-    this.keyUpSubscription = fromEvent(this.ssearchInput.nativeElement, 'keyup')
+    this.inputSubscription = fromEvent(this.ssearchInput.nativeElement, 'input')
       .pipe(
-        debounceTime(250),
         map(() => this.cardsPageQueryByForm().value().ssearch),
+        debounce((term) => timer(term ? 400 : 0)),
         distinctUntilChanged(),
         tap(() => this.onSearchChange()),
       )
@@ -254,7 +277,7 @@ export class CardsPageQueryByForm implements OnInit {
   }
 
   ngOnDestroy(): void {
-    this.keyUpSubscription?.unsubscribe();
+    this.inputSubscription?.unsubscribe();
   }
   // @tpm-schematics:end-region("class-body-tail-section-region")
 }

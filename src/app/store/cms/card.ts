@@ -21,6 +21,9 @@ export const CardEndpointConfig = {
   getCardsByGroup: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards?group={4}&mode=a`,
   getCardsByProfile: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards?profile={4}&mode=a`,
   getCard: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}`,
+  getCardXSite: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}?srcs={5}`,
+  deleteCard: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}`,
+  postDuplicate: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/dup`,
   putCardInfoGenerali: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/info-generali`,
   putCardTextContent: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/text-content`,
   putCardPicture: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/picture/{5}`,
@@ -154,11 +157,20 @@ export function NewCardDSQueryFilter(params: Params) :  CardDSQueryFilter {
     return {
         ssearch: params['ssearch'],
         // @tpm-schematics:start-region("new-ds-query-filters-section")
-        // example: status: params['status'],
+        // Rebuild the filter from the URL query params so a bookmarked/pasted URL both runs the
+        // same query and can seed the query sub-form. Booleans arrive as the string "true".
+        profile: params['profile'],
+        with_link_card: params['with_link_card'] === true || params['with_link_card'] === 'true',
+        with_domain_cards: params['with_domain_cards'] === true || params['with_domain_cards'] === 'true',
         // @tpm-schematics:end-region("new-ds-query-filters-section")
     }
 }
 
 
 // @tpm-schematics:start-region("bottom-file-section")
+
+export function cardStatusOrCrossSite(envSite: string, cardSite: string, cardStatus: string) : string {
+  return envSite === cardSite ? cardStatus : "cross-site";
+}
+
 // @tpm-schematics:end-region("bottom-file-section")

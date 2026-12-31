@@ -1,0 +1,220 @@
+// Layout + styling adapted from yc-home's article-detail (center canvas + sticky right sidebar).
+// Colours come from the shared token bridge (--ink/--accent/--line…), so this themes with Material.
+// The attachments panel reproduces yc-home's card-attachments look inline, to keep this component
+// self-contained in admin-cms (no cross-repo shared-component dependency).
+
+:host {
+  display: block;
+}
+
+.layout {
+  padding: 0;
+}
+
+// Framed (default): a pale gray surround so the (lighter) paper card reads as a panel on a muted
+// backdrop. Omitted when the host already frames the view (e.g. the detail-page canvas).
+.layout.framed {
+  padding: 40px 0;
+  background: var(--soft);
+}
+
+.layout .wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 48px;
+  align-items: start;
+}
+
+// The paper card itself: hairline border + padding, only in framed mode. Unframed, the content sits
+// directly on the host's surface (no border, no inner padding — the host provides the gutters).
+.layout.framed .wrap {
+  padding: 32px 28px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+// No attachments: one full-width column, and lift the main-col width cap so the canvas spans the
+// whole card instead of leaving an empty sidebar gap.
+.layout .wrap.no-aside {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.layout .wrap.no-aside .main-col {
+  max-width: none;
+}
+
+.main-col {
+  min-width: 0;
+  max-width: 720px;
+}
+
+// --- header ---------------------------------------------------------------
+
+.art-head {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+
+.meta-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 500;
+  font-size: 13px;
+
+  .news {
+    color: var(--accent);
+    letter-spacing: 0.3px;
+  }
+
+  .sep,
+  .when {
+    color: var(--ink-3);
+  }
+}
+
+.tag-label {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--line-2);
+  padding: 4px 10px;
+}
+
+.art-title {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: clamp(26px, 3.6vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  margin: 14px 0 0;
+}
+
+.art-subtitle {
+  margin: 14px 0 0;
+  color: var(--ink-soft);
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.card-hero {
+  margin: 28px 0 0;
+  text-align: center;
+
+  img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+}
+
+.rich-text {
+  margin-top: 28px;
+}
+
+// --- sidebar --------------------------------------------------------------
+
+.side {
+  position: sticky;
+  top: 84px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.side-card {
+  border: 1px solid var(--line);
+  padding: 20px;
+  background: var(--paper);
+}
+
+.kicker {
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.list {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.att {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1.5px solid var(--line-2);
+  padding: 11px 14px;
+  color: var(--ink);
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--ink);
+  }
+
+  .file {
+    flex: none;
+    color: var(--accent);
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .nm {
+    font-weight: 500;
+    font-size: 13.5px;
+    line-height: 1.2;
+  }
+
+  .mt {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  .dl {
+    flex: none;
+    color: var(--ink-3);
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// --- responsive -----------------------------------------------------------
+
+@media (max-width: 920px) {
+  .layout .wrap {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  .side {
+    position: static;
+  }
+}
+
+@media (max-width: 600px) {
+  .layout.framed .wrap {
+    padding: 24px 18px;
+  }
+}

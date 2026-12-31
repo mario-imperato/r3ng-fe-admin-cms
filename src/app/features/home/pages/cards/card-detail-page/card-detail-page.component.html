@@ -10,6 +10,12 @@
         </div>
  }
 
+      @if (formDisplayed() == "card-view") {
+        <div>
+          <div class="title">Anteprima</div>
+        </div>
+      }
+
       @if (formDisplayed() == "text-content") {
         <div>
           <div class="title">Testo</div>
@@ -96,6 +102,10 @@
   @if (entity.hasValue()) {
     @if (formDisplayed() == "general-detail") {
         <app-card-detail-general-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-card-detail-general-form>
+    }
+
+    @if (formDisplayed() == "card-view") {
+      <app-card-view-page [entity]="entity.value()"></app-card-view-page>
     }
 
     @if (formDisplayed() == "text-content") {

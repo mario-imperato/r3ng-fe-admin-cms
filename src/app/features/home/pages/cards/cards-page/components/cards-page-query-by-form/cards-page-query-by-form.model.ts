@@ -93,7 +93,6 @@ export const CardsPageQueryByFormFieldOptions : CardsPageQueryByFormFieldDefinit
   disabled: false,
   selectOptions: [
          { value: "", text: ""},
-         { value: "general", text: "Generale"},
   ],
   x_former: undefined,
   x_former_args: []

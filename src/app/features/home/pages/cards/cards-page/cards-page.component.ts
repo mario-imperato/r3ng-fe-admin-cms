@@ -25,7 +25,15 @@ import {CardsPageQueryByTermComponent} from "./components/cards-page-query-by-te
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatTooltip} from "@angular/material/tooltip";
-import {Card,CardDSQueryFilter,CardDSQueryResponse,NewCardDSQueryFilter} from "../../../../../store/cms/card";
+import {MatDialog} from "@angular/material/dialog";
+import {ConfirmDialog, ConfirmDialogData} from "../../../../../shared/components/confirm-dialog/confirm-dialog";
+import {
+  Card,
+  CardDSQueryFilter,
+  CardDSQueryResponse,
+  cardStatusOrCrossSite,
+  NewCardDSQueryFilter,
+} from '../../../../../store/cms/card';
 
 import {CardEndpoint} from     "../../../../../store/cms/card.endpoint";
 import { CardDataSource } from '../../../../../store/cms/card.ds';
@@ -33,6 +41,7 @@ import { CardDataSource } from '../../../../../store/cms/card.ds';
 // @tpm-schematics:start-region("typescript-imports")
 import * as string_helpers from '../../../../../shared/helpers/string.helpers';
 import { CardsPageQueryByForm } from './components/cards-page-query-by-form/cards-page-query-by-form';
+import * as app_globals from '../../../../../app.globals';
 // @tpm-schematics:end-region("typescript-imports")
 
 @Component({
@@ -61,19 +70,31 @@ export class CardsPagePageComponent implements AfterViewInit, OnInit, OnDestroy 
   // A special definition is reserved to specify the actions that can be taken on the row-entity.
   // Column widths are declared here with .withWidth(...): the content columns are pinned, and
   // sys_title (Titolo) is left unset so it flexes to absorb the remaining width.
+  private readonly baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
+  private readonly dialog = inject(MatDialog);
+
   tableDefinition: DataTableDefinition = new DataTableDefinition([
     new DataTableColumnDefinitionIcon('card-status', '')
       .withConditionedIcon(
         'circle',
-        (aBean: any) => {
-          return aBean.sys_info.status == 'enabled';
-        },
+        (aBean: any) =>
+          cardStatusOrCrossSite(this.baseHrefInfo.site, aBean.site, aBean.sys_info.status) ==
+          'enabled',
         'enabled-icon',
       )
       .withConditionedIcon(
         'circle',
-        (aBean: any) => aBean.sys_info.status == 'disabled',
+        (aBean: any) =>
+          cardStatusOrCrossSite(this.baseHrefInfo.site, aBean.site, aBean.sys_info.status) ==
+          'disabled',
         'disabled-icon',
+      )
+      .withConditionedIcon(
+        'circle',
+        (aBean: any) =>
+          cardStatusOrCrossSite(this.baseHrefInfo.site, aBean.site, aBean.sys_info.status) ==
+          'cross-site',
+        'cross-site-icon',
       )
       .withWidth('70px'),
     new SimpleColumnDefinition('_bid', 'Id').withBeanPropertyName('_bid').withWidth('180px'),
@@ -90,8 +111,19 @@ export class CardsPagePageComponent implements AfterViewInit, OnInit, OnDestroy 
       .withWidth('120px'),
     // new SimpleColumnDefinition( 'sysInfo.createdat', 'Data creazione',).withBeanPropertyName('sysInfo.createdat').withPipeTransformer(DatePipe),
     new DataTableColumnDefinitionIconAction('row-actions', '')
-      .withAction('item-detail', 'edit', '')
-      .withWidth('100px'),
+      .withConditionedAction(
+        'item-detail',
+        'edit',
+        (aBean: any) =>
+          cardStatusOrCrossSite(this.baseHrefInfo.site, aBean.site, aBean.sys_info.status) !=
+          'cross-site',
+        "Edit"
+      )
+      .withAction('item-clone', 'content_copy', "Duplica")
+      .withConditionedAction('delete-item', 'delete',  (aBean: any) =>
+        cardStatusOrCrossSite(this.baseHrefInfo.site, aBean.site, aBean.sys_info.status) !=
+        'cross-site', 'Elimina', 'datatable-icon-action-warn')
+      .withWidth('130px'),
     //     .withAction('delete-item', 'delete', 'datatable-icon-action-warn'),
   ]);
 
@@ -99,6 +131,9 @@ export class CardsPagePageComponent implements AfterViewInit, OnInit, OnDestroy 
   #ThisPageRoute = 'cards'; // This is the route defined to get to this component
   #ItemDetailPageRoute = '/cards/{0}'; // This is the route defined to route to the detail page   (if present)
   #NewItemPageRoute = '...'; // This is the route defined to route to the new-item page (if present)
+  // Clone (Duplica) target: {0}=card _bid, {1}=source site. The dup page reads srcSite to copy the
+  // card across sites. This route is not registered yet — it must be added to the cards routing.
+  #CloneItemPageRoute = '/cards/{0}/dup?srcSite={1}';
 
   // @tpm-schematics:end-region("component-definitions")
 
@@ -185,13 +220,58 @@ export class CardsPagePageComponent implements AfterViewInit, OnInit, OnDestroy 
     // @tpm-schematics:start-region("on-command")
     // TODO: Put here your row actions. sync with the html template and uncomment as needed
     switch (event.command) {
-      case 'item-detail':
+      case 'item-detail': {
         const u1 = string_helpers.format(this.#ItemDetailPageRoute, event.data._bid);
         this.router.navigateByUrl(u1);
+        break;
+      }
+      case 'item-clone': {
+        // Route to the duplication page; it reads srcSite to clone across sites.
+        const u2 = string_helpers.format(
+          this.#CloneItemPageRoute,
+          event.data._bid,
+          event.data.site,
+        );
+        this.router.navigateByUrl(u2);
+        break;
+      }
+      case 'delete-item':
+        this.deleteCard(event.data);
         break;
     }
     // @tpm-schematics:end-region("on-command")
     return false;
+  }
+
+  // Ask to delete a card: open the shared confirm dialog and only delete if the user accepts.
+  // The delete is irreversible, so the dialog defaults to the 'danger' tone (focus lands on Cancel).
+  private deleteCard(card: Card): void {
+    const ref = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+      data: {
+        title: 'Elimina card',
+        message: `Eliminare la card "${card.sys_title || card._bid}"? L’operazione non è reversibile.`,
+        confirmText: 'Elimina',
+        cancelText: 'Annulla',
+      },
+    });
+    ref.afterClosed().subscribe((confirmed) => {
+      if (confirmed) {
+        this.performDeleteCard(card);
+      }
+    });
+  }
+
+  // Persist the deletion via CardEndpointConfig.deleteCard, then re-run the current query so the
+  // row disappears from the table.
+  private performDeleteCard(card: Card): void {
+    this.endpoint
+      .deleteCard(this.destroyRef, card._bid)
+      .then(() => {
+        this.dataSource?.query(this.query());
+      })
+      .catch((error) => {
+        console.error('cards-page-component::delete-card failed', error);
+      });
   }
 
   loadPage(

@@ -1,0 +1,62 @@
+<div class="layout" [class.framed]="framed()">
+  <div class="wrap" [class.no-aside]="!card().attachments?.length">
+
+    <!-- main column: the card as an article body -->
+    <div class="main-col">
+      <header class="art-head">
+        <div class="meta-top">
+          @if (card().profile) {
+            <span class="news">{{ card().profile }}</span>
+            <span class="sep">·</span>
+          }
+          <span class="when">{{ card().ref_date }}</span>
+        </div>
+
+        @if (card().tag) {
+          <span class="tag-label">{{ card().tag }}</span>
+        }
+
+        <h1 class="art-title">{{ content().title || card().sys_title }}</h1>
+
+        @if (content().sub_title) {
+          <p class="art-subtitle">{{ content().sub_title }}</p>
+        }
+      </header>
+
+      <!-- Card picture (opt-in via withPicture): role 'primary' or the first one, centered. -->
+      @if (withPicture() && picture(); as pic) {
+        <figure class="card-hero">
+          <img [ngSrc]="pic.url" [width]="pic.wd" [height]="pic.ht" [alt]="pic.caption || content().title" />
+        </figure>
+      }
+
+      <!-- Rich-text body: CMS-authored HTML, styled by the global .rich-text rules. Angular
+           sanitizes [innerHTML], so author markup is safe to bind directly. -->
+      <div class="rich-text" [innerHTML]="content().text"></div>
+    </div>
+
+    <!-- sidebar: attachments (omitted entirely when the card has none, so the body centers) -->
+    @if (card().attachments?.length) {
+      <aside class="side">
+        <div class="side-card">
+          <div class="kicker">Allegati</div>
+          <div class="list">
+            @for (a of card().attachments; track $index) {
+              <a class="att" [href]="a.url" [attr.download]="a.caption">
+                <mat-icon class="file" aria-hidden="true">description</mat-icon>
+                <span class="info">
+                  <span class="nm">{{ a.caption }}</span>
+                  @if (a.info) {
+                    <span class="mt">{{ a.info }}</span>
+                  }
+                </span>
+                <mat-icon class="dl" aria-hidden="true">download</mat-icon>
+              </a>
+            }
+          </div>
+        </div>
+      </aside>
+    }
+
+  </div>
+</div>

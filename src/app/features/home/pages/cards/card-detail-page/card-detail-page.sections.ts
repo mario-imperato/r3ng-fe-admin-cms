@@ -10,6 +10,7 @@ import { PageBarAction } from '../../../../../shared/components/page-bars/page-b
  */
 export type CardSection =
   | 'general-detail'
+  | 'card-view' // read-only rendered preview of the card (every profile)
   | 'text-content'
   | 'picture'
   | 'gallery'
@@ -37,6 +38,7 @@ export type CardProfile =
  */
 export const CARD_SECTIONS: Record<CardSection, PageBarAction> = {
   'general-detail': { icon: 'info_outline', label: 'Info generali', command: 'general-detail', status: 'active' },
+  'card-view': { icon: 'visibility', label: 'Anteprima', command: 'card-view', status: 'active' },
   'text-content': { icon: 'article_outline', label: 'Testo', command: 'text-content', status: 'active' },
   'picture': { icon: 'image_outline', label: 'Immagine', command: 'picture', status: 'active' },
   'gallery': {
@@ -97,11 +99,11 @@ export const CARD_SECTIONS: Record<CardSection, PageBarAction> = {
  * 'general-detail' first: it is the default form and every profile includes it.
  */
 export const PROFILE_SECTIONS: Record<CardProfile, CardSection[]> = {
-  general: ['general-detail', 'text-content', 'picture', 'gallery', 'attachments', 'see-also', 'yt-videos'],
-  carousel: ['general-detail', 'picture', 'text-content', 'see-also'],
-  video: ['general-detail', 'yt-videos'],
-  'link-card': ['general-detail', 'text-content'],
-  organization: ['general-detail', 'org-info', 'contacts', 'poi'],
+  general: ['general-detail', 'text-content', 'picture', 'gallery', 'attachments', 'see-also', 'yt-videos', 'card-view'],
+  carousel: ['general-detail', 'picture', 'text-content', 'see-also', 'card-view'],
+  video: ['general-detail', 'yt-videos', 'card-view'],
+  'link-card': ['general-detail', 'text-content', 'card-view'],
+  organization: ['general-detail', 'org-info', 'contacts', 'poi', 'card-view'],
 };
 
 /** Profile used when `Card.profile` is missing or unrecognized. */

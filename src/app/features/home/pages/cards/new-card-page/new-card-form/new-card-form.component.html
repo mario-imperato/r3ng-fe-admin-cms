@@ -28,8 +28,8 @@
         <mat-select [formField]="newCardForm.profile"
         >
            <!-- @tpm-schematics:start-region("form-field-profile-options-region") -->
-           @for (lutItem of selectStaticLUT("profile"); track lutItem) {
-              <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
+           @for (lutItem of selectKVLUT("card-profile"); track lutItem) {
+              <mat-option [value]="lutItem.key">{{lutItem.value}}</mat-option>
            }
            <!-- @tpm-schematics:end-region("form-field-profile-options-region") -->
 
