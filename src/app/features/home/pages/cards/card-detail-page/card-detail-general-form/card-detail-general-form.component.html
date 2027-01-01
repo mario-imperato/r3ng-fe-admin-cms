@@ -165,7 +165,7 @@
     <mat-select [formField]="cardDetailGeneralForm.link_route"
     >
       <!-- @tpm-schematics:start-region("form-field-link_route-options-region") -->
-      @for (lutItem of selectStaticLUT("link_route"); track lutItem) {
+      @for (lutItem of linkRoutePageOptions(); track lutItem.value) {
         <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
       }
       <!-- @tpm-schematics:end-region("form-field-link_route-options-region") -->

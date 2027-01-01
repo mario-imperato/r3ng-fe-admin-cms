@@ -12,7 +12,7 @@ import {SysInfo} from "../commons/sys-info"
 
 export const PageEndpointConfig = {
   newPage: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/pages`,
-  getPages: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/pages`,
+  getPages: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/pages?mode=a`,
   query: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/pages`,
   getPage: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/pages/{4}`,
   deletePage: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/pages/{4}`,

@@ -5,7 +5,7 @@ import {CommonModule,Location} from '@angular/common';
 
 import {MatButton} from "@angular/material/button";
 
-import {HttpClient, HttpErrorResponse} from "@angular/common/http";
+import {HttpClient, HttpErrorResponse, httpResource} from "@angular/common/http";
 import {ApiMessageComponent} from "../../../../../../shared/components/api-message/api-message.component";
 import {Card,CardEndpointConfig} from "../../../../../../store/cms/card";
 
@@ -22,6 +22,7 @@ import {FieldTree, FormField, FieldState, form, WithFieldTree, ValidationError} 
 
 import {CacheKVPService} from "../../../../../../store/system/key-value-cache";
 import * as key_value_store from "../../../../../../store/system/key-value";
+import {PageEndpointConfig, PageDSQueryResponse} from "../../../../../../store/cms/page";
 
 import {MatError, MatFormField, MatHint, MatInput, MatLabel, MatSuffix} from "@angular/material/input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
@@ -71,6 +72,28 @@ export class CardDetailGeneralFormComponent implements OnInit {
   } = { status: 'none', description: '' };
 
   // @tpm-schematics:start-region("class-body-head-section-region")
+  // Pages available as internal link targets for link_route. httpResource runs on HttpClient, so
+  // the request goes through the app's interceptors and exposes value()/isLoading()/error(). The
+  // URL is built from the current site coordinates (the same ones the card/page loaders use).
+  protected readonly linkRoutePagesResource = httpResource<PageDSQueryResponse>(() =>
+    string_helpers.format(
+      PageEndpointConfig.getPages,
+      this.baseHrefInfo.domain,
+      this.baseHrefInfo.site,
+      this.baseHrefInfo.siteScope,
+      this.baseHrefInfo.language,
+    ),
+  );
+
+  // Select options for link_route derived from the fetched pages: value = page _bid, label =
+  // sys_title (falling back to _bid). Empty while loading or on error.
+  protected readonly linkRoutePageOptions = computed(
+    (): form_definition.FieldDefinitionSelectOption[] =>
+      (this.linkRoutePagesResource.value()?.data ?? []).map((p) => ({
+        value: p._bid,
+        text: p.sys_title || p._bid,
+      })),
+  );
   // @tpm-schematics:end-region("class-body-head-section-region")
 
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
