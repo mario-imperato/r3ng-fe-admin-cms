@@ -32,6 +32,7 @@ export interface PageDetailGeneralFormFormData {
     link_mode: string
     link_route: string
     link_url: string
+    filter_group: string
 }
 
 export const PageDetailGeneralFormFormDataInitialState: PageDetailGeneralFormFormData = {
@@ -41,6 +42,7 @@ export const PageDetailGeneralFormFormDataInitialState: PageDetailGeneralFormFor
     link_mode: "",
     link_route: "",
     link_url: "",
+    filter_group: "",
 }
 
 /*  Custom Validator example [see also](https://angular.dev/guide/forms/signals/validation#custom-validation-rules)
@@ -102,6 +104,15 @@ required(schemaPath.link_url, {
 })
 maxLength(schemaPath.link_url, 80, { message: "la lunghezza del link_url supera i limiti consentiti" })
 // @tpm-schematics:end-region("model-schema-section-link-url-region")
+
+// @tpm-schematics:start-region("model-schema-section-filter-group-region")
+
+// Relevant only to the "internal" link mode: enabled for it, disabled for every
+// other mode (external / unset). Optional — no required rule.
+disabled(schemaPath.filter_group, {
+  when: ({ valueOf }) => valueOf(schemaPath.link_mode) !== 'internal',
+})
+// @tpm-schematics:end-region("model-schema-section-filter-group-region")
 
 });
 
@@ -201,6 +212,19 @@ export const PageDetailGeneralFormFieldOptions : PageDetailGeneralFormFieldDefin
   x_former: undefined,
   x_former_args: []
 },
+{
+  field: 'filter_group',
+  placeHolder : 'Gruppo filtro',
+  cssClass: 'col2-span1',
+  hidden: false,
+  required: false,
+  readOnly: false,
+  disabled: false,
+  selectOptions: [
+  ],
+  x_former: undefined,
+  x_former_args: []
+},
 ]
 
 export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?: FieldTree<PageDetailGeneralFormFormData>): WithFieldTree<ValidationError>[] {
@@ -256,6 +280,14 @@ export function mapFieldErrors2FieldTree(response: form_helpers.FormResponse, f?
       if (error.field == "link_url") {
         errors.push({
           fieldTree: f.link_url,
+          kind: 'server',
+          message: error.message,
+        })
+      }
+
+      if (error.field == "filter_group") {
+        errors.push({
+          fieldTree: f.filter_group,
           kind: 'server',
           message: error.message,
         })

@@ -70,8 +70,8 @@
         <mat-select [formField]="pageDetailGeneralForm.link_route"
         >
            <!-- @tpm-schematics:start-region("form-field-link_route-options-region") -->
-           @for (lutItem of selectStaticLUT("link_route"); track lutItem) {
-              <mat-option [value]="lutItem.value">{{lutItem.text}}</mat-option>
+           @for (lutItem of selectKVLUT("page-route"); track lutItem) {
+              <mat-option [value]="lutItem.key">{{lutItem.value}}</mat-option>
            }
            <!-- @tpm-schematics:end-region("form-field-link_route-options-region") -->
 
@@ -81,6 +81,25 @@
         }
         <!-- @tpm-schematics:start-region("form-field-link_route-region") -->
         <!-- @tpm-schematics:end-region("form-field-link_route-region") -->
+
+    </mat-form-field>
+    <mat-form-field appearance="outline"  class="col2-span1">
+        <mat-label>Gruppo filtro</mat-label>
+        <mat-select [formField]="pageDetailGeneralForm.filter_group"
+        >
+           <!-- @tpm-schematics:start-region("form-field-filter_group-options-region") -->
+           <mat-option [value]="''">Nessuno</mat-option>
+           @for (lutItem of selectKVLUT("card-group"); track lutItem) {
+              <mat-option [value]="lutItem.key">{{lutItem.value}}</mat-option>
+           }
+           <!-- @tpm-schematics:end-region("form-field-filter_group-options-region") -->
+
+        </mat-select>
+        @for (error of formError(pageDetailGeneralForm.filter_group()); track $index) {
+             <mat-error><span>{{ error }}</span></mat-error>
+        }
+        <!-- @tpm-schematics:start-region("form-field-filter_group-region") -->
+        <!-- @tpm-schematics:end-region("form-field-filter_group-region") -->
 
     </mat-form-field>
     <mat-form-field appearance="outline"  class="col1-span2">

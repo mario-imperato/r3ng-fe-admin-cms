@@ -10,6 +10,19 @@
         </div>
  }
 
+      @if (formDisplayed() == "text-content") {
+        <div>
+          <div class="title">Titolo della Form</div>
+          <div class="sub-title">Dettaglio entit&agrave;</div>
+        </div>
+      }
+
+      @if (formDisplayed() == "picture") {
+        <div>
+          <div class="title">Titolo della Form</div>
+          <div class="sub-title">Dettaglio entit&agrave;</div>
+        </div>
+      }
         <app-std-bar [actions]="appBarActions()" (command)="command($event)"></app-std-bar>
     </div>
     <!-- @tpm-schematics:end-region("header") -->
@@ -30,6 +43,14 @@
 
     @if (formDisplayed() == "general-detail" && entity.hasValue()) {
         <app-page-detail-general-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-page-detail-general-form>
+    }
+
+    @if (formDisplayed() == "text-content" && entity.hasValue()) {
+        <app-page-detail-text-content-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-page-detail-text-content-form>
+    }
+
+    @if (formDisplayed() == "picture" && entity.hasValue()) {
+        <app-page-detail-picture-form [entity]="entity.value()" (entityModified)="entityModified($event)"></app-page-detail-picture-form>
     }
 
 </div>

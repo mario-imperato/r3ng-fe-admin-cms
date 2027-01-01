@@ -1,5 +1,6 @@
 import * as app_globals from '../../app.globals'
 import * as string_helpers from "../../shared/helpers/string.helpers"
+import {NameValuePair} from "./name-value-pair"
 
 // @tpm-schematics:start-region("top-file-section")
 // @tpm-schematics:end-region("top-file-section")
@@ -18,6 +19,7 @@ caption: string
 mode: string
 route: string
 url: string
+query_params: NameValuePair[]
 
 // @tpm-schematics:start-region("interface-section")
 // @tpm-schematics:end-region("interface-section")

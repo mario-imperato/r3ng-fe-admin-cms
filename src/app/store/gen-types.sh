@@ -37,6 +37,11 @@ gong-schematics-cli gen store \
       --no-readme
 
 gong-schematics-cli gen store \
+      --name NameValuePair \
+      --schema /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-store/store/_schemas/commons/schema.yml \
+      --no-readme
+
+gong-schematics-cli gen store \
       --name OrgInfo \
       --schema /Users/marioa.imperato/projects/regattacubed/r3ng/r3ng-store/store/_schemas/commons/schema.yml \
       --no-readme

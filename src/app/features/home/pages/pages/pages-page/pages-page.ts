@@ -24,6 +24,8 @@ import {PagesPageQueryByTerm} from "./components/pages-page-query-by-term/pages-
 import {MatButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatTooltip} from "@angular/material/tooltip";
+import {MatDialog} from "@angular/material/dialog";
+import {ConfirmDialog, ConfirmDialogData} from "../../../../../shared/components/confirm-dialog/confirm-dialog";
 import {Page,PageDSQueryFilter,PageDSQueryResponse,NewPageDSQueryFilter} from "../../../../../store/cms/page";
 import {PageDataSource} from "../../../../../store/cms/page.ds";
 import {PageEndpoint} from "../../../../../store/cms/page.endpoint";
@@ -49,6 +51,7 @@ export class PagesPagePage implements AfterViewInit, OnInit, OnDestroy {
   @ViewChild(DataTableComponent) dataTable: DataTableComponent | null = null;
   queryPanelOpenState = false;
   private destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
   toggleQueryPanelState() {
     this.queryPanelOpenState = !this.queryPanelOpenState;
   }
@@ -63,9 +66,9 @@ export class PagesPagePage implements AfterViewInit, OnInit, OnDestroy {
       .withBeanPropertyName('sys_title')
       .withSort(true),
     new DataTableColumnDefinitionIconAction('row-actions', '')
-      .withAction('item-detail', 'edit', '')
-      .withWidth('100px'),
-    //     .withAction('delete-item', 'delete', 'datatable-icon-action-warn'),
+      .withAction('item-detail', 'edit', 'Edit')
+      .withAction('delete-item', 'delete', 'Elimina', 'datatable-icon-action-warn')
+      .withWidth('130px'),
   ]);
 
   // TODO: Modify to reflect the actual client url used for the page
@@ -155,9 +158,43 @@ export class PagesPagePage implements AfterViewInit, OnInit, OnDestroy {
         const u1 = string_helpers.format(this.#ItemDetailPageRoute, event.data._bid);
         this.router.navigateByUrl(u1);
         break;
+      case 'delete-item':
+        this.deletePage(event.data);
+        break;
     }
     // @tpm-schematics:end-region("on-command")
     return false;
+  }
+
+  // Ask to delete a page: open the shared confirm dialog and only delete if the user accepts.
+  // The delete is irreversible, so the dialog defaults to the 'danger' tone (focus lands on Cancel).
+  private deletePage(page: Page): void {
+    const ref = this.dialog.open<ConfirmDialog, ConfirmDialogData, boolean>(ConfirmDialog, {
+      data: {
+        title: 'Elimina pagina',
+        message: `Eliminare la pagina "${page.sys_title || page._bid}"? L’operazione non è reversibile.`,
+        confirmText: 'Elimina',
+        cancelText: 'Annulla',
+      },
+    });
+    ref.afterClosed().subscribe((confirmed) => {
+      if (confirmed) {
+        this.performDeletePage(page);
+      }
+    });
+  }
+
+  // Persist the deletion via PageEndpointConfig.deletePage, then re-run the current query so the
+  // row disappears from the table.
+  private performDeletePage(page: Page): void {
+    this.endpoint
+      .deletePage(this.destroyRef, page._bid)
+      .then(() => {
+        this.dataSource?.query(this.query());
+      })
+      .catch((error) => {
+        console.error('pages-page-component::delete-page failed', error);
+      });
   }
 
   loadPage(

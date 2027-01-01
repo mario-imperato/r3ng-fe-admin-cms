@@ -9,6 +9,8 @@ import {
 } from '../../../../../shared/components/page-bars/page-bar-action';
 import { StdBar } from '../../../../../shared/components/page-bars/std-bar/std-bar';
 import { PageDetailGeneralForm } from './page-detail-general-form/page-detail-general-form';
+import { PageDetailTextContentForm } from './page-detail-text-content-form/page-detail-text-content-form';
+import { PageDetailPictureForm } from './page-detail-picture-form/page-detail-picture-form';
 
 // @tpm-schematics:start-region("item-detail-page-component-file-imports")
 // @tpm-schematics:end-region("item-detail-page-component-file-imports")
@@ -18,6 +20,8 @@ import { PageDetailGeneralForm } from './page-detail-general-form/page-detail-ge
   imports: [
     StdBar,
     PageDetailGeneralForm,
+    PageDetailTextContentForm,
+    PageDetailPictureForm,
     // @tpm-schematics:start-region("app-form-page-component-imports")
     // @tpm-schematics:end-region("app-form-page-component-imports")
   ],

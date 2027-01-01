@@ -22,6 +22,7 @@ export const CardEndpointConfig = {
   getCardsByProfile: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards?profile={4}&mode=a`,
   getCard: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}`,
   getCardXSite: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}?srcs={5}`,
+  getCardExtended: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}?wxtndlkp=true`,
   deleteCard: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}`,
   postDuplicate: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/dup`,
   putCardInfoGenerali: `${app_globals.APP_CONFIG_CONST.apiBaseUrl}/cms/{0}/{1}/{2}/{3}/cards/{4}/info-generali`,
@@ -119,7 +120,7 @@ sys_title: string
 tag: string
 profile: string
 ref_date: string
-with_link_card: boolean
+with_link_card?: boolean
 groups: string[]
 link: Href
 content: Content[]
@@ -128,7 +129,7 @@ pictures: FileRef[]
 gallery: FileRef[]
 see_also: Href[]
 yt_videos: string[]
-org_info: OrgInfo
+org_info?: OrgInfo
 sys_info: SysInfo
 
 // @tpm-schematics:start-region("interface-section")
@@ -146,6 +147,13 @@ export class CardDSQueryFilter {
     with_link_card?: boolean
     with_domain_cards?: boolean
     profile?: string
+    // Query-state params for the public list pages, read from the URL and sent to the cards query.
+    // The backend decides their meaning (group scoping, and/or page scoping — these may overlap);
+    // the UI doesn't strip either. `page` additionally selects the CMS page config the screen loads
+    // (via getPage). Whether the cards query really accepts `page` is owned by the r3ng-store schema
+    // that generates this type — this region edit just mirrors it locally.
+    group?: string
+    page?: string
     // @tpm-schematics:end-region("ds-query-filters-section")
 }
 
@@ -162,6 +170,8 @@ export function NewCardDSQueryFilter(params: Params) :  CardDSQueryFilter {
         profile: params['profile'],
         with_link_card: params['with_link_card'] === true || params['with_link_card'] === 'true',
         with_domain_cards: params['with_domain_cards'] === true || params['with_domain_cards'] === 'true',
+        group: params['group'],
+        page: params['page'],
         // @tpm-schematics:end-region("new-ds-query-filters-section")
     }
 }

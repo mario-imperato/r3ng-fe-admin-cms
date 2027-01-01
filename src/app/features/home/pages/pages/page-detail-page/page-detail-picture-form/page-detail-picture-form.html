@@ -1,0 +1,19 @@
+@if (editImg()) {
+    <app-image-crop-upload [url]="pictureUploadUrl()" [spec]="pictureSpec()" [imageInfo]="imageInfo()" (uploadedFiles)="onUploadedFiles($event)"></app-image-crop-upload>
+} @else {
+    <app-api-message [message]="componentAppStatus().description"
+                     [mood]="componentAppStatus().status"></app-api-message>
+
+    <div class="page-image">
+        <img [src]="pageImg()"  />
+        <button mat-icon-button color="accent" aria-label="Carica l'immagine della pagina" (click)="inputFile.click()">
+            <mat-icon>photo_camera</mat-icon>
+        </button>
+    </div>
+    <!-- Full image URL (copyable) under the image — only when the page actually has a picture. -->
+    @if (pictureUrl(); as url) {
+        <app-copy-field class="picture-url" [value]="url"
+                        copyTooltip="Copia URL" ariaLabel="Copia URL immagine"></app-copy-field>
+    }
+    <input type="file" style="display: none" #inputFile (change)="fileChangeEvent($event)" />
+}

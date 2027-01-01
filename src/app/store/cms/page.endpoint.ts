@@ -1,10 +1,11 @@
 import { DestroyRef, inject, Service } from '@angular/core';
 import {HttpClient, HttpErrorResponse} from '@angular/common/http';
-import {Observable, take, throwError} from 'rxjs';
+import {firstValueFrom, Observable, take, throwError} from 'rxjs';
 import {map, catchError} from 'rxjs/operators';
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 
 import { Page, PageEndpointConfig, PageDSQueryResponse } from "./page";
+import { FormResponse } from '../../shared/helpers/form.helpers';
 
 // Prereq environment imports
 import * as app_globals from '../../app.globals'
@@ -43,6 +44,42 @@ export class PageEndpoint {
           return throwError(() => error);
         })
       );
+  }
+
+  // DELETE .../pages/{bid} — removes the whole page. The backend echoes a FormResponse
+  // (status/message); the caller uses the resolved value only to decide success. A non-2xx
+  // surfaces as a rejected promise. Mirrors CardEndpoint.deleteCard.
+  deletePage(
+    destroyRef: DestroyRef | undefined,
+    bid: string,
+  ): Promise<FormResponse> {
+    const semLogContext = 'page-endpoint::delete-page';
+    const u = string_helpers.format(
+      PageEndpointConfig.deletePage,
+      this.urlSiteInfo.domain,
+      this.urlSiteInfo.site,
+      this.urlSiteInfo.siteScope,
+      this.urlSiteInfo.language,
+      bid,
+    );
+    const headers = { accept: 'application/json' };
+    return firstValueFrom(
+      this.http
+        .delete<FormResponse>(u, {
+          responseType: 'json',
+          withCredentials: true,
+          headers: headers,
+        })
+        .pipe(
+          map((response) => response),
+          takeUntilDestroyed(destroyRef),
+          take(1),
+          catchError((error: HttpErrorResponse) => {
+            console.error(semLogContext, error);
+            return throwError(() => error);
+          }),
+        ),
+    );
   }
 
   // delete(

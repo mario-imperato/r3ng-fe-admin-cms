@@ -20,10 +20,10 @@ import * as form_definition from "./page-detail-general-form.model";
 import {FieldTree, FormField, FieldState, form, WithFieldTree, ValidationError} from "@angular/forms/signals";
 
 // @tpm-schematics:start-region("import-section-region")
-/* TODO: organize imports. Extra imports go here.
+
 import {CacheKVPService} from "../../../../../../store/system/key-value-cache";
 import * as key_value_store from "../../../../../../store/system/key-value";
-*/
+
 import {MatError, MatFormField, MatInput, MatLabel} from "@angular/material/input";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import {MatRadioButton, MatRadioGroup} from "@angular/material/radio";
@@ -32,6 +32,7 @@ import { MatOption } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { MatDivider } from '@angular/material/list';
 import { LowerCaseDirective } from '../../../../../../shared/directives/forms/lower-case.directive';
+
 // @tpm-schematics:end-region("import-section-region")
 
 @Component({
@@ -71,7 +72,7 @@ export class PageDetailGeneralForm implements OnInit {
 
   baseHrefInfo = inject(app_globals.BaseHrefDomainSiteIdAndLanguage);
   #location = inject(Location);
-  // kvCache = inject(CacheKVPService)
+  kvCache = inject(CacheKVPService)
   private destroyRef = inject(DestroyRef);
 
   protected readonly pageDetailGeneralFormModel =
@@ -118,6 +119,9 @@ export class PageDetailGeneralForm implements OnInit {
     this.pageDetailGeneralForm.link_mode().value.set(bean.link.mode || '');
     this.pageDetailGeneralForm.link_route().value.set(bean.link?.route || '');
     this.pageDetailGeneralForm.link_url().value.set(bean.link.url || '');
+    // filter_group is persisted inside the link's query_params as the pair named 'group'.
+    const group = bean.link?.query_params?.find((p) => p.name === 'group')?.value;
+    this.pageDetailGeneralForm.filter_group().value.set(group || '');
   }
   // @tpm-schematics:end-region("init-form-region")
 
@@ -231,7 +235,7 @@ export class PageDetailGeneralForm implements OnInit {
     return [];
   }
 
-  /*
+
   selectKVLUT(pkgName :string) : key_value_store.KeyValue[] {
     const kvp = this.kvCache.getPackage(pkgName)
     if (kvp) {
@@ -240,7 +244,6 @@ export class PageDetailGeneralForm implements OnInit {
 
     return []
   }
-  */
 
   protected formError(fieldState: FieldState<string, string>): string[] {
     return form_helpers.formError(fieldState);
